@@ -718,7 +718,7 @@ const nav = [
   } catch {}
   document.addEventListener('visibilitychange', () => { if (ctx && music) document.hidden ? ctx.suspend() : ctx.resume(); });
 
-  // ---- Pantalla de carga: termina sola (~1,8 s) o al hacer clic / pulsar una tecla ----
+  // ---- Pantalla de carga: termina sola (~3,6 s) o al hacer clic / pulsar una tecla ----
   const loader = document.getElementById('loader');
   if (loader && root.dataset.loader === 'on') {
     let closed = false;
@@ -728,7 +728,7 @@ const nav = [
       loader.classList.add('done');
       setTimeout(() => { root.dataset.loader = 'off'; }, 700);
     };
-    const timer = setTimeout(close, 1900);
+    const timer = setTimeout(close, 3600);
     const skip = () => { clearTimeout(timer); close(); };
     loader.addEventListener('pointerdown', skip);
     addEventListener('keydown', skip, { once: true });
@@ -828,8 +828,8 @@ const nav = [
   /* ============ PANTALLA DE CARGA ============ */
   .loader { display: none; }
   :root[data-loader='on'], :root[data-loader='on'] body { overflow: hidden; }
-  /* respaldo: si el JavaScript fallara, la pantalla se oculta sola a los 4 s */
-  :root[data-loader='on'] .loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; cursor: pointer; animation: ld-gone 0.01s steps(1) 4s forwards; }
+  /* respaldo: si el JavaScript fallara, la pantalla se oculta sola a los 6 s */
+  :root[data-loader='on'] .loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; cursor: pointer; animation: ld-gone 0.01s steps(1) 6s forwards; }
   @keyframes ld-gone { to { visibility: hidden; } }
   .ld-blinds { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(8, 1fr); }
   .ld-blinds i { background: #0c0e1f; }
@@ -844,19 +844,19 @@ const nav = [
   .ld-head em { flex: 1; margin-right: 34px; text-align: center; font-style: normal; font-family: var(--font-title); font-size: 0.5rem; color: #8a90b8; }
   .ld-inner { display: grid; gap: var(--s-2); padding: var(--s-3); }
   .ld-log { list-style: none; margin: 0 0 var(--s-1); padding: 0; min-height: 7.5em; display: grid; gap: 10px; font-family: var(--font-title); font-size: 0.625rem; line-height: 1.5; }
-  .ld-log li { opacity: 0; animation: ld-in 0.01s steps(1) calc(0.15s + var(--t) * 0.38s) forwards; }
+  .ld-log li { opacity: 0; animation: ld-in 0.01s steps(1) calc(0.2s + var(--t) * 0.7s) forwards; }
   .ld-log li:first-child { color: var(--c-celeste); }
   .ld-log b { color: #5ee6a8; font-weight: 400; }
   @keyframes ld-in { to { opacity: 1; } }
   .ld-track { height: 65px; margin-bottom: calc(-1 * var(--s-2) - 5px); } /* apoyado sobre la barra (5 px = contorno inferior del sprite) */
-  .ld-run { width: 100%; animation: ld-run 1.6s steps(12) 0.1s both; }
+  .ld-run { width: 100%; animation: ld-run 3.1s steps(24) 0.1s both; }
   /* el pingüino de Linux avanza contoneándose sobre la barra */
   .ld-run :global(.ld-penguin) { display: block; transform-origin: 50% 100%; animation: waddle 0.36s steps(1) infinite; }
   .ld-run :global(.ld-penguin svg) { display: block; }
   @keyframes waddle { 0% { transform: rotate(-8deg); } 50% { transform: rotate(8deg) translateY(-3px); } }
   @keyframes ld-run { from { transform: translateX(0); } to { transform: translateX(calc(100% - 60px)); } }
   .ld-bar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; padding: 4px; border: 3px solid var(--c-white); }
-  .ld-bar span { height: 14px; background: var(--amber); opacity: 0.12; animation: ld-in 0.01s steps(1) calc(0.1s + var(--k) * 0.133s) forwards; }
+  .ld-bar span { height: 14px; background: var(--amber); opacity: 0.12; animation: ld-in 0.01s steps(1) calc(0.2s + var(--k) * 0.25s) forwards; }
   .ld-skip { margin: 0; font-size: var(--fs-chip); color: #8a90b8; text-align: center; }
   /* salida: el texto se apaga y las franjas se recogen alternando lados (persianas) */
   .loader.done { pointer-events: none; }
