@@ -33,11 +33,11 @@ npm run preview   # sirve dist/ para revisarlo antes de publicar
 
 ## Despliegue
 
-El sitio se publica en Cloudflare Workers como sitio estático, sin servidor:
+El sitio se publica en Cloudflare Pages como sitio estático, conectado a este repositorio:
 
-- `wrangler.jsonc` indica que se sirva la carpeta `dist/`.
-- `.node-version` fija Node 24 para la compilación.
-- En el panel de Cloudflare, el comando de compilación es `npm run build` y el de despliegue es `npx wrangler deploy`.
+- **Comando de compilación:** `npm run build`
+- **Carpeta de salida:** `dist`
+- **Versión de Node:** `.node-version` fija Node 24.
 
 Cada push a `main` se despliega automáticamente.
 
