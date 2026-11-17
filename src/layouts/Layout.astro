@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+// Fuente crítica del título: se precarga para evitar el salto de texto en la portada
+import titleFont from '@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -18,6 +20,7 @@ const { title, description } = Astro.props;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={titleFont} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       // Aplica preferencias guardadas antes de pintar (evita parpadeo)
       (function () {

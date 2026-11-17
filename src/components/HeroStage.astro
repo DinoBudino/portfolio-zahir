@@ -106,7 +106,7 @@ const roomPaths = gridToPaths(room.grid, room.pal);
 
   .player { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
   :global(:root[data-theme='dark']) .player { transform: translateX(34%); }
-  .player-btn { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; animation: idle 1.2s steps(2) infinite; }
+  .player-btn { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; animation: idle 1.2s steps(2) infinite; will-change: transform; }
   .player-btn :global(.sprite) { width: clamp(150px, 15vw, 216px); height: auto; }
   .player-btn:global(.jump) { animation: jump 0.6s steps(6); }
   @keyframes idle { 50% { transform: translateY(-4px); } }
