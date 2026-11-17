@@ -6,7 +6,7 @@
     "tagline": "I build software for the healthcare sector.",
     "location": "Trujillo, Peru",
     "email": "zaredov1@gmail.com",
-    "summary": "Computer and Systems Engineering graduate with more than 3 years of hands-on experience in software development and more than 2 years of professional experience. I specialize in healthcare systems (HIS and RIS) and PACS integrations through REST APIs and HL7. I currently lead a team of engineers, combining development, code review and technical solution design. Outside of work, I take part in hackathons with my team Neuroa.",
+    "summary": "Computer and Systems Engineering graduate with more than 3 years of hands-on experience in software development and more than 2 years of professional experience. I specialize in healthcare systems (HIS and RIS) and PACS integrations through REST APIs and HL7. I currently lead a team of engineers while still writing code: I keep building modules and integrations, alongside code review and technical solution design. Outside of work, I take part in hackathons with my team Neuroa.",
     "profiles": [
       {
         "network": "LinkedIn",
@@ -54,8 +54,8 @@
       "location": "Trujillo, Peru",
       "levelUp": true,
       "highlights": [
-        "I lead a team of software engineers: task assignment, progress tracking, Daily Scrum and code review.",
         "I build and maintain features and modules for HIS and RIS systems with C#, ASP.NET MVC, Entity Framework, JavaScript and SQL Server.",
+        "I lead a team of software engineers: task assignment, progress tracking, Daily Scrum and code review.",
         "I analyze requirements and incidents and design technical solutions to optimize processes, business logic and SQL queries.",
         "I coordinate and build integrations with external systems through REST APIs and HL7, including PACS platforms such as EDEN PACS and IMEXHS, and currently with a private hospital.",
         "I manage deployments and operations on Microsoft Azure: App Service, Azure SQL Database, Blob Storage and Application Insights.",
@@ -72,7 +72,7 @@
       "health": true,
       "win": {
         "metric": null,
-        "label": "Technical leadership: planning, Daily Scrum, code review and solution design"
+        "label": "I lead the team and keep coding: HIS/RIS modules, HL7 integrations and code review"
       }
     },
     {
@@ -334,7 +334,7 @@
       {
         "id": "lead",
         "value": "Team Leader",
-        "label": "Intellicare Perú · technical leadership"
+        "label": "Intellicare Perú · leadership and development"
       },
       {
         "id": "health",
@@ -359,7 +359,7 @@
     "wins": [
       {
         "metric": "Team Leader",
-        "label": "at Intellicare Perú: planning, code review and solution design"
+        "label": "at Intellicare Perú, still hands-on: HIS/RIS modules, integrations and code review"
       },
       {
         "metric": "15 months",

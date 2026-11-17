@@ -6,7 +6,7 @@
     "tagline": "Construyo software para el sector salud. Fuera del trabajo, hackatones y proyectos personales.",
     "location": "Trujillo, Perú",
     "email": "zaredov1@gmail.com",
-    "summary": "Egresado de Ingeniería de Computación y Sistemas con más de 3 años de experiencia práctica en desarrollo de software y más de 2 años de experiencia profesional. Me especializo en sistemas para el sector salud (HIS y RIS) e integraciones PACS mediante APIs REST y HL7. Actualmente lidero un equipo de ingenieros, combinando desarrollo, revisión de código y diseño de soluciones técnicas. Fuera del trabajo, participo en hackatones con mi equipo Neuroa.",
+    "summary": "Egresado de Ingeniería de Computación y Sistemas con más de 3 años de experiencia práctica en desarrollo de software y más de 2 años de experiencia profesional. Me especializo en sistemas para el sector salud (HIS y RIS) e integraciones PACS mediante APIs REST y HL7. Actualmente lidero un equipo de ingenieros sin dejar de desarrollar: sigo programando módulos e integraciones, además de revisar código y diseñar soluciones técnicas. Fuera del trabajo, participo en hackatones con mi equipo Neuroa.",
     "profiles": [
       {
         "network": "LinkedIn",
@@ -55,8 +55,8 @@
       "location": "Trujillo, Perú",
       "levelUp": true,
       "highlights": [
-        "Lidero un equipo de ingenieros de software: asignación de tareas, seguimiento de avances, Daily Scrum y revisión de código.",
         "Desarrollo y mantengo funcionalidades y módulos para sistemas HIS y RIS con C#, ASP.NET MVC, Entity Framework, JavaScript y SQL Server.",
+        "Lidero un equipo de ingenieros de software: asignación de tareas, seguimiento de avances, Daily Scrum y revisión de código.",
         "Analizo requerimientos e incidencias y diseño soluciones técnicas para optimizar procesos, lógica de negocio y consultas SQL.",
         "Coordino y desarrollo integraciones con sistemas externos mediante APIs REST y HL7, incluyendo plataformas PACS como EDEN PACS e IMEXHS, y actualmente con un hospital privado.",
         "Gestiono despliegues y operación en Microsoft Azure: App Service, Azure SQL Database, Blob Storage y Application Insights.",
@@ -73,7 +73,7 @@
       "health": true,
       "win": {
         "metric": null,
-        "label": "Liderazgo técnico: planificación, Daily Scrum, revisión de código y diseño de soluciones"
+        "label": "Lidero el equipo y sigo desarrollando: módulos HIS/RIS, integraciones HL7 y revisión de código"
       }
     },
     {
@@ -338,7 +338,7 @@
       {
         "id": "lead",
         "value": "Team Leader",
-        "label": "Intellicare Perú · liderazgo técnico"
+        "label": "Intellicare Perú · liderazgo y desarrollo"
       },
       {
         "id": "health",
@@ -363,7 +363,7 @@
     "wins": [
       {
         "metric": "Team Leader",
-        "label": "en Intellicare Perú: planificación, revisión de código y diseño de soluciones"
+        "label": "en Intellicare Perú, sin dejar de desarrollar: módulos HIS/RIS, integraciones y revisión de código"
       },
       {
         "metric": "15 meses",
