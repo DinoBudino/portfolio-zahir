@@ -561,9 +561,16 @@ const nav = [
 
   const en = root.lang === 'en';
 
-  // ---- Cambio de idioma: conserva la sección en la que está el visitante ----
+  // ---- Cambio de idioma: abre la otra versión en la sección que se está viendo ahora ----
+  // (no se usa location.hash: puede ser de un clic anterior, p. ej. "Ver proyectos", y llevaría a otra sección)
   document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) =>
-    a.addEventListener('click', () => { if (location.hash) a.href = a.pathname + location.hash; }),
+    a.addEventListener('click', () => {
+      let id = '';
+      document.querySelectorAll<HTMLElement>('main > section').forEach((sec) => {
+        if (sec.offsetParent !== null && sec.getBoundingClientRect().top <= innerHeight * 0.3) id = sec.id;
+      });
+      a.href = a.pathname + (id && id !== 'inicio' && id !== 'resumen' ? `#${id}` : '');
+    }),
   );
 
   // ---- Mensaje para quien abra las DevTools ----
