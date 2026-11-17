@@ -24,8 +24,13 @@ const { title, description } = Astro.props;
         var root = document.documentElement;
         root.classList.add('js');
         function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        // Día/noche: preferencia guardada o, si no hay, la hora local del visitante (7:00–18:59 = día)
         var theme = get('theme');
-        if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+        if (theme !== 'light' && theme !== 'dark') {
+          var h = new Date().getHours();
+          theme = h >= 7 && h < 19 ? 'light' : 'dark';
+        }
+        root.dataset.theme = theme;
         root.dataset.mode = get('mode') === 'recruiter' ? 'recruiter' : 'game';
         root.dataset.crt = get('crt') === 'on' ? 'on' : 'off';
       })();

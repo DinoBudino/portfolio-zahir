@@ -42,7 +42,9 @@
         "label": "Idiomas",
         "value": "Español · Inglés (intermedio)"
       }
-    ]
+    ],
+    "cv": "/cv/CV-Zahir-Aredo.pdf",
+    "cvTodo": "TODO: copiar el PDF público del CV a public/cv/CV-Zahir-Aredo.pdf (el botón 'Descargar CV' se muestra solo cuando el archivo existe)."
   },
   "work": [
     {
@@ -285,5 +287,56 @@
       "language": "Inglés",
       "fluency": "Intermedio"
     }
-  ]
+  ],
+  "hero": {
+    "day": {
+      "kicker": "Modo día · Healthcare IT",
+      "bubble": "¡Hola! Soy Zahir",
+      "points": [
+        "Team Leader en Intellicare Perú, a cargo de 3 ingenieros",
+        "Sistemas HIS y RIS con C#, ASP.NET MVC y Azure",
+        "Integraciones REST y HL7 con PACS: EDEN PACS e IMEXHS"
+      ]
+    },
+    "night": {
+      "kicker": "Modo noche · Indie dev",
+      "bubble": "¡Hora de jugar!",
+      "points": [
+        "Cosmic Mail: juego cozy 3D para NASA Space Apps 2026",
+        "Developer en Neuroagames, equipo de 4",
+        "React, Three.js, TypeScript y Blender"
+      ]
+    }
+  },
+  "recruiter": {
+    "wins": [
+      {
+        "metric": "3",
+        "label": "ingenieros a mi cargo como Team Leader en Intellicare Perú"
+      },
+      {
+        "metric": "15 meses",
+        "label": "de Ingeniero de Software Junior a Team Leader"
+      },
+      {
+        "metric": "+30 %",
+        "label": "de confiabilidad con testing automatizado (JUnit) en un MVP entregado en 4 meses"
+      }
+    ],
+    "winsTodo": "TODO: añadir métricas de Intellicare (p. ej., % de mejora en consultas SQL optimizadas o nº de integraciones en producción).",
+    "stack": [
+      "C#",
+      "ASP.NET MVC",
+      "Entity Framework",
+      "SQL Server",
+      "Azure",
+      "HL7",
+      "REST APIs",
+      "JavaScript",
+      "Java",
+      "Spring Boot",
+      "Angular",
+      "Docker"
+    ]
+  }
 }

@@ -165,6 +165,14 @@ h3 { font-size: 0.8rem; }
 
 .container { width: min(1200px, 100% - 32px); margin-inline: auto; }
 
+/* Visibilidad por día / noche (el script siempre fija data-theme; la media query es el respaldo sin JS) */
+:root[data-theme='dark'] .when-day, :root[data-theme='light'] .when-night { display: none !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .when-day { display: none !important; } }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) .when-night { display: none !important; } }
+
+/* Transición suave entre día y noche (View Transitions API) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.7s; animation-timing-function: steps(7); }
+
 /* Visibilidad por modo */
 :root[data-mode='recruiter'] .game-only { display: none !important; }
 :root:not([data-mode='recruiter']) .recruiter-only { display: none !important; }

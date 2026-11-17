@@ -54,6 +54,17 @@ const clouds = [
   { top: 32, scale: 5, dur: 120, delay: -70 },
   { top: 8, scale: 4, dur: 140, delay: -40 },
 ];
+// Skyline de ciudad (solo de día): edificios con ventanas
+const cr = rng(1234);
+const buildings: { x: number; w: number; h: number; win: { x: number; y: number }[] }[] = [];
+for (let x = 0; x < VW; ) {
+  const w = 8 + Math.floor(cr() * 4) * 2;
+  const h = 10 + Math.floor(cr() * 12) * 2;
+  const win: { x: number; y: number }[] = [];
+  for (let wy = 100 - h + 3; wy < 98; wy += 4) for (let wx = x + 2; wx < x + w - 2; wx += 3) if (cr() > 0.35) win.push({ x: wx, y: wy });
+  buildings.push({ x, w, h, win });
+  x += w + (cr() > 0.6 ? 2 : 0);
+}
 const fireflies = Array.from({ length: 10 }, (_, i) => ({ left: 6 + ((i * 37) % 88), bottom: 10 + ((i * 23) % 30), delay: (i * 0.7).toFixed(1) }));
 ---
 
@@ -67,7 +78,7 @@ const fireflies = Array.from({ length: 10 }, (_, i) => ({ left: 6 + ((i * 37) % 
       {moonShade.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill="#c9d4e0" opacity="0.55" />)}
     </g>
     <g class="day-only">
-      {sun.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill={(p.x - 284) + (p.y - 24) > 6 ? '#ef7d57' : '#ffcd75'} />)}
+      {sun.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill={(p.x - 284) ** 2 + (p.y - 24) ** 2 > 64 && (p.x - 284) + (p.y - 24) > 2 ? '#f4a93b' : '#ffcd75'} />)}
     </g>
   </svg>
 
@@ -90,6 +101,10 @@ const fireflies = Array.from({ length: 10 }, (_, i) => ({ left: 6 + ((i * 37) % 
 
   <svg class="layer layer-far" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" style="--depth: 8"><path d={far} /></svg>
   <svg class="layer layer-mid" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" style="--depth: 14"><path d={mid} /></svg>
+  <svg class="layer layer-city day-only" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" style="--depth: 18">
+    {buildings.map((b) => <rect class="bld" x={b.x} y={100 - b.h} width={b.w} height={b.h + 20} />)}
+    {buildings.flatMap((b) => b.win).map((w) => <rect class="win" x={w.x} y={w.y} width="1" height="2" />)}
+  </svg>
   <svg class="layer layer-near" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" style="--depth: 22"><path d={near} /></svg>
 
   <div class="fireflies night-only">
@@ -117,6 +132,8 @@ const fireflies = Array.from({ length: 10 }, (_, i) => ({ left: 6 + ((i * 37) % 
   .layer-far path { fill: var(--mtn-far); }
   .layer-mid path { fill: var(--mtn-mid); }
   .layer-near path { fill: var(--mtn-near); }
+  .bld { fill: #8fb7cc; }
+  .win { fill: #d4ecfa; }
   .star { fill: #f4f4f4; animation: twinkle 3s steps(2) infinite; }
   @keyframes twinkle { 50% { opacity: 0.25; } }
 

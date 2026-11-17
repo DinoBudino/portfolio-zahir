@@ -1,0 +1,137 @@
+---
+/**
+ * Escenario de la portada: personaje + utilería que cambia con el modo.
+ *  - Día: clínica con cruz de salud.
+ *  - Noche: escritorio gamedev con monitor CRT y cartucho.
+ * Todo dibujado desde cuadrículas de texto (1 carácter = 1 píxel).
+ */
+import PixelSprite from './PixelSprite.astro';
+
+interface Props {
+  bubbleDay: string;
+  bubbleNight: string;
+}
+const { bubbleDay, bubbleNight } = Astro.props;
+
+const clinic = {
+  pal: { k: '#1a1c2c', S: '#f4f4f4', G: '#38b764', R: '#566c86', W: '#eef3f6', w: '#c9d4dc', b: '#3b5dc9', B: '#9fd8f7', D: '#29366f', d: '#73c4f2' } as Record<string, string>,
+  grid: [
+    '..........kkkkkkkkkk..........',
+    '..........kSSSGGSSSk..........',
+    '..........kSGGGGGGSk..........',
+    '..........kSGGGGGGSk..........',
+    '..........kSSSGGSSSk..........',
+    '..........kkkkkkkkkk..........',
+    '...............kk.............',
+    '..kkkkkkkkkkkkkkkkkkkkkkkkkk..',
+    '..kRRRRRRRRRRRRRRRRRRRRRRRRk..',
+    '..kWWWWWWWWWWWWWWWWWWWWWWWwk..',
+    '..kWbbbbWWbbbbWWbbbbWWbbbbwk..',
+    '..kWbBBbWWbBBbWWbBBbWWbBBbwk..',
+    '..kWbBBbWWbBBbWWbBBbWWbBBbwk..',
+    '..kWbbbbWWbbbbWWbbbbWWbbbbwk..',
+    '..kWWWWWWWWWWWWWWWWWWWWWWWwk..',
+    '..kWbbbbWWbbbbWWbbbbWWbbbbwk..',
+    '..kWbBBbWWbBBbWWbBBbWWbBBbwk..',
+    '..kWbBBbWWbBBbWWbBBbWWbBBbwk..',
+    '..kWbbbbWWbbbbWWbbbbWWbbbbwk..',
+    '..kWWWWWWWWWWWWWWWWWWWWWWWwk..',
+    '..kWbbbbWWWWkkkkkkWWWWbbbbwk..',
+    '..kWbBBbWWWWkddddkWWWWbBBbwk..',
+    '..kWbBBbWWWWkddddkWWWWbBBbwk..',
+    '..kWbbbbWWWWkDDDDkWWWWbbbbwk..',
+    '..kWwwwwwwwwkDDDDkwwwwwwwwwk..',
+    '..kkkkkkkkkkkkkkkkkkkkkkkkkk..',
+  ],
+};
+
+const room = {
+  pal: { k: '#1a1c2c', M: '#94b0c2', m: '#566c86', S: '#0c0e1f', s: '#73eff7', g: '#a7f070', D: '#6b4a3a', d: '#5a3d30', C: '#566c86', c: '#ef7d57' } as Record<string, string>,
+  grid: [
+    '...........kkkkkkkkkkkkkk...........',
+    '...........kMMMMMMMMMMMMk...........',
+    '...........kMkkkkkkkkkkMk...........',
+    '...........kMkSSSSSSSSkMk...........',
+    '...........kMkSsSSSSSSkMk...........',
+    '...........kMkSSSSSSsSkMk...........',
+    '...........kMkSSSgSSSSkMk..kkkkk....',
+    '...........kMkggggggggkMk..kCCCk....',
+    '...........kMkkkkkkkkkkMk..kccck....',
+    '....kkkk...kMMMMMMMMMmMMk..kccck....',
+    '....kcckk..kkkkkkkkkkkkkk..kCCCk....',
+    '....kcck.......kmmmmk......kCCCk....',
+    'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
+    'kDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDk',
+    'kddddddddddddddddddddddddddddddddddk',
+    'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
+    '.kDk............................kDk.',
+    '.kDk............................kDk.',
+    '.kDk............................kDk.',
+    '.kDk............................kDk.',
+    '.kDk............................kDk.',
+    '.kDk............................kDk.',
+    '.kkk............................kkk.',
+  ],
+};
+
+const toRects = (art: { pal: Record<string, string>; grid: string[] }) =>
+  art.grid.flatMap((row, y) => [...row].flatMap((ch, x) => (art.pal[ch] ? [{ x, y, fill: art.pal[ch] }] : [])));
+const clinicRects = toRects(clinic);
+const roomRects = toRects(room);
+---
+
+<div class="stage">
+  <svg class="prop prop-clinic when-day pixel" viewBox={`0 0 ${clinic.grid[0].length} ${clinic.grid.length}`} shape-rendering="crispEdges" aria-hidden="true">
+    {clinicRects.map((r) => <rect x={r.x} y={r.y} width="1" height="1" fill={r.fill} />)}
+  </svg>
+  <svg class="prop prop-room when-night pixel" viewBox={`0 0 ${room.grid[0].length} ${room.grid.length}`} shape-rendering="crispEdges" aria-hidden="true">
+    {roomRects.map((r) => <rect x={r.x} y={r.y} width="1" height="1" fill={r.fill} />)}
+    <rect class="screen-blink" x="20" y="5" width="1" height="1" fill="#ffcd75" />
+  </svg>
+
+  <div class="player">
+    <p class="bubble" aria-hidden="true"><span class="when-day">{bubbleDay}</span><span class="when-night">{bubbleNight}</span></p>
+    <button class="player-btn" id="player" type="button" aria-label="Hacer saltar al personaje">
+      <PixelSprite size={216} />
+    </button>
+    <span class="shadow" aria-hidden="true"></span>
+  </div>
+</div>
+
+<style>
+  .stage { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 380px; }
+  .prop { position: absolute; bottom: 0; height: auto; }
+  .prop-clinic { width: clamp(190px, 24vw, 300px); left: 50%; transform: translateX(-112%); }
+  .prop-room { width: clamp(200px, 24vw, 288px); left: 50%; transform: translateX(-88%); bottom: 0; filter: drop-shadow(0 0 18px rgba(115, 239, 247, 0.25)); }
+  .screen-blink { animation: blink 1s steps(1) infinite; }
+
+  .player { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+  :global(:root[data-theme='dark']) .player { transform: translateX(34%); }
+  .player-btn { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; animation: idle 1.2s steps(2) infinite; }
+  .player-btn :global(.sprite) { width: clamp(150px, 15vw, 216px); height: auto; }
+  .player-btn:global(.jump) { animation: jump 0.6s steps(6); }
+  @keyframes idle { 50% { transform: translateY(-4px); } }
+  @keyframes jump { 0%, 100% { transform: translateY(0); } 40%, 60% { transform: translateY(-70px); } }
+  .shadow { width: 96px; height: 8px; background: rgba(0, 0, 0, 0.28); margin-top: -4px; }
+
+  .bubble {
+    position: relative; margin: 0 0 1rem; padding: 0.6rem 0.9rem;
+    font-family: var(--font-title); font-size: 0.6rem; color: var(--c-ink); line-height: 1.4;
+    background: var(--c-white); border: var(--px) solid var(--c-ink);
+    animation: bubble-in 0.4s steps(4) 0.8s both, bob 2.4s steps(2) 1.2s infinite;
+  }
+  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 8px; height: 8px; background: var(--c-white); border: var(--px) solid var(--c-ink); border-top: 0; border-left: 0; transform: translateX(-50%) rotate(45deg); }
+  @keyframes bubble-in { from { opacity: 0; transform: scale(0.6); } }
+  @keyframes bob { 50% { transform: translateY(-3px); } }
+  .player :global(.xp-pop) {
+    position: absolute; top: 2.5rem; font-family: var(--font-title); font-size: 0.7rem; color: var(--amber);
+    text-shadow: 2px 2px 0 var(--c-ink); animation: pop-up 0.9s steps(9) forwards; pointer-events: none;
+  }
+  @keyframes pop-up { to { transform: translateY(-50px); opacity: 0; } }
+
+  @media (max-width: 860px) {
+    .stage { min-height: 260px; }
+    .prop-clinic { width: 150px; transform: translateX(-100%); }
+    :global(:root[data-theme='dark']) .player { transform: translateX(30%); }
+  }
+</style>
