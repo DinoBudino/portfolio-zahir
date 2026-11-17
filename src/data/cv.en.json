@@ -1,0 +1,440 @@
+{
+  "basics": {
+    "name": "Zahir Aredo",
+    "fullName": "Zahir Mauricio Aredo Vejarano",
+    "label": "Team Leader · Software Engineer",
+    "tagline": "I build software for the healthcare sector.",
+    "location": "Trujillo, Peru",
+    "email": "zaredov1@gmail.com",
+    "summary": "Computer and Systems Engineering graduate with more than 3 years of hands-on experience in software development and more than 2 years of professional experience. I specialize in healthcare systems (HIS and RIS) and PACS integrations through REST APIs and HL7. I currently lead a team of engineers, combining development, code review and technical solution design. Outside of work, I take part in hackathons with my team Neuroa.",
+    "profiles": [
+      {
+        "network": "LinkedIn",
+        "url": "https://www.linkedin.com/in/zahir-aredo"
+      },
+      {
+        "network": "GitHub",
+        "url": "https://github.com/DinoBudino"
+      }
+    ],
+    "stats": [
+      {
+        "label": "Role",
+        "value": "Team Leader · Software Engineer"
+      },
+      {
+        "label": "Company",
+        "value": "Intellicare Perú"
+      },
+      {
+        "label": "Specialty",
+        "value": "Healthcare IT · HIS / RIS / HL7"
+      },
+      {
+        "label": "Hackathon team",
+        "value": "Neuroa"
+      },
+      {
+        "label": "Location",
+        "value": "Trujillo, Peru"
+      },
+      {
+        "label": "Languages",
+        "value": "Spanish · English (intermediate)"
+      }
+    ],
+    "cv": "/cv/CV-Zahir-Aredo.pdf"
+  },
+  "work": [
+    {
+      "company": "Intellicare Perú",
+      "position": "Team Leader – Software Engineering",
+      "start": "2026-05",
+      "end": null,
+      "location": "Trujillo, Peru",
+      "levelUp": true,
+      "highlights": [
+        "I lead a team of 3 software engineers: task assignment, progress tracking, Daily Scrum and code review.",
+        "I build and maintain features and modules for HIS and RIS systems with C#, ASP.NET MVC, Entity Framework, JavaScript and SQL Server.",
+        "I analyze requirements and incidents and design technical solutions to optimize processes, business logic and SQL queries.",
+        "I coordinate and build integrations with external systems through REST APIs and HL7, including PACS platforms such as EDEN PACS and IMEXHS, and currently with a private hospital.",
+        "I manage deployments and operations on Microsoft Azure: App Service, Azure SQL Database, Blob Storage and Application Insights.",
+        "I led the planning of an analytics project for DPI del Perú, coordinating an analyst and a developer on requirements, KPIs, architecture and data analysis."
+      ],
+      "tags": [
+        "C#",
+        "ASP.NET MVC",
+        "Entity Framework",
+        "SQL Server",
+        "HL7",
+        "Azure"
+      ],
+      "health": true,
+      "win": {
+        "metric": "3",
+        "label": "engineers on my team: tasks, Daily Scrum and code review"
+      }
+    },
+    {
+      "company": "Intellicare Perú",
+      "position": "Junior Software Engineer",
+      "start": "2025-02",
+      "end": "2026-04",
+      "location": "Trujillo, Peru",
+      "highlights": [
+        "Built and maintained HIS modules for clients such as DPI del Perú and Clínica Ricardo Palma, applying SOLID and the MVC pattern.",
+        "Optimized queries and data access with SQL improvements, projections and pagination for features handling large volumes of data.",
+        "Helped design a JavaScript asset versioning and cache management mechanism to prevent inconsistencies after deployments.",
+        "Performed functional validation, regression and integration testing, and supported integrations with external systems.",
+        "Took part in deployments to Microsoft Azure, managing branches and delivery flows with Git and Azure DevOps under Scrum."
+      ],
+      "tags": [
+        ".NET Framework",
+        "ASP.NET MVC",
+        "jQuery",
+        "Bootstrap",
+        "Azure SQL",
+        "Azure DevOps"
+      ],
+      "health": true,
+      "win": {
+        "metric": "15 months",
+        "label": "to go from Junior Engineer to Team Leader"
+      }
+    },
+    {
+      "company": "PLENAMENTE therapy center",
+      "position": "Full Stack Developer",
+      "start": "2024-08",
+      "end": "2025-01",
+      "location": "Trujillo, Peru",
+      "highlights": [
+        "Was part of a Scrum team building the therapy management system.",
+        "Contributed to a monolithic REST API with Java and Spring Boot and to interfaces with Angular and TypeScript.",
+        "Took part in setting up the infrastructure with Docker.",
+        "Helped implement a Redis cache to improve performance."
+      ],
+      "tags": [
+        "Java",
+        "Spring Boot",
+        "Angular",
+        "Docker",
+        "Redis"
+      ],
+      "health": true,
+      "win": {
+        "metric": null,
+        "label": "Redis cache to improve the performance of the therapy system API"
+      }
+    }
+  ],
+  "projects": [
+    {
+      "name": "Cosmic Mail",
+      "featured": true,
+      "status": "Awaiting results…",
+      "context": "NASA Space Apps Challenge 2026 · Team Neuroa (4)",
+      "role": "Developer",
+      "date": "2026-11",
+      "description": "Interactive 3D web experience built as a team with React, Three.js and TypeScript. It follows the stories of NASA's historic explorers: you travel to the Moon and Mars, scan real spacecraft (Surveyor 3, Apollo 11, Viking, Spirit, Opportunity) and bring their lost memories back to Earth.",
+      "tags": [
+        "React",
+        "Three.js",
+        "TypeScript",
+        "Vite",
+        "Zustand",
+        "Blender",
+        "Python"
+      ],
+      "links": {
+        "demo": "https://cosmicmail.neuroa.health",
+        "repo": "https://github.com/DinoBudino/Cosmic-Mail"
+      },
+      "icon": "rocket",
+      "color": "#3b5dc9"
+    },
+    {
+      "name": "Pet care system",
+      "context": "University startup · UPAO",
+      "role": "Software Architect",
+      "date": "2024-04 – 2024-08",
+      "description": "Microservices architecture with Java and Spring Boot and serverless patterns. CI/CD pipelines with GitHub Actions and Docker, and infrastructure as code with Terraform.",
+      "tags": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "GitHub Actions",
+        "Docker",
+        "Terraform",
+        "Angular"
+      ],
+      "links": {},
+      "icon": "paw",
+      "color": "#ef7d57",
+      "art": "paw"
+    },
+    {
+      "name": "Recycling platform",
+      "context": "University startup · UPAO",
+      "role": "Full Stack Developer",
+      "date": "2023-08 – 2023-12",
+      "description": "Modular web platform for waste management, with point transactions and rewards. MVP delivered in 4 months with Scrum; JUnit testing that increased system reliability by 30%.",
+      "tags": [
+        "Java",
+        "Spring Boot",
+        "JWT",
+        "MySQL",
+        "Angular",
+        "JUnit",
+        "Figma"
+      ],
+      "links": {},
+      "icon": "leaf",
+      "color": "#38b764",
+      "art": "bin"
+    }
+  ],
+  "achievements": [
+    {
+      "icon": "rocket",
+      "title": "Galactic Problem Solver",
+      "issuer": "NASA Space Apps Challenge 2026",
+      "date": "2026-11",
+      "image": "/certs/nasa-space-apps-2026.webp",
+      "imageLabel": "View certificate",
+      "imageAlt": "Galactic Problem Solver certificate from NASA Space Apps Challenge 2026"
+    },
+    {
+      "icon": "medal",
+      "title": "Third place – Elevator Pitch Competition",
+      "issuer": "DNT Hub Digital UPAO",
+      "date": "2024-12",
+      "image": "/media/elevator-pitch-2024.webp",
+      "imageLabel": "View photo",
+      "imageAlt": "Zahir and a teammate holding the third-place check at the Elevator Pitch Competition (DNT Hub Digital UPAO)"
+    },
+    {
+      "icon": "scroll",
+      "title": "Machine Learning specialization",
+      "issuer": "DMC (Google Partner) · 56 academic hours",
+      "date": "2024-11 – 2025-02",
+      "image": "/certs/dmc-machine-learning.webp",
+      "imageLabel": "View certificate",
+      "imageAlt": "Machine Learning specialization certificate from DMC"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Universidad Privada Antenor Orrego (UPAO)",
+      "area": "Computer and Systems Engineering",
+      "start": "2021-04",
+      "end": "2026-07",
+      "status": "Graduate · Bachelor’s degree and professional title in progress",
+      "thesis": "Thesis: ITEL, identifying SLI from voice with deep learning"
+    }
+  ],
+  "skillTrees": [
+    {
+      "name": ".NET",
+      "icon": "sword",
+      "skills": [
+        "C#",
+        "ASP.NET MVC",
+        "Entity Framework",
+        "Razor",
+        "jQuery",
+        "Bootstrap"
+      ]
+    },
+    {
+      "name": "Healthcare IT",
+      "icon": "cross",
+      "skills": [
+        "HIS",
+        "RIS",
+        "PACS",
+        "HL7",
+        "EDEN PACS",
+        "IMEXHS"
+      ]
+    },
+    {
+      "name": "Cloud & DevOps",
+      "icon": "cloud",
+      "skills": [
+        "Microsoft Azure",
+        "App Service",
+        "Blob Storage",
+        "Application Insights",
+        "Azure DevOps",
+        "Docker",
+        "Git"
+      ]
+    },
+    {
+      "name": "Data",
+      "icon": "chart",
+      "skills": [
+        "SQL Server",
+        "Azure SQL",
+        "Python",
+        "Machine Learning",
+        "REST APIs"
+      ]
+    },
+    {
+      "name": "Java",
+      "icon": "shield",
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Redis"
+      ]
+    },
+    {
+      "name": "Frontend",
+      "icon": "code",
+      "skills": [
+        "Angular",
+        "TypeScript",
+        "React",
+        "Three.js"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "language": "Spanish",
+      "fluency": "Native"
+    },
+    {
+      "language": "English",
+      "fluency": "Intermediate"
+    }
+  ],
+  "hero": {
+    "day": {
+      "kicker": "Software for the healthcare sector",
+      "bubble": "Hi! I'm Zahir"
+    },
+    "night": {
+      "kicker": "Personal projects"
+    },
+    "headline": "I lead a team of 3 engineers building clinical software.",
+    "tiles": [
+      {
+        "id": "lead",
+        "value": "Team Leader",
+        "label": "Intellicare Perú · team of 3"
+      },
+      {
+        "id": "health",
+        "value": "{healthYears}+ years",
+        "label": "in healthcare software (HIS · RIS · PACS)"
+      },
+      {
+        "id": "nasa",
+        "value": "NASA Space Apps 2026",
+        "label": "Cosmic Mail · Developer"
+      }
+    ]
+  },
+  "recruiter": {
+    "wins": [
+      {
+        "metric": "3",
+        "label": "engineers on my team as Team Leader at Intellicare Perú"
+      },
+      {
+        "metric": "15 months",
+        "label": "from Junior Software Engineer to Team Leader"
+      },
+      {
+        "metric": "+30%",
+        "label": "reliability with automated testing (JUnit) on an MVP delivered in 4 months"
+      }
+    ],
+    "stack": [
+      "C#",
+      "ASP.NET MVC",
+      "Entity Framework",
+      "SQL Server",
+      "Azure",
+      "HL7",
+      "REST APIs",
+      "JavaScript",
+      "Java",
+      "Spring Boot",
+      "Angular",
+      "Docker"
+    ]
+  },
+  "mainSkills": {
+    "levels": [
+      "Beginner",
+      "Intermediate",
+      "Advanced",
+      "Expert"
+    ],
+    "items": [
+      {
+        "name": "C# · ASP.NET MVC",
+        "icon": "sword",
+        "level": 3,
+        "evidence": "HIS and RIS modules in production at Intellicare (since Feb 2025)"
+      },
+      {
+        "name": "SQL Server · Azure SQL",
+        "icon": "chart",
+        "level": 3,
+        "evidence": "Query optimization, projections and pagination with large data volumes"
+      },
+      {
+        "name": "HL7 / PACS integrations",
+        "icon": "cross",
+        "level": 2,
+        "evidence": "REST APIs and HL7 with EDEN PACS and IMEXHS"
+      },
+      {
+        "name": "Microsoft Azure",
+        "icon": "cloud",
+        "level": 2,
+        "evidence": "App Service, Azure SQL, Blob Storage and Application Insights"
+      }
+    ]
+  },
+  "thesis": {
+    "name": "ITEL",
+    "title": "Identifying Specific Language Impairment (SLI) from voice",
+    "context": "Undergraduate thesis · Computer and Systems Engineering · UPAO",
+    "date": "2026",
+    "description": "A system that analyzes children's voice recordings to estimate whether they show SLI or typical development. It extracts representations with HuBERT, classifies them with an attention-based BiLSTM network and returns a per-subject prediction. It includes audits of recording factors to avoid spurious signals, a FastAPI API and a React web interface, deployed with Docker.",
+    "metrics": [
+      {
+        "value": "0.97",
+        "label": "per-subject AUC (LANNA, Czech)"
+      },
+      {
+        "value": "100%",
+        "label": "per-subject sensitivity"
+      },
+      {
+        "value": "146",
+        "label": "subjects evaluated (Czech and English)"
+      }
+    ],
+    "note": "A research support tool: it does not replace a clinical diagnosis.",
+    "tags": [
+      "Python",
+      "PyTorch",
+      "HuBERT",
+      "scikit-learn",
+      "FastAPI",
+      "React",
+      "Docker"
+    ],
+    "links": {
+      "repo": "https://github.com/DinoBudino/ITEL/tree/dl-reset-lightweight"
+    }
+  }
+}

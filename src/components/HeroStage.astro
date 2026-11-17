@@ -1,4 +1,6 @@
 ---
+import { getLang, useT } from '../i18n/ui';
+const t = useT(getLang(Astro.currentLocale));
 /**
  * Escenario de la portada: personaje + utilería que cambia con el modo.
  *  - Día: clínica con cruz de salud.
@@ -58,7 +60,7 @@ const clinicPaths = gridToPaths(clinic.grid, clinic.pal);
 
   <div class="player when-day">
     <p class="bubble" aria-hidden="true">{bubbleDay}</p>
-    <button class="player-btn" id="player" type="button" data-quip aria-label="Hacer saltar al personaje">
+    <button class="player-btn" id="player" type="button" data-quip aria-label={t.playerLabel}>
       <PixelSprite size={216} />
     </button>
     <span class="shadow" aria-hidden="true"></span>

@@ -1,4 +1,6 @@
 ---
+import { getLang, useT } from '../i18n/ui';
+const t = useT(getLang(Astro.currentLocale));
 /**
  * Fondo decorativo por sección ("bioma"). Todo es SVG/CSS ligero:
  *  - un patrón SVG (<pattern>) para lo repetido, en lugar de cientos de nodos;
@@ -70,12 +72,12 @@ const flameB = gridToPaths(
       {/* Escena: el chibi llega con su laptop a Radiología (RIS/PACS), revisa la integración y vuelve */}
       <div class="ward">
         <div class="ward-door">
-          <span class="ward-sign">Radiología</span>
+          <span class="ward-sign">{t.radiology}</span>
           <span class="ward-glass"></span>
           <span class="ward-knob"></span>
         </div>
         <div class="walker">
-          <p class="walker-bubble">Revisando integraciones…</p>
+          <p class="walker-bubble">{t.walkerBubble}</p>
           <div class="walker-body">
             <span class="shadow"></span>
             <div class="walking">

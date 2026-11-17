@@ -1,4 +1,6 @@
 ---
+import { getLang, useT } from '../i18n/ui';
+const t = useT(getLang(Astro.currentLocale));
 /**
  * Escena nocturna de la portada: el chibi sentado programando en su laptop.
  * Bucle de 12 s: teclea (2 cuadros alternando las manos) → toma café (ojos cerrados) → vuelve a teclear.
@@ -210,7 +212,7 @@ const place = `translate(${DX} ${DY})`;
 ---
 
 <div class="desk">
-  <button class="desk-btn" type="button" data-quip aria-label="Zahir programando en su laptop dentro de su casa (clic para una frase)">
+  <button class="desk-btn" type="button" data-quip aria-label={t.deskLabel}>
     <span class="frames" style={`aspect-ratio:${HW} / ${HH}`}>
       <svg class="f" viewBox={vb} shape-rendering="crispEdges">
         {housePaths.map((p) => <path d={p.d} fill={p.fill} />)}

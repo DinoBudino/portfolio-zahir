@@ -1,4 +1,6 @@
 ---
+import { getLang, useT } from '../i18n/ui';
+const t = useT(getLang(Astro.currentLocale));
 /**
  * Ilustración pixel para las tarjetas de proyecto que aún no tienen captura.
  * TODO (cv.json → imageTodo): reemplazar por capturas reales cuando existan.
@@ -7,7 +9,7 @@ import { gridToPaths } from '../lib/pixels';
 
 const ARTS: Record<string, { pal: Record<string, string>; grid: string[]; label: string }> = {
   paw: {
-    label: 'Ilustración pixel de una huella de mascota',
+    label: t.artPaw,
     pal: { k: '#1a1c2c', B: '#ef7d57' },
     grid: [
       '...kkk....kkk...',
@@ -27,7 +29,7 @@ const ARTS: Record<string, { pal: Record<string, string>; grid: string[]; label:
     ],
   },
   bin: {
-    label: 'Ilustración pixel de un contenedor de reciclaje',
+    label: t.artBin,
     pal: { k: '#1a1c2c', G: '#38b764', g: '#257179', w: '#f4f4f4' },
     grid: [
       '......kkkk......',

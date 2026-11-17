@@ -3,15 +3,18 @@ import '../styles/global.css';
 // Fuente crítica del título: se precarga para evitar el salto de texto en la portada
 import titleFont from '@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2?url';
 
+import { ui, type Lang } from '../i18n/ui';
+
 interface Props {
   title: string;
   description: string;
+  lang?: Lang;
 }
-const { title, description } = Astro.props;
+const { title, description, lang = 'es' } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,6 +22,9 @@ const { title, description } = Astro.props;
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <link rel="alternate" hreflang="es" href="/" />
+    <link rel="alternate" hreflang="en" href="/en/" />
+    <link rel="alternate" hreflang="x-default" href="/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={titleFont} as="font" type="font/woff2" crossorigin />
     <script is:inline>
@@ -40,7 +46,7 @@ const { title, description } = Astro.props;
     </script>
   </head>
   <body>
-    <a class="sr-only" href="#main">Saltar al contenido</a>
+    <a class="sr-only" href="#main">{ui[lang].skip}</a>
     <slot />
     <div class="crt-overlay" aria-hidden="true"></div>
   </body>

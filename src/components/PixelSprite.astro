@@ -1,4 +1,6 @@
 ---
+import { getLang, useT } from '../i18n/ui';
+const t = useT(getLang(Astro.currentLocale));
 /**
  * Sprite chibi de Zahir, dibujado desde src/data/sprite.json (1 carácter = 1 píxel).
  * Edita la cuadrícula para retocarlo. Los párpados (.lid) permiten el parpadeo.
@@ -13,7 +15,7 @@ interface Props {
   /** Filas que reemplazan las piernas (desde sprite.legRow) para cuadros de caminata */
   legs?: string[];
 }
-const { size = 160, label = 'Personaje pixel art de Zahir', class: className, legs } = Astro.props;
+const { size = 160, label = t.spriteLabel, class: className, legs } = Astro.props;
 const palette = sprite.palette as Record<string, string>;
 const w = sprite.grid[0].length;
 const h = sprite.grid.length;
