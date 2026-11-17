@@ -19,11 +19,11 @@
     ],
     "stats": [
       {
-        "label": "Clase",
+        "label": "Cargo",
         "value": "Team Leader · Ingeniero de Software"
       },
       {
-        "label": "Gremio",
+        "label": "Empresa",
         "value": "Intellicare Perú"
       },
       {
@@ -31,11 +31,11 @@
         "value": "Healthcare IT · HIS / RIS / HL7"
       },
       {
-        "label": "Party",
+        "label": "Equipo indie",
         "value": "Neuroagames"
       },
       {
-        "label": "Base",
+        "label": "Ubicación",
         "value": "Trujillo, Perú"
       },
       {
@@ -310,11 +310,11 @@
   ],
   "hero": {
     "day": {
-      "kicker": "Modo trabajo · Healthcare IT",
+      "kicker": "Software para el sector salud",
       "bubble": "¡Hola! Soy Zahir"
     },
     "night": {
-      "kicker": "Modo juego · Indie dev",
+      "kicker": "Desarrollo de videojuegos indie",
       "bubble": "¡Hora de jugar!"
     },
     "headline": "Lidero un equipo de 3 ingenieros que construye software clínico (HIS · PACS · HL7).",

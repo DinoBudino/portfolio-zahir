@@ -23,7 +23,6 @@ const heroTiles = hero.tiles.map((t) => ({ ...t, value: t.value.replace('{health
 const hasCv = fs.existsSync(path.join(process.cwd(), 'public', basics.cv));
 const featured = projects.find((p) => p.featured)!;
 const others = projects.filter((p) => !p.featured);
-const totalLevels = work.length;
 const nav = [
   { href: '#sobre-mi', label: 'Sobre mí' },
   { href: '#experiencia', label: 'Experiencia' },
@@ -42,15 +41,15 @@ const nav = [
   <header class="hud">
     <div class="container hud-inner">
       <a class="hud-logo" href="#inicio" aria-label="Inicio">
-        <span class="game-only">P1</span> {basics.name}
+        {basics.name}
       </a>
       <nav aria-label="Secciones">
         <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
       </nav>
       <div class="hud-controls">
         <button class="toggle" id="toggle-mode" type="button" aria-pressed="false">
-          <span class="game-only"><PixelIcon name="doc" /> Modo reclutador</span>
-          <span class="recruiter-only"><PixelIcon name="gamepad" /> Modo juego</span>
+          <span class="game-only"><PixelIcon name="doc" /> Vista resumida</span>
+          <span class="recruiter-only"><PixelIcon name="gamepad" /> Vista completa</span>
         </button>
         <button class="toggle recruiter-only" id="toggle-theme" type="button" aria-label="Cambiar entre día y noche">
           <span class="theme-day"><PixelIcon name="sun" /></span><span class="theme-night"><PixelIcon name="moon" /></span>
@@ -109,7 +108,7 @@ const nav = [
         {education.map((e) => <p class="rv-line">{e.area} · {e.institution} · {e.status}</p>)}
 
         <div class="rv-back">
-          <button class="btn alt" type="button" data-recruiter-off><PixelIcon name="gamepad" /> Volver al modo juego</button>
+          <button class="btn alt" type="button" data-recruiter-off><PixelIcon name="gamepad" /> Volver a la vista completa</button>
         </div>
       </div>
     </section>
@@ -133,7 +132,7 @@ const nav = [
             ))}
           </ul>
           <div class="actions">
-            <a class="btn" href="#proyectos"><PixelIcon name="play" /> START</a>
+            <a class="btn" href="#proyectos"><PixelIcon name="play" /> Ver proyectos</a>
             <button class="btn info" type="button" data-recruiter-on><PixelIcon name="bolt" /> Resumen rápido (30&nbsp;s)</button>
           </div>
           <div class="hero-links">
@@ -165,7 +164,7 @@ const nav = [
       <div class="container">
         <div class="section-title" data-reveal>
           <span class="kicker game-only">01</span>
-          <h2><span class="game-only">Ficha del jugador</span><span class="recruiter-only">Sobre mí</span></h2>
+          <h2>Sobre mí</h2>
         </div>
         <div class="about">
           <aside class="player-card pixel-box" data-reveal="left">
@@ -191,8 +190,8 @@ const nav = [
       <div class="container">
         <div class="section-title" data-reveal>
           <span class="kicker game-only">02</span>
-          <h2><span class="game-only">Mapa del mundo</span><span class="recruiter-only">Experiencia</span></h2>
-          <p class="sub game-only">Cada nivel superado, de la partida actual a la primera.</p>
+          <h2>Experiencia</h2>
+          <p class="sub game-only">Del rol actual al primero.</p>
         </div>
         <ol class="timeline">
           {work.map((job, i) => (
@@ -200,8 +199,7 @@ const nav = [
               <span class="tl-node" aria-hidden="true"></span>
               <article class="level pixel-box" data-reveal="left">
                 <header class="level-head">
-                  <span class="level-num game-only">NIVEL {totalLevels - i}</span>
-                  {job.levelUp && <span class="level-up game-only">LEVEL UP!</span>}
+                  {job.levelUp && <span class="level-up game-only">Ascenso</span>}
                   {!job.end && <span class="badge-now"><span class="dot" aria-hidden="true"></span> En curso</span>}
                 </header>
                 <h3>{job.position}</h3>
@@ -219,7 +217,7 @@ const nav = [
               </article>
             </li>
           ))}
-          <li class="tl-start game-only" aria-hidden="true"><span>START</span></li>
+          <li class="tl-start game-only" aria-hidden="true"><span>Inicio</span></li>
         </ol>
       </div>
     </section>
@@ -230,12 +228,12 @@ const nav = [
       <div class="container">
         <div class="section-title" data-reveal>
           <span class="kicker game-only">03</span>
-          <h2><span class="game-only">Colección de cartuchos</span><span class="recruiter-only">Proyectos</span></h2>
+          <h2>Proyectos</h2>
         </div>
 
         <article class="boss" data-reveal aria-labelledby="boss-title">
           <header class="boss-bar">
-            <span class="boss-tag game-only"><PixelIcon name="star" size={12} /> JEFE FINAL</span>
+            <span class="boss-tag game-only"><PixelIcon name="star" size={12} /> Proyecto destacado</span>
             <h3 class="boss-title" id="boss-title">{featured.name}</h3>
             {featured.status && <span class="status"><PixelIcon name="hourglass" /> {featured.status}</span>}
           </header>
@@ -287,14 +285,12 @@ const nav = [
       <div class="container">
         <div class="section-title" data-reveal>
           <span class="kicker game-only">04</span>
-          <h2><span class="game-only">Logros desbloqueados</span><span class="recruiter-only">Logros y certificaciones</span></h2>
-          <p class="sub game-only">{achievements.length}/{achievements.length} completados</p>
+          <h2>Logros y certificaciones</h2>
         </div>
         <ul class="trophies">
           {achievements.map((a) => (
             <li class="trophy pixel-box" data-reveal="pop">
               <span class="trophy-icon"><PixelIcon name={a.icon} size={32} /></span>
-              <p class="ach-unlocked game-only">¡LOGRO DESBLOQUEADO!</p>
               <h3>{a.title}</h3>
               <p class="ach-meta">{a.issuer} · {formatPeriod(a.date)}</p>
               {a.image && <button class="link-btn" type="button" data-cert={a.image}>Ver certificado →</button>}
@@ -310,10 +306,10 @@ const nav = [
       <div class="container">
         <div class="section-title" data-reveal>
           <span class="kicker game-only">05</span>
-          <h2><span class="game-only">Inventario</span><span class="recruiter-only">Habilidades</span></h2>
+          <h2>Habilidades</h2>
         </div>
         {/* TODO (cv.json → mainSkills.levelsTodo): niveles propuestos, pendientes de confirmar */}
-        <h3 class="sub-h"><PixelIcon name="sword" /> <span class="game-only">Armas principales</span><span class="recruiter-only">Habilidades principales</span></h3>
+        <h3 class="sub-h"><PixelIcon name="sword" /> Habilidades principales</h3>
         <ul class="weapons">
           {mainSkills.items.map((m) => (
             <li class="weapon pixel-box" data-reveal="pop">
@@ -332,7 +328,7 @@ const nav = [
           ))}
         </ul>
 
-        <h3 class="sub-h"><PixelIcon name="shield" /> <span class="game-only">Mochila</span><span class="recruiter-only">Otras herramientas</span></h3>
+        <h3 class="sub-h"><PixelIcon name="shield" /> Otras herramientas</h3>
         <div class="inventory">
           {skillTrees.map((t) => (
             <div class="bag pixel-box" data-reveal="pop">
@@ -365,7 +361,7 @@ const nav = [
       <div class="container">
         <div class="contact pixel-box" data-reveal="pop">
           <div>
-            <h2><span class="game-only">¿Formamos party?</span><span class="recruiter-only">Contacto</span></h2>
+            <h2>¿Hablamos?</h2>
             <p>Estoy abierto a nuevas oportunidades, proyectos y game jams.</p>
             <div class="actions">
               <a class="btn" href={`mailto:${basics.email}`}><PixelIcon name="mail" /> Escríbeme</a>
