@@ -1,7 +1,5 @@
 # Portafolio de Zahir Aredo
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/fa298c2d-9b08-4e59-acd9-376fb33f330b/deploy-status)](https://app.netlify.com/projects/zaredov-portfolio/deploys)
-
 Portafolio personal en pixel art de Zahir Mauricio Aredo Vejarano, Team Leader e Ingeniero de Software en el sector salud (Trujillo, Perú). Está disponible en español (`/`) y en inglés (`/en/`).
 
 Es un sitio estático hecho con [Astro](https://astro.build). No usa frameworks de interfaz ni librerías de animación: todas las ilustraciones son SVG generados a partir de cuadrículas de texto, y las animaciones usan solo CSS.
@@ -33,7 +31,15 @@ npm run build     # genera el sitio estático en dist/
 npm run preview   # sirve dist/ para revisarlo antes de publicar
 ```
 
-El contenido de `dist/` se puede publicar en cualquier hosting estático, como GitHub Pages, Netlify, Vercel o Cloudflare Pages.
+## Despliegue
+
+El sitio se publica en Cloudflare Workers como sitio estático, sin servidor:
+
+- `wrangler.jsonc` indica que se sirva la carpeta `dist/`.
+- `.node-version` fija Node 24 para la compilación.
+- En el panel de Cloudflare, el comando de compilación es `npm run build` y el de despliegue es `npx wrangler deploy`.
+
+Cada push a `main` se despliega automáticamente.
 
 ## Estructura
 

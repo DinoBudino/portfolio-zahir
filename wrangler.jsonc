@@ -1,0 +1,11 @@
+// Despliegue en Cloudflare: sitio 100 % estático (lo que genera `npm run build` en dist/)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio-zahir",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    // /en/ sirve dist/en/index.html
+    "html_handling": "auto-trailing-slash"
+  }
+}
