@@ -20,14 +20,15 @@ const H = DESK + 8;
 const PAL: Record<string, string> = {
   ...(sprite.palette as Record<string, string>),
   A: '#2e3247', // silla
-  D: '#6b4a3a', B: '#5a3d30', // escritorio
+  D: '#a8743f', B: '#83592f', // escritorio y piso (más claros que los troncos)
   L: '#94b0c2', l: '#7a8ea3', x: '#d4dde6', // tapa de la laptop (vista por detrás) y su logo
   W: '#f4f4f4', R: '#b13e53', // taza
   // casa en corte
-  Q: '#6b2f3a', q: '#8a3b47', // techo
-  Y: '#4f4466', // muros exteriores
-  V: '#2f2945', v: '#363050', U: '#262038', // pared interior, franjas y zócalo
-  F: '#8a6a4a', N: '#141a3a', w: '#e8eef5', P: '#7a3550', // ventana, cielo, estrellas/luna, cortinas
+  // cabaña: troncos y tejas de madera en tonos marrones
+  Q: '#4a2f1e', q: '#5e3c26', // techo de tejas de madera
+  Y: '#7a5234', // troncos de los muros exteriores
+  V: '#5c3d27', v: '#432b1b', U: '#4d321f', // troncos de la pared interior, juntas y parte baja
+  F: '#a57a4e', N: '#141a3a', w: '#e8eef5', P: '#8a3a2a', // marco de la ventana, cielo, estrellas/luna, cortinas
   y: '#ffcd75', g: '#38b764', b: '#3b5dc9', // lámpara y lomos de libros
 };
 
@@ -114,7 +115,11 @@ function house(): Grid {
   // muros exteriores y pared interior con franjas y zócalo
   rect(g, 0, 13, 2, FLOOR - 1, 'Y');
   rect(g, HW - 3, 13, HW - 1, FLOOR - 1, 'Y');
-  for (let y = 13; y < FLOOR; y++) for (let x = 3; x < HW - 3; x++) g[y][x] = y >= FLOOR - 8 ? 'U' : x % 6 === 0 ? 'v' : 'V';
+  // troncos horizontales: una junta oscura cada 4 filas y algunos nudos
+  for (let y = 13; y < FLOOR; y++)
+    for (let x = 3; x < HW - 3; x++) g[y][x] = (y - 13) % 4 === 3 ? 'v' : y >= FLOOR - 8 ? 'U' : 'V';
+  set(g, [[24, 14], [41, 18], [8, 38], [57, 42], [30, 14], [46, 37]], 'v');
+  for (const x of [1, HW - 2]) for (let y = 14; y < FLOOR - 1; y++) if ((y - 13) % 4 === 3) g[y][x] = 'v';
   set(g, row(3, HW - 4, FLOOR - 9), 'k');
   // ventana con cielo nocturno, estrellas, luna y cortinas
   rect(g, 5, 17, 17, 33, 'N', 'F');
