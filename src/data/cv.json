@@ -225,7 +225,8 @@
       "area": "Ingeniería de Computación y Sistemas",
       "start": "2021-04",
       "end": "2026-07",
-      "status": "Egresado · Bachiller y título en trámite"
+      "status": "Egresado · Bachiller y título en trámite",
+      "thesis": "Tesis: ITEL, identificación del TEL a partir de la voz con deep learning"
     }
   ],
   "skillTrees": [
@@ -399,5 +400,39 @@
         "evidence": "App Service, Azure SQL, Blob Storage y Application Insights"
       }
     ]
+  },
+  "thesis": {
+    "name": "ITEL",
+    "title": "Identificación del Trastorno Específico del Lenguaje (TEL) a partir de la voz",
+    "context": "Proyecto de tesis · Ingeniería de Computación y Sistemas · UPAO",
+    "date": "2026",
+    "description": "Sistema que analiza grabaciones de voz de niños para estimar si presentan TEL o desarrollo típico. Extrae representaciones con HuBERT, las clasifica con una red BiLSTM con atención y entrega una predicción por sujeto. Incluye auditorías de factores de grabación para evitar señales espurias, una API en FastAPI y una interfaz web en React, desplegadas con Docker.",
+    "metrics": [
+      {
+        "value": "0,97",
+        "label": "AUC por sujeto (LANNA, checo)"
+      },
+      {
+        "value": "100 %",
+        "label": "de sensibilidad por sujeto"
+      },
+      {
+        "value": "146",
+        "label": "sujetos evaluados (checo e inglés)"
+      }
+    ],
+    "note": "Herramienta de apoyo a la investigación: no reemplaza un diagnóstico clínico.",
+    "tags": [
+      "Python",
+      "PyTorch",
+      "HuBERT",
+      "scikit-learn",
+      "FastAPI",
+      "React",
+      "Docker"
+    ],
+    "links": {
+      "repo": "https://github.com/DinoBudino/ITEL/tree/dl-reset-lightweight"
+    }
   }
 }

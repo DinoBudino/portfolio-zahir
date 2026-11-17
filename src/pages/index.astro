@@ -11,7 +11,7 @@ import path from 'node:path';
 import cv from '../data/cv.json';
 import { formatRange, formatPeriod, duration } from '../lib/format';
 
-const { basics, work, projects, achievements, education, skillTrees, languages, hero, recruiter, mainSkills } = cv;
+const { basics, work, projects, achievements, education, skillTrees, languages, hero, recruiter, mainSkills, thesis } = cv;
 const current = work[0];
 // Años en el sector salud: desde el primer rol marcado como health hasta hoy
 const healthStart = work.filter((w) => w.health).map((w) => w.start).sort()[0];
@@ -105,7 +105,7 @@ const nav = [
         </ol>
 
         <h2 class="rv-h2">Formación</h2>
-        {education.map((e) => <p class="rv-line">{e.area} · {e.institution} · {e.status}</p>)}
+        {education.map((e) => <p class="rv-line">{e.area} · {e.institution} · {e.status}{e.thesis && <><br />{e.thesis}</>}</p>)}
 
         <div class="rv-back">
           <button class="btn alt" type="button" data-recruiter-off><PixelIcon name="star" /> Volver a la vista completa</button>
@@ -259,6 +259,23 @@ const nav = [
           </div>
         </article>
 
+        <article class="thesis" data-reveal aria-labelledby="thesis-title">
+          <div class="thesis-main">
+            <p class="thesis-tag"><PixelIcon name="cap" /> {thesis.context} · {thesis.date}</p>
+            <h3 class="thesis-title" id="thesis-title"><span class="thesis-icon"><PixelIcon name="wave" size={22} /></span>{thesis.name}</h3>
+            <p class="thesis-sub">{thesis.title}</p>
+            <p>{thesis.description}</p>
+            <ul class="tags">{thesis.tags.map((t) => <li class="tag">{t}</li>)}</ul>
+          </div>
+          <div class="thesis-side">
+            <ul class="thesis-metrics">
+              {thesis.metrics.map((m) => <li><strong>{m.value}</strong><span>{m.label}</span></li>)}
+            </ul>
+            <p class="thesis-note">{thesis.note}</p>
+            <a class="btn alt" href={thesis.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> Ver repositorio</a>
+          </div>
+        </article>
+
         <div class="carts">
           {others.map((p) => (
             <article class="cart" style={`--cart:${p.color}`} data-reveal="pop">
@@ -342,7 +359,7 @@ const nav = [
           <div class="pixel-box" data-reveal="left">
             <h3><PixelIcon name="cap" /> Educación</h3>
             {education.map((e) => (
-              <p><strong>{e.institution}</strong><br />{e.area}<br /><span class="muted">{formatRange(e.start, e.end)} · {e.status}</span></p>
+              <p><strong>{e.institution}</strong><br />{e.area}<br /><span class="muted">{formatRange(e.start, e.end)} · {e.status}</span>{e.thesis && <><br /><a href="#proyectos">{e.thesis}</a></>}</p>
             ))}
           </div>
           <div class="pixel-box" data-reveal="right">
@@ -820,6 +837,26 @@ const nav = [
   @media (max-width: 820px) { .boss-info { grid-template-columns: 1fr; gap: var(--s-2); } .boss-bar .status { margin-left: 0; } }
   .cart-art { display: grid; place-items: center; margin: calc(-1 * var(--s-3)) calc(-1 * var(--s-3)) var(--s-2); padding: var(--s-3); background: color-mix(in srgb, var(--cart) 14%, var(--surface-2)); border-bottom: 3px solid var(--border); }
   .cart-art :global(svg) { width: 96px; height: auto; }
+
+  /* Tesis: tarjeta ancha con métricas a la derecha */
+  .thesis {
+    display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--s-4); margin-bottom: var(--s-6); padding: var(--s-4);
+    background: var(--surface); border: var(--px) solid var(--border); border-top: 14px solid var(--success);
+    box-shadow: 8px 8px 0 color-mix(in srgb, var(--c-ink) 45%, transparent);
+  }
+  .thesis-tag { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: var(--fs-chip); font-weight: 600; color: var(--success); }
+  .thesis-title { display: flex; align-items: center; gap: 0.75rem; margin: var(--s-2) 0 0; font-size: 1.25rem; }
+  .thesis-icon { display: grid; place-items: center; width: 44px; height: 44px; color: var(--success); background: color-mix(in srgb, var(--success) 15%, var(--surface)); border: 3px solid var(--border); }
+  .thesis-sub { margin: var(--s-1) 0 0; font-weight: 700; }
+  .thesis-side { display: grid; gap: var(--s-2); align-content: start; }
+  .thesis-metrics { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+  .thesis-metrics li { display: flex; align-items: baseline; gap: 0.75rem; padding: 12px var(--s-2); background: var(--surface-2); border-left: 6px solid var(--success); }
+  .thesis-metrics strong { font-family: var(--font-title); font-size: 1rem; color: var(--success); white-space: nowrap; }
+  .thesis-metrics span { font-size: var(--fs-chip); color: var(--text-muted); }
+  .thesis-note { margin: 0; font-size: var(--fs-chip); color: var(--text-muted); }
+  .thesis-side .btn { justify-self: start; }
+  :root[data-mode='recruiter'] .thesis { border-width: 1px; border-top-width: 4px; border-radius: 10px; box-shadow: none; }
+  @media (max-width: 820px) { .thesis { grid-template-columns: 1fr; padding: var(--s-3); } }
 
   .carts { display: grid; gap: var(--s-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (max-width: 720px) { .carts { grid-template-columns: 1fr; } }
