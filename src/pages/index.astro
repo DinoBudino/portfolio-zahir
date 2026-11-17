@@ -1,0 +1,643 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PixelSprite from '../components/PixelSprite.astro';
+import HeroScene from '../components/HeroScene.astro';
+import SpaceScreen from '../components/SpaceScreen.astro';
+import cv from '../data/cv.json';
+import { formatRange, formatPeriod, duration } from '../lib/format';
+
+const { basics, work, projects, achievements, education, skillTrees, languages } = cv;
+const featured = projects.find((p) => p.featured)!;
+const others = projects.filter((p) => !p.featured);
+const totalLevels = work.length;
+const nameParts = basics.fullName.split(' ');
+const nav = [
+  { href: '#sobre-mi', label: 'Sobre mí' },
+  { href: '#experiencia', label: 'Experiencia' },
+  { href: '#proyectos', label: 'Proyectos' },
+  { href: '#logros', label: 'Logros' },
+  { href: '#habilidades', label: 'Habilidades' },
+  { href: '#contacto', label: 'Contacto' },
+];
+---
+
+<Layout
+  title={`${basics.name} · Portafolio`}
+  description={`${basics.fullName}: ${basics.label}. Software para el sector salud, integraciones HL7/PACS, .NET y Azure.`}
+>
+  <!-- ============ HUD ============ -->
+  <header class="hud">
+    <div class="container hud-inner">
+      <a class="hud-logo" href="#inicio" aria-label="Inicio">
+        <span class="game-only">P1</span> {basics.name}
+      </a>
+      <nav aria-label="Secciones">
+        <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+      </nav>
+      <div class="hud-controls">
+        <button class="toggle" id="toggle-mode" type="button" aria-pressed="false">
+          <span class="game-only">📄 Modo reclutador</span>
+          <span class="recruiter-only">🎮 Modo juego</span>
+        </button>
+        <button class="toggle" id="toggle-theme" type="button" aria-label="Cambiar entre día y noche">
+          <span class="theme-day">☀</span><span class="theme-night">☾</span>
+        </button>
+        <button class="toggle game-only" id="toggle-crt" type="button" aria-pressed="false" aria-label="Efecto CRT">CRT</button>
+      </div>
+    </div>
+    <div class="xp-bar game-only" aria-hidden="true"><span id="xp-fill"></span></div>
+  </header>
+
+  <main id="main">
+    <!-- ============ PORTADA ============ -->
+    <section id="inicio" class="hero">
+      <div class="game-only"><HeroScene /></div>
+      <div class="container hero-inner">
+        <div class="hero-card" data-reveal>
+          <p class="game-only hero-kicker">◆ {basics.location} ◆</p>
+          <h1 class="hero-name">
+            <span class="game-only">{nameParts.slice(0, 2).join(' ')}<br />{nameParts.slice(2).join(' ')}</span>
+            <span class="recruiter-only">{basics.fullName}</span>
+          </h1>
+          <p class="hero-label">{basics.label}</p>
+          <p class="hero-tagline">{basics.tagline}</p>
+          <p class="recruiter-only">{basics.location} · <a href={`mailto:${basics.email}`}>{basics.email}</a></p>
+          <div class="actions">
+            <a class="btn press-start game-only" href="#sobre-mi">▶ PRESS START</a>
+            <a class="btn recruiter-only" href="#experiencia">Ver experiencia</a>
+            {basics.profiles.map((p) => <a class="btn alt" href={p.url} target="_blank" rel="noopener">{p.network}</a>)}
+          </div>
+        </div>
+
+        <div class="hero-player game-only">
+          <p class="bubble" aria-hidden="true">¡Hola! Soy Zahir</p>
+          <button class="player-btn" id="player" type="button" aria-label="Hacer saltar al personaje">
+            <PixelSprite size={190} />
+          </button>
+          <span class="shadow" aria-hidden="true"></span>
+        </div>
+      </div>
+      <a class="scroll-hint game-only" href="#sobre-mi" aria-label="Bajar a Sobre mí">▼</a>
+    </section>
+
+    <!-- ============ SOBRE MÍ ============ -->
+    <section id="sobre-mi" class="band">
+      <div class="container">
+        <div class="section-title" data-reveal>
+          <span class="kicker game-only">01</span>
+          <h2><span class="game-only">Ficha del jugador</span><span class="recruiter-only">Sobre mí</span></h2>
+        </div>
+        <div class="about">
+          <aside class="player-card pixel-box" data-reveal="left">
+            <div class="portrait">
+              <img class="pixel" src="/img/retrato-pixel.png" width="56" height="67" alt="Retrato pixel art de Zahir" />
+            </div>
+            <dl class="stats">
+              {basics.stats.map((s) => (
+                <div><dt>{s.label}</dt><dd>{s.value}</dd></div>
+              ))}
+            </dl>
+          </aside>
+          <div class="dialog pixel-box" data-reveal="right">
+            <p class="dialog-name game-only">ZAHIR</p>
+            <p class="dialog-text" data-typewriter>{basics.summary}</p>
+            <span class="dialog-next game-only" aria-hidden="true">▼</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EXPERIENCIA ============ -->
+    <section id="experiencia">
+      <div class="container">
+        <div class="section-title" data-reveal>
+          <span class="kicker game-only">02</span>
+          <h2><span class="game-only">Mapa del mundo</span><span class="recruiter-only">Experiencia</span></h2>
+          <p class="sub game-only">Cada nivel superado, de la partida actual a la primera.</p>
+        </div>
+        <ol class="map">
+          {work.map((job, i) => (
+            <li class:list={['map-stop', i % 2 ? 'right' : 'left']}>
+              {job.levelUp && (
+                <p class="level-up game-only" data-reveal="pop" aria-hidden="true">
+                  <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>LEVEL UP!
+                </p>
+              )}
+              <span class:list={['node game-only', { current: !job.end }]} aria-hidden="true"></span>
+              <article class="level pixel-box" data-reveal={i % 2 ? 'right' : 'left'}>
+                <header class="level-head">
+                  <span class="level-num game-only">NIVEL {totalLevels - i}</span>
+                  {!job.end && <span class="badge-now">● En curso</span>}
+                </header>
+                <h3>{job.position}</h3>
+                <p class="level-company">{job.company}</p>
+                <p class="level-date">{formatRange(job.start, job.end)} · {duration(job.start, job.end)}</p>
+                <ul class="level-list">{job.highlights.map((h) => <li>{h}</li>)}</ul>
+                <ul class="tags">{job.tags.map((t) => <li class="tag">{t}</li>)}</ul>
+              </article>
+            </li>
+          ))}
+          <li class="map-start game-only" aria-hidden="true"><span>START</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ PROYECTOS ============ -->
+    <section id="proyectos" class="band">
+      <div class="container">
+        <div class="section-title" data-reveal>
+          <span class="kicker game-only">03</span>
+          <h2><span class="game-only">Colección de cartuchos</span><span class="recruiter-only">Proyectos</span></h2>
+        </div>
+
+        <article class="featured" data-reveal>
+          <div class="tv game-only">
+            <div class="tv-screen"><SpaceScreen /></div>
+            <div class="tv-base" aria-hidden="true"><span class="led"></span><span>NEUROAGAMES</span></div>
+          </div>
+          <div class="featured-info pixel-box">
+            <div class="feat-head">
+              <span class="feat-badge game-only">★ DESTACADO</span>
+              {featured.status && <span class="status">⏳ {featured.status}</span>}
+            </div>
+            <h3 class="feat-title">{featured.name}</h3>
+            <p class="cart-meta">{featured.context} · {featured.role} · {formatPeriod(featured.date)}</p>
+            <p>{featured.description}</p>
+            <ul class="tags">{featured.tags.map((t) => <li class="tag">{t}</li>)}</ul>
+            <div class="actions">
+              {featured.links.demo && <a class="btn" href={featured.links.demo} target="_blank" rel="noopener">▶ Jugar</a>}
+              {featured.links.repo && <a class="btn alt" href={featured.links.repo} target="_blank" rel="noopener">Repositorio</a>}
+            </div>
+          </div>
+        </article>
+
+        <div class="carts">
+          {others.map((p) => (
+            <article class="cart" style={`--cart:${p.color}`} data-reveal="pop">
+              <div class="cart-top game-only" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              <div class="cart-body">
+                <div class="cart-label">
+                  <span class="cart-icon" aria-hidden="true">{p.icon}</span>
+                  <h3>{p.name}</h3>
+                </div>
+                <p class="cart-meta">{p.context}<br />{p.role} · {formatPeriod(p.date)}</p>
+                <p>{p.description}</p>
+                <ul class="tags">{p.tags.map((t) => <li class="tag">{t}</li>)}</ul>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LOGROS ============ -->
+    <section id="logros">
+      <div class="container">
+        <div class="section-title" data-reveal>
+          <span class="kicker game-only">04</span>
+          <h2><span class="game-only">Logros desbloqueados</span><span class="recruiter-only">Logros y certificaciones</span></h2>
+          <p class="sub game-only">{achievements.length}/{achievements.length} completados</p>
+        </div>
+        <ul class="trophies">
+          {achievements.map((a) => (
+            <li class="trophy pixel-box" data-reveal="pop">
+              <span class="trophy-icon" aria-hidden="true">{a.icon}</span>
+              <p class="ach-unlocked game-only">¡LOGRO DESBLOQUEADO!</p>
+              <h3>{a.title}</h3>
+              <p class="ach-meta">{a.issuer} · {formatPeriod(a.date)}</p>
+              {a.image && <button class="link-btn" type="button" data-cert={a.image}>Ver certificado →</button>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ HABILIDADES ============ -->
+    <section id="habilidades" class="band">
+      <div class="container">
+        <div class="section-title" data-reveal>
+          <span class="kicker game-only">05</span>
+          <h2><span class="game-only">Inventario</span><span class="recruiter-only">Habilidades</span></h2>
+        </div>
+        <div class="inventory">
+          {skillTrees.map((t) => (
+            <div class="bag pixel-box" data-reveal="pop">
+              <h3><span class="bag-icon" aria-hidden="true">{t.icon}</span>{t.name}</h3>
+              <ul class="slots">{t.skills.map((s) => <li>{s}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+
+        <div class="extras">
+          <div class="pixel-box" data-reveal="left">
+            <h3><span aria-hidden="true">🎓 </span>Educación</h3>
+            {education.map((e) => (
+              <p><strong>{e.institution}</strong><br />{e.area}<br /><span class="muted">{formatRange(e.start, e.end)} · {e.status}</span></p>
+            ))}
+          </div>
+          <div class="pixel-box" data-reveal="right">
+            <h3><span aria-hidden="true">💬 </span>Idiomas</h3>
+            <ul class="lang-list">
+              {languages.map((l) => <li><strong>{l.language}</strong> <span class="muted">{l.fluency}</span></li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACTO ============ -->
+    <section id="contacto" class="contact-section">
+      <div class="container">
+        <div class="contact pixel-box" data-reveal="pop">
+          <div class="contact-sprite game-only"><PixelSprite size={110} label="" /></div>
+          <div>
+            <h2><span class="game-only">¿Formamos party?</span><span class="recruiter-only">Contacto</span></h2>
+            <p>Estoy abierto a nuevas oportunidades, proyectos y game jams.</p>
+            <div class="actions">
+              <a class="btn" href={`mailto:${basics.email}`}>✉ Escríbeme</a>
+              {basics.profiles.map((p) => <a class="btn alt" href={p.url} target="_blank" rel="noopener">{p.network}</a>)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-ground game-only" aria-hidden="true"></div>
+    <div class="container">
+      <p>© {new Date().getFullYear()} {basics.fullName}<span class="game-only"> · Hecho con Astro y muchos píxeles</span></p>
+    </div>
+  </footer>
+
+  <dialog id="cert-dialog" class="cert-dialog pixel-box">
+    <form method="dialog"><button class="btn alt" aria-label="Cerrar">✕</button></form>
+    <img id="cert-img" alt="Certificado" />
+  </dialog>
+</Layout>
+
+<script>
+  const root = document.documentElement;
+  const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- Modo juego / reclutador ----
+  const modeBtn = document.getElementById('toggle-mode')!;
+  const syncMode = () => modeBtn.setAttribute('aria-pressed', String(root.dataset.mode === 'recruiter'));
+  syncMode();
+  modeBtn.addEventListener('click', () => {
+    root.dataset.mode = root.dataset.mode === 'recruiter' ? 'game' : 'recruiter';
+    save('mode', root.dataset.mode);
+    syncMode();
+  });
+
+  // ---- Día / noche ----
+  document.getElementById('toggle-theme')!.addEventListener('click', () => {
+    const current = root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    root.dataset.theme = current === 'dark' ? 'light' : 'dark';
+    save('theme', root.dataset.theme);
+  });
+
+  // ---- CRT ----
+  const crtBtn = document.getElementById('toggle-crt')!;
+  crtBtn.setAttribute('aria-pressed', String(root.dataset.crt === 'on'));
+  crtBtn.addEventListener('click', () => {
+    root.dataset.crt = root.dataset.crt === 'on' ? 'off' : 'on';
+    save('crt', root.dataset.crt);
+    crtBtn.setAttribute('aria-pressed', String(root.dataset.crt === 'on'));
+  });
+
+  // ---- Barra de XP + parallax por scroll ----
+  const xp = document.getElementById('xp-fill')!;
+  const hero = document.getElementById('inicio')!;
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    xp.style.width = `${max > 0 ? Math.min(100, (scrollY / max) * 100) : 0}%`;
+    if (!reduced && scrollY < innerHeight) hero.style.setProperty('--sy', String(Math.round(scrollY)));
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ---- Parallax con el mouse ----
+  if (!reduced && matchMedia('(pointer: fine)').matches) {
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    });
+    hero.addEventListener('pointerleave', () => hero.style.setProperty('--mx', '0'));
+  }
+
+  // ---- Aparición al hacer scroll ----
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }),
+    { threshold: 0.15, rootMargin: '0px 0px -40px 0px' },
+  );
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+  // ---- Sonido 8-bit (solo al interactuar) ----
+  let ctx: AudioContext | undefined;
+  const blip = (freqs: number[]) => {
+    try {
+      ctx ??= new AudioContext();
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'square';
+      freqs.forEach((f, i) => o.frequency.setValueAtTime(f, t + i * 0.06));
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + freqs.length * 0.06 + 0.08);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + freqs.length * 0.06 + 0.1);
+    } catch {}
+  };
+
+  // ---- Easter egg: el personaje salta y gana XP ----
+  const player = document.getElementById('player');
+  let xpCount = 0;
+  player?.addEventListener('click', () => {
+    if (player.classList.contains('jump')) return;
+    player.classList.add('jump');
+    blip([523, 784, 1046]);
+    const pop = document.createElement('span');
+    pop.className = 'xp-pop';
+    pop.textContent = `+${++xpCount * 10} XP`;
+    player.parentElement!.appendChild(pop);
+    setTimeout(() => { player.classList.remove('jump'); pop.remove(); }, 900);
+  });
+
+  // ---- Texto de diálogo que se escribe solo ----
+  const dialog = document.querySelector<HTMLElement>('[data-typewriter]');
+  if (dialog && !reduced) {
+    const full = dialog.textContent ?? '';
+    let started = false;
+    new IntersectionObserver((entries, obs) => {
+      if (started || !entries[0].isIntersecting || root.dataset.mode === 'recruiter') return;
+      started = true;
+      obs.disconnect();
+      dialog.style.minHeight = `${dialog.offsetHeight}px`;
+      dialog.setAttribute('aria-label', full);
+      let i = 0;
+      dialog.textContent = '';
+      const tick = () => {
+        i += 2;
+        dialog.textContent = full.slice(0, i);
+        if (i < full.length && root.dataset.mode !== 'recruiter') setTimeout(tick, 16);
+        else dialog.textContent = full;
+      };
+      tick();
+    }, { threshold: 0.5 }).observe(dialog);
+  }
+
+  // ---- Visor de certificados ----
+  const certDialog = document.getElementById('cert-dialog') as HTMLDialogElement;
+  const certImg = document.getElementById('cert-img') as HTMLImageElement;
+  document.querySelectorAll<HTMLButtonElement>('[data-cert]').forEach((b) =>
+    b.addEventListener('click', () => {
+      certImg.src = b.dataset.cert!;
+      certDialog.showModal();
+      blip([660, 880]);
+    }),
+  );
+  certDialog.addEventListener('click', (e) => { if (e.target === certDialog) certDialog.close(); });
+</script>
+
+<style>
+  .muted { color: var(--text-muted); }
+
+  /* ============ HUD ============ */
+  .hud { position: sticky; top: 0; z-index: 50; background: var(--c-ink); color: var(--c-white); border-bottom: var(--px) solid #07080f; }
+  :root[data-mode='recruiter'] .hud { background: var(--surface); color: var(--text); border-bottom: 1px solid color-mix(in srgb, var(--text) 15%, transparent); }
+  .hud-inner { display: flex; align-items: center; gap: 1rem; padding-block: 0.6rem; flex-wrap: wrap; }
+  .hud-logo { font-family: var(--font-title); font-size: 0.7rem; color: var(--c-yellow); text-decoration: none; }
+  .hud-logo span { color: var(--c-lime); margin-right: 0.4rem; }
+  :root[data-mode='recruiter'] .hud-logo { color: var(--text); font-size: 1rem; font-weight: 700; }
+  .hud nav { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .hud nav::-webkit-scrollbar { display: none; }
+  .hud nav ul { display: flex; gap: 1.1rem; list-style: none; margin: 0; padding: 0; white-space: nowrap; }
+  .hud nav a { color: inherit; text-decoration: none; font-size: 1rem; }
+  .hud nav a:hover { color: var(--c-yellow); }
+  :root[data-mode='recruiter'] .hud nav a:hover { color: var(--accent); }
+  .hud-controls { display: flex; gap: 0.4rem; }
+  .toggle { font-family: var(--font-body); font-size: 0.9rem; cursor: pointer; background: var(--c-steel); color: var(--c-white); border: 2px solid #07080f; padding: 0.25rem 0.6rem; }
+  .toggle:hover { background: var(--c-slate); }
+  .toggle[aria-pressed='true'] { background: var(--c-blue); }
+  .theme-night { display: none; }
+  :root[data-theme='dark'] .theme-day { display: none; }
+  :root[data-theme='dark'] .theme-night { display: inline; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .theme-day { display: none; }
+    :root:not([data-theme='light']) .theme-night { display: inline; }
+  }
+  :root[data-mode='recruiter'] .toggle { background: var(--surface-2); color: var(--text); border: 1px solid color-mix(in srgb, var(--text) 20%, transparent); border-radius: 6px; }
+  .xp-bar { height: 6px; background: #07080f; }
+  .xp-bar span { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--c-lime) 0 6px, var(--c-green) 6px 8px); }
+  @media (max-width: 760px) { .hud nav { order: 3; flex-basis: 100%; } }
+
+  /* ============ PORTADA ============ */
+  .hero { min-height: min(88vh, 720px); display: flex; align-items: center; padding-block: 3rem 6rem; overflow: hidden; }
+  :root[data-mode='recruiter'] .hero { min-height: 0; padding-block: 4rem 2rem; }
+  .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; gap: 2rem; }
+  :root[data-mode='recruiter'] .hero-inner { grid-template-columns: 1fr; }
+  .hero-card {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    border: var(--px) solid var(--border); box-shadow: 8px 8px 0 color-mix(in srgb, var(--border) 70%, transparent);
+    padding: 2rem;
+  }
+  :root[data-mode='recruiter'] .hero-card { background: none; border: 0; box-shadow: none; padding: 0; }
+  .hero-kicker { font-family: var(--font-title); font-size: 0.55rem; color: var(--text-muted); margin: 0 0 1.2rem; }
+  .hero-name { font-size: clamp(1.15rem, 3.6vw, 2rem); color: var(--text); text-shadow: 3px 3px 0 var(--accent); }
+  :root[data-mode='recruiter'] .hero-name { text-shadow: none; font-size: clamp(1.8rem, 5vw, 2.6rem); }
+  .hero-label { font-family: var(--font-title); font-size: 0.7rem; color: var(--accent-2); margin: 1.2rem 0 0.6rem; }
+  :root[data-mode='recruiter'] .hero-label { font-size: 1.15rem; font-weight: 600; }
+  .hero-tagline { margin: 0 0 1.5rem; color: var(--text-muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .press-start { animation: blink 1.1s steps(1) infinite; }
+  .press-start:hover, .press-start:focus-visible { animation: none; }
+
+  .hero-player { position: relative; display: flex; flex-direction: column; align-items: center; justify-self: center; margin-bottom: -6rem; padding-bottom: 44px; }
+  .player-btn { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; animation: idle 1.2s steps(2) infinite; }
+  .player-btn.jump { animation: jump 0.6s steps(6); }
+  @keyframes idle { 50% { transform: translateY(-4px); } }
+  @keyframes jump { 0%, 100% { transform: translateY(0); } 40%, 60% { transform: translateY(-70px); } }
+  .shadow { width: 90px; height: 8px; background: rgba(0, 0, 0, 0.25); margin-top: -6px; }
+  .bubble {
+    position: relative; margin: 0 0 1rem; padding: 0.6rem 0.9rem;
+    font-family: var(--font-title); font-size: 0.55rem; color: var(--c-ink);
+    background: var(--c-white); border: var(--px) solid var(--c-ink);
+    animation: bubble-in 0.4s steps(4) 0.8s both, bob 2.4s steps(2) 1.2s infinite;
+  }
+  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 8px; height: 8px; background: var(--c-white); border: var(--px) solid var(--c-ink); border-top: 0; border-left: 0; transform: translateX(-50%) rotate(45deg); }
+  @keyframes bubble-in { from { opacity: 0; transform: scale(0.6); } }
+  @keyframes bob { 50% { transform: translateY(-3px); } }
+  .hero-player :global(.xp-pop) {
+    position: absolute; top: 2.5rem; font-family: var(--font-title); font-size: 0.7rem; color: var(--c-yellow);
+    text-shadow: 2px 2px 0 var(--c-ink); animation: pop-up 0.9s steps(9) forwards; pointer-events: none;
+  }
+  @keyframes pop-up { to { transform: translateY(-50px); opacity: 0; } }
+  .scroll-hint { position: absolute; z-index: 2; left: 50%; bottom: 8px; color: var(--c-white); text-decoration: none; text-shadow: 2px 2px 0 var(--c-ink); animation: bob 1s steps(2) infinite; }
+
+  @media (max-width: 760px) {
+    .hero { padding-bottom: 4rem; }
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-player { order: -1; margin-bottom: 0; padding-bottom: 0; }
+    .hero-player :global(.sprite) { width: 110px; height: auto; }
+    .hero-card { padding: 1.25rem; }
+  }
+
+  /* ============ SOBRE MÍ ============ */
+  .about { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; align-items: start; }
+  .player-card { display: grid; gap: 1rem; }
+  .portrait { background: linear-gradient(var(--sky-2), var(--sky-4)); border: var(--px) solid var(--border); padding: 12px 12px 0; display: flex; justify-content: center; }
+  .portrait img { width: 168px; height: auto; display: block; }
+  :root[data-mode='recruiter'] .portrait { border-width: 1px; border-radius: 8px; }
+  .stats { margin: 0; display: grid; gap: 0.4rem; }
+  .stats div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.5rem; border-bottom: 2px dashed color-mix(in srgb, var(--text) 18%, transparent); padding-bottom: 0.35rem; }
+  .stats dt { font-family: var(--font-title); font-size: 0.5rem; color: var(--accent-2); padding-top: 0.35rem; }
+  :root[data-mode='recruiter'] .stats dt { font-size: 0.85rem; font-weight: 600; padding-top: 0; }
+  .stats dd { margin: 0; font-size: 0.95rem; }
+  .dialog { position: relative; background: var(--c-ink); color: var(--c-white); border-color: var(--c-white); box-shadow: 0 0 0 var(--px) var(--c-ink), 8px 8px 0 var(--px) color-mix(in srgb, var(--c-ink) 50%, transparent); padding: 1.75rem; }
+  :root[data-mode='recruiter'] .dialog { background: var(--surface); color: var(--text); }
+  .dialog-name { font-family: var(--font-title); font-size: 0.65rem; color: var(--c-yellow); margin: 0 0 0.75rem; }
+  .dialog-text { margin: 0; font-size: 1.2rem; line-height: 1.75; }
+  :root[data-mode='recruiter'] .dialog-text { font-size: 1.05rem; }
+  .dialog-next { position: absolute; right: 1rem; bottom: 0.6rem; animation: blink 0.8s steps(1) infinite; color: var(--c-yellow); }
+  @media (max-width: 820px) { .about { grid-template-columns: 1fr; } }
+
+  /* ============ MAPA (EXPERIENCIA) ============ */
+  .map { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 2.5rem; }
+  .map::before {
+    content: ''; position: absolute; top: 0; bottom: 2rem; left: 50%; width: 8px; transform: translateX(-50%);
+    background: repeating-linear-gradient(var(--accent) 0 12px, transparent 12px 24px);
+  }
+  :root[data-mode='recruiter'] .map::before { display: none; }
+  .map-stop { position: relative; width: calc(50% - 2.5rem); }
+  .map-stop.right { margin-left: auto; }
+  /* zigzag: cada tarjeta sube para encajar junto a la anterior */
+  .map-stop + .map-stop { margin-top: -14rem; }
+  :root[data-mode='recruiter'] .map-stop + .map-stop { margin-top: 0; }
+  .node {
+    position: absolute; top: 1.5rem; width: 24px; height: 24px; background: var(--c-yellow);
+    border: var(--px) solid var(--c-ink); box-shadow: inset -4px -4px 0 #d9a24a;
+  }
+  .map-stop.left .node { right: calc(-2.5rem - 12px); }
+  .map-stop.right .node { left: calc(-2.5rem - 12px); }
+  .node.current { background: var(--c-lime); box-shadow: inset -4px -4px 0 var(--c-green); animation: pulse 1s steps(2) infinite; }
+  @keyframes pulse { 50% { outline: 4px solid color-mix(in srgb, var(--c-lime) 50%, transparent); outline-offset: 4px; } }
+  :root[data-mode='recruiter'] .map-stop { width: 100%; }
+  .level { transition: transform 0.15s steps(3); }
+  .level:hover { transform: translateY(-4px); }
+  .level-head { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+  .level-num { font-family: var(--font-title); font-size: 0.55rem; background: var(--accent); color: var(--surface); padding: 0.35rem 0.5rem; }
+  .badge-now { font-size: 0.9rem; color: var(--good); font-weight: 600; }
+  .level-company { margin: 0.5rem 0 0; font-weight: 600; }
+  .level-date { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+  .level-list { padding-left: 1.2rem; margin: 0.75rem 0 0; font-size: 1rem; }
+  .level-list li { margin-bottom: 0.35rem; }
+  .level-list li::marker { content: '▸ '; color: var(--accent-2); }
+  :root[data-mode='recruiter'] .level-list li::marker { content: '• '; }
+  .level-up {
+    position: relative; display: inline-block; margin: 0 0 1rem;
+    font-family: var(--font-title); font-size: 0.75rem; color: var(--c-ink); background: var(--c-yellow);
+    border: var(--px) solid var(--c-ink); padding: 0.5rem 0.75rem; box-shadow: var(--px) var(--px) 0 var(--c-ink);
+  }
+  .spark { position: absolute; width: 6px; height: 6px; background: var(--c-yellow); animation: spark 1.2s steps(3) infinite; }
+  .s1 { left: -14px; top: -10px; } .s2 { right: -14px; top: -6px; animation-delay: 0.4s; } .s3 { right: 30%; bottom: -16px; animation-delay: 0.8s; }
+  @keyframes spark { 0% { transform: scale(0); } 50% { transform: scale(1.4) rotate(45deg); } 100% { transform: scale(0); } }
+  .map-start { justify-self: center; font-family: var(--font-title); font-size: 0.6rem; position: relative; }
+  .map-start span { display: inline-block; background: var(--c-ink); color: var(--c-lime); padding: 0.5rem 0.75rem; border: var(--px) solid var(--c-lime); }
+  @media (max-width: 820px) {
+    .map::before { left: 12px; }
+    .map-stop, .map-stop.right { width: auto; margin-left: 2.75rem; }
+    .map-stop + .map-stop { margin-top: 0; }
+    .map-stop.left .node, .map-stop.right .node { left: calc(-2.75rem + 2px); right: auto; }
+    .map-start { justify-self: start; }
+  }
+
+  /* ============ PROYECTOS ============ */
+  .featured { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem; align-items: center; margin-bottom: 3rem; }
+  :root[data-mode='recruiter'] .featured { grid-template-columns: 1fr; }
+  .tv { background: #3a3f5a; border: var(--px) solid var(--c-ink); padding: 18px 18px 0; box-shadow: 8px 8px 0 color-mix(in srgb, var(--c-ink) 60%, transparent); transform: rotate(-1.5deg); transition: transform 0.2s steps(3); }
+  .tv:hover { transform: rotate(0deg) scale(1.02); }
+  .tv-screen { border: var(--px) solid var(--c-ink); position: relative; overflow: hidden; line-height: 0; }
+  .tv-screen::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.18) 2px 3px); pointer-events: none; }
+  .tv-base { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.2rem; font-family: var(--font-title); font-size: 0.45rem; color: var(--c-silver); }
+  .led { width: 8px; height: 8px; background: #e04848; animation: blink 1.4s steps(1) infinite; }
+  .feat-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .feat-badge { font-family: var(--font-title); font-size: 0.5rem; background: var(--c-yellow); color: var(--c-ink); padding: 0.35rem 0.5rem; border: 2px solid var(--c-ink); }
+  .status { font-size: 0.9rem; color: var(--highlight); }
+  .feat-title { font-size: 1.1rem; }
+  .featured-info .actions { margin-top: 1.25rem; }
+  .cart-meta { color: var(--text-muted); font-size: 0.95rem; margin: 0.5rem 0 0; }
+  @media (max-width: 820px) { .featured { grid-template-columns: 1fr; } .tv { transform: none; } }
+
+  .carts { display: grid; gap: 2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 720px) { .carts { grid-template-columns: 1fr; } }
+  .cart { position: relative; display: flex; flex-direction: column; filter: drop-shadow(6px 6px 0 color-mix(in srgb, var(--border) 70%, transparent)); transition: transform 0.15s steps(3); }
+  .cart:hover { transform: translateY(-6px) rotate(-0.6deg); }
+  .cart-top { display: flex; justify-content: center; gap: 10px; height: 16px; margin: 0 18%; background: #4a5070; border: var(--px) solid var(--c-ink); border-bottom: 0; }
+  .cart-top span { width: 6px; background: #2c3048; }
+  .cart-body { flex: 1; background: var(--surface); border: var(--px) solid var(--border); border-top: 14px solid var(--cart); padding: 1.25rem; }
+  :root[data-mode='recruiter'] .cart { filter: none; }
+  :root[data-mode='recruiter'] .cart-body { border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-top: 4px solid var(--cart); border-radius: 10px; }
+  .cart-label { display: flex; gap: 0.75rem; align-items: center; }
+  .cart-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; font-size: 1.4rem; background: color-mix(in srgb, var(--cart) 25%, var(--surface)); border: 3px solid var(--border); }
+
+  /* ============ LOGROS ============ */
+  .trophies { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .trophies { grid-template-columns: 1fr; } }
+  .trophy { position: relative; overflow: hidden; text-align: center; padding-top: 1.75rem; }
+  .trophy::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40px; left: -60px; background: rgba(255, 255, 255, 0.35); transform: skewX(-20deg); pointer-events: none; }
+  .trophy:hover::after { animation: shine 0.6s steps(6); }
+  @keyframes shine { to { left: 120%; } }
+  .trophy-icon { display: inline-grid; place-items: center; width: 64px; height: 64px; font-size: 2rem; background: var(--surface-2); border: var(--px) solid var(--border); box-shadow: inset -4px -4px 0 color-mix(in srgb, var(--border) 20%, transparent); margin-bottom: 0.75rem; }
+  .trophy:hover .trophy-icon { animation: bob 0.5s steps(2) infinite; }
+  .ach-unlocked { font-family: var(--font-title); font-size: 0.45rem; color: var(--good); margin: 0 0 0.6rem; }
+  .ach-meta { margin: 0.5rem 0; color: var(--text-muted); font-size: 0.95rem; }
+  .link-btn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .link-btn:hover { color: var(--accent-2); }
+
+  /* ============ INVENTARIO ============ */
+  .inventory { display: grid; gap: 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .inventory { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .inventory { grid-template-columns: 1fr; } }
+  .bag h3 { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+  .bag-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; background: var(--surface-2); border: 3px solid var(--border); font-size: 1rem; }
+  .slots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .slots li {
+    font-size: 0.9rem; padding: 0.35rem 0.5rem; background: var(--surface-2);
+    border: 2px solid color-mix(in srgb, var(--border) 50%, transparent);
+    box-shadow: inset 2px 2px 0 color-mix(in srgb, var(--border) 15%, transparent);
+    transition: transform 0.1s steps(2);
+  }
+  .slots li:hover { transform: translateY(-2px); border-color: var(--accent); color: var(--accent); }
+  :root[data-mode='recruiter'] .slots li { border-radius: 6px; border-width: 1px; box-shadow: none; }
+  .extras { display: grid; gap: 1.5rem; grid-template-columns: 2fr 1fr; margin-top: 1.5rem; }
+  @media (max-width: 720px) { .extras { grid-template-columns: 1fr; } }
+  .extras h3 { margin-bottom: 0.75rem; }
+  .extras p { margin: 0; }
+  .lang-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+
+  /* ============ CONTACTO ============ */
+  .contact-section { padding-bottom: 3rem; }
+  .contact { display: flex; gap: 2rem; align-items: center; justify-content: center; padding: 2.5rem; }
+  .contact p { margin: 0.75rem 0 1.5rem; }
+  .contact-sprite { animation: idle 1.2s steps(2) infinite; flex-shrink: 0; }
+  @media (max-width: 600px) { .contact { flex-direction: column; text-align: center; } .contact .actions { justify-content: center; } }
+
+  .footer { position: relative; padding: 0 0 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.95rem; }
+  .footer-ground {
+    height: 32px; margin-bottom: 1.5rem;
+    background:
+      repeating-linear-gradient(90deg, var(--grass-1) 0 8px, var(--grass-2) 8px 16px) top / 100% 8px no-repeat,
+      repeating-linear-gradient(90deg, var(--dirt-1) 0 24px, var(--dirt-2) 24px 48px) 0 8px / 100% 100% no-repeat;
+  }
+  .footer p { margin: 0; }
+
+  /* ============ VISOR DE CERTIFICADO ============ */
+  .cert-dialog { max-width: min(900px, 94vw); padding: 0.75rem; }
+  .cert-dialog::backdrop { background: rgba(10, 12, 24, 0.8); }
+  .cert-dialog img { display: block; width: 100%; height: auto; }
+  .cert-dialog form { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
+  .cert-dialog[open] { animation: bubble-in 0.25s steps(4); }
+</style>

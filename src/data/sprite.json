@@ -1,0 +1,56 @@
+{
+  "palette": {
+    "k": "#1a1c2c",
+    "h": "#2b2230",
+    "H": "#4a3a4e",
+    "s": "#f0c6a0",
+    "d": "#d3966f",
+    "g": "#4a3428",
+    "e": "#1a1c2c",
+    "t": "#c3d1da",
+    "T": "#94b0c2",
+    "c": "#3a4458",
+    "b": "#141420",
+    "p": "#333c57",
+    "o": "#1a1c2c"
+  },
+  "grid": [
+    "......kkkkkkkk......",
+    "....kkhhhhhhhhkk....",
+    "...khhhHHhhhhhhhk...",
+    "..khhHHhhhhhhhhhhk..",
+    "..khhhhhhhhhhhhhhk..",
+    "..khhhhhhhhhhhhhhhk.",
+    "..khhshhhshhhhshhhk.",
+    "..khsssssssssssshk..",
+    "..khssggssssggsshk..",
+    "..khsgesggggesgshk..",
+    "..kdssggssssggssdk..",
+    "..ksssssssdssssssk..",
+    "...kssssddsssssk....",
+    "....kssssssssssk....",
+    ".....kkdssssdkk.....",
+    "....kcccdsssdccck...",
+    "...ktttccssscctttk..",
+    "..ktttttttttttbbtk..",
+    "..kttttttttttbbTtk..",
+    ".kstTttttttbbttTtsk.",
+    ".ksTTtttttbbtttTTsk.",
+    "..kk.kTTbbTTTTk.kk..",
+    ".....kpppbpppppk....",
+    ".....kppppkppppk....",
+    ".....kpppk.kpppk....",
+    "....kooook.koooook..",
+    "....kkkkkk.kkkkkkk.."
+  ],
+  "eyes": [
+    [
+      6,
+      9
+    ],
+    [
+      12,
+      9
+    ]
+  ]
+}

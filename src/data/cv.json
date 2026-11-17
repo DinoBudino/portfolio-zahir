@@ -1,0 +1,289 @@
+{
+  "basics": {
+    "name": "Zahir Aredo",
+    "fullName": "Zahir Mauricio Aredo Vejarano",
+    "label": "Team Leader · Ingeniero de Software",
+    "tagline": "Construyo software para el sector salud de día. De noche, juegos indie.",
+    "location": "Trujillo, Perú",
+    "email": "zaredov1@gmail.com",
+    "summary": "Egresado de Ingeniería de Computación y Sistemas con más de 3 años de experiencia práctica en desarrollo de software y más de 2 años de experiencia profesional. Me especializo en sistemas para el sector salud (HIS y RIS) e integraciones PACS mediante APIs REST y HL7. Actualmente lidero un equipo de ingenieros, combinando desarrollo, revisión de código y diseño de soluciones técnicas. Fuera del trabajo, desarrollo videojuegos con mi equipo Neuroagames.",
+    "profiles": [
+      {
+        "network": "LinkedIn",
+        "url": "https://www.linkedin.com/in/zahir-aredo"
+      },
+      {
+        "network": "GitHub",
+        "url": "https://github.com/DinoBudino"
+      }
+    ],
+    "stats": [
+      {
+        "label": "Clase",
+        "value": "Team Leader · Ingeniero de Software"
+      },
+      {
+        "label": "Gremio",
+        "value": "Intellicare Perú"
+      },
+      {
+        "label": "Especialidad",
+        "value": "Healthcare IT · HIS / RIS / HL7"
+      },
+      {
+        "label": "Party",
+        "value": "Neuroagames"
+      },
+      {
+        "label": "Base",
+        "value": "Trujillo, Perú"
+      },
+      {
+        "label": "Idiomas",
+        "value": "Español · Inglés (intermedio)"
+      }
+    ]
+  },
+  "work": [
+    {
+      "company": "Intellicare Perú",
+      "position": "Team Leader – Ingeniería de Software",
+      "start": "2026-05",
+      "end": null,
+      "location": "Trujillo, Perú",
+      "levelUp": true,
+      "highlights": [
+        "Lidero un equipo de 3 ingenieros de software: asignación de tareas, seguimiento de avances, Daily Scrum y revisión de código.",
+        "Desarrollo y mantengo funcionalidades y módulos para sistemas HIS y RIS con C#, ASP.NET MVC, Entity Framework, JavaScript y SQL Server.",
+        "Analizo requerimientos e incidencias y diseño soluciones técnicas para optimizar procesos, lógica de negocio y consultas SQL.",
+        "Coordino y desarrollo integraciones con sistemas externos mediante APIs REST y HL7, incluyendo plataformas PACS como EDEN PACS e IMEXHS, y actualmente con un hospital privado.",
+        "Gestiono despliegues y operación en Microsoft Azure: App Service, Azure SQL Database, Blob Storage y Application Insights.",
+        "Lideré la planificación de un proyecto de analítica para DPI del Perú, coordinando a un analista y un desarrollador en requerimientos, indicadores, arquitectura y análisis de datos."
+      ],
+      "tags": [
+        "C#",
+        "ASP.NET MVC",
+        "Entity Framework",
+        "SQL Server",
+        "HL7",
+        "Azure"
+      ]
+    },
+    {
+      "company": "Intellicare Perú",
+      "position": "Ingeniero de Software Junior",
+      "start": "2025-02",
+      "end": "2026-04",
+      "location": "Trujillo, Perú",
+      "highlights": [
+        "Desarrollé y mantuve módulos de sistemas HIS para clientes como DPI del Perú y Clínica Ricardo Palma, aplicando SOLID y el patrón MVC.",
+        "Optimicé consultas y acceso a datos con mejoras en SQL, proyecciones y paginación para funcionalidades con altos volúmenes de información.",
+        "Contribuí al diseño de un mecanismo de versionado de recursos JavaScript y gestión de caché para evitar inconsistencias tras los despliegues.",
+        "Realicé validaciones funcionales, pruebas de regresión e integración, y soporte en integraciones con sistemas externos.",
+        "Participé en despliegues en Microsoft Azure, gestionando ramas y flujos de entrega con Git y Azure DevOps bajo Scrum."
+      ],
+      "tags": [
+        ".NET Framework",
+        "ASP.NET MVC",
+        "jQuery",
+        "Bootstrap",
+        "Azure SQL",
+        "Azure DevOps"
+      ]
+    },
+    {
+      "company": "Centro de terapias PLENAMENTE",
+      "position": "Desarrollador Full Stack",
+      "start": "2024-08",
+      "end": "2025-01",
+      "location": "Trujillo, Perú",
+      "highlights": [
+        "Formé parte de un equipo Scrum en el desarrollo del sistema de gestión terapéutico.",
+        "Contribuí en una API REST monolítica con Java y Spring Boot y en interfaces con Angular y TypeScript.",
+        "Participé en la configuración de la infraestructura con Docker.",
+        "Colaboré en la implementación de una caché con Redis para mejorar el rendimiento."
+      ],
+      "tags": [
+        "Java",
+        "Spring Boot",
+        "Angular",
+        "Docker",
+        "Redis"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Cosmic Mail",
+      "featured": true,
+      "status": "Esperando resultados…",
+      "context": "NASA Space Apps Challenge 2026 · Equipo Neuroagames (4)",
+      "role": "Developer",
+      "date": "2026-11",
+      "description": "Juego cozy de exploración en 3D sobre las historias de los exploradores históricos de la NASA. Viajas a la Luna y a Marte, escaneas naves reales (Surveyor 3, Apollo 11, Viking, Spirit, Opportunity) y devuelves sus memorias perdidas a la Tierra.",
+      "tags": [
+        "React",
+        "Three.js",
+        "TypeScript",
+        "Vite",
+        "Zustand",
+        "Blender",
+        "Python"
+      ],
+      "links": {
+        "demo": "https://cosmicmail.neuroa.health",
+        "repo": "https://github.com/DinoBudino/Cosmic-Mail"
+      },
+      "icon": "🚀",
+      "color": "#3b5dc9"
+    },
+    {
+      "name": "Sistema de cuidado de mascotas",
+      "context": "Startup universitaria · UPAO",
+      "role": "Arquitecto de Software",
+      "date": "2024-04 – 2024-08",
+      "description": "Arquitectura de microservicios con Java y Spring Boot y patrones serverless. Pipelines CI/CD con GitHub Actions y Docker, e infraestructura como código con Terraform.",
+      "tags": [
+        "Java",
+        "Spring Boot",
+        "Microservicios",
+        "GitHub Actions",
+        "Docker",
+        "Terraform",
+        "Angular"
+      ],
+      "links": {},
+      "icon": "🐾",
+      "color": "#ef7d57"
+    },
+    {
+      "name": "Plataforma de reciclaje",
+      "context": "Startup universitaria · UPAO",
+      "role": "Desarrollador Full Stack",
+      "date": "2023-08 – 2023-12",
+      "description": "Plataforma web modular para la gestión de residuos, con transacciones de puntos y recompensas. MVP entregado en 4 meses con Scrum; testing con JUnit que aumentó la confiabilidad del sistema en un 30%.",
+      "tags": [
+        "Java",
+        "Spring Boot",
+        "JWT",
+        "MySQL",
+        "Angular",
+        "JUnit",
+        "Figma"
+      ],
+      "links": {},
+      "icon": "♻️",
+      "color": "#38b764"
+    }
+  ],
+  "achievements": [
+    {
+      "icon": "🚀",
+      "title": "Galactic Problem Solver",
+      "issuer": "NASA Space Apps Challenge 2026",
+      "date": "2026-11",
+      "image": "/certs/nasa-space-apps-2026.png"
+    },
+    {
+      "icon": "🥈",
+      "title": "Segundo puesto – Elevator Pitch Competition",
+      "issuer": "UPAO",
+      "date": "2024-12"
+    },
+    {
+      "icon": "📜",
+      "title": "Especialización en Machine Learning",
+      "issuer": "DMC (Google Partner)",
+      "date": "2024-11 – 2025-02"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Universidad Privada Antenor Orrego (UPAO)",
+      "area": "Ingeniería de Computación y Sistemas",
+      "start": "2021-04",
+      "end": "2026-07",
+      "status": "Egresado · Bachiller y título en trámite"
+    }
+  ],
+  "skillTrees": [
+    {
+      "name": ".NET",
+      "icon": "⚔️",
+      "skills": [
+        "C#",
+        "ASP.NET MVC",
+        "Entity Framework",
+        "Razor",
+        "jQuery",
+        "Bootstrap"
+      ]
+    },
+    {
+      "name": "Healthcare IT",
+      "icon": "🩺",
+      "skills": [
+        "HIS",
+        "RIS",
+        "PACS",
+        "HL7",
+        "EDEN PACS",
+        "IMEXHS"
+      ]
+    },
+    {
+      "name": "Cloud y DevOps",
+      "icon": "☁️",
+      "skills": [
+        "Microsoft Azure",
+        "App Service",
+        "Blob Storage",
+        "Application Insights",
+        "Azure DevOps",
+        "Docker",
+        "Git"
+      ]
+    },
+    {
+      "name": "Datos",
+      "icon": "📊",
+      "skills": [
+        "SQL Server",
+        "Azure SQL",
+        "Python",
+        "Machine Learning",
+        "REST APIs"
+      ]
+    },
+    {
+      "name": "Java y Frontend",
+      "icon": "🛡️",
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Angular",
+        "TypeScript",
+        "Redis"
+      ]
+    },
+    {
+      "name": "Game Dev",
+      "icon": "🎮",
+      "skills": [
+        "React",
+        "Three.js",
+        "Blender"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "language": "Español",
+      "fluency": "Nativo"
+    },
+    {
+      "language": "Inglés",
+      "fluency": "Intermedio"
+    }
+  ]
+}

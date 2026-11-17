@@ -1,0 +1,165 @@
+---
+/**
+ * Paisaje pixel art en capas para la portada: cielo, sol/luna, estrellas, nubes,
+ * aves, montañas con parallax y luciérnagas de noche. Todo es SVG/CSS, sin imágenes.
+ */
+const VW = 320;
+const VH = 120;
+
+// Pseudoaleatorio determinista para que el paisaje sea siempre igual
+function rng(seed: number) {
+  let s = seed;
+  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+}
+
+// Silueta de montaña escalonada (look pixel): suma de senos cuantizada
+function ridge(seed: number, base: number, amp: number, step: number) {
+  const r = rng(seed);
+  const waves = [0, 1, 2].map((i) => ({ f: (i + 1) * (0.012 + r() * 0.02), p: r() * Math.PI * 2, a: amp / (i + 1) }));
+  let d = `M0 ${VH}`;
+  for (let x = 0; x <= VW; x += step) {
+    const y = base - waves.reduce((acc, w) => acc + Math.sin(x * w.f + w.p) * w.a, 0);
+    const qy = Math.round(y / 2) * 2;
+    d += ` V${qy} H${Math.min(x + step, VW)}`;
+  }
+  return `${d} V${VH} Z`;
+}
+
+function pixelCircle(cx: number, cy: number, r: number) {
+  const out: { x: number; y: number }[] = [];
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * 0.6) out.push({ x: cx + x, y: cy + y });
+  return out;
+}
+
+const far = ridge(7, 62, 16, 4);
+const mid = ridge(23, 80, 10, 4);
+const near = ridge(91, 96, 5, 4);
+
+const sr = rng(42);
+const stars = Array.from({ length: 46 }, () => ({
+  x: Math.floor(sr() * VW),
+  y: Math.floor(sr() * 70),
+  big: sr() > 0.94,
+  delay: (sr() * 4).toFixed(2),
+}));
+const sun = pixelCircle(284, 24, 10);
+const moon = pixelCircle(284, 24, 9);
+const moonShade = pixelCircle(288, 21, 8);
+
+// Nube: matriz pequeña de píxeles
+const cloud = ['..####......', '.######.##..', '###########.', '############'];
+const cloudRects = cloud.flatMap((row, y) => [...row].flatMap((c, x) => (c === '#' ? [{ x, y }] : [])));
+const clouds = [
+  { top: 14, scale: 7, dur: 95, delay: -10 },
+  { top: 32, scale: 5, dur: 120, delay: -70 },
+  { top: 8, scale: 4, dur: 140, delay: -40 },
+];
+const fireflies = Array.from({ length: 10 }, (_, i) => ({ left: 6 + ((i * 37) % 88), bottom: 10 + ((i * 23) % 30), delay: (i * 0.7).toFixed(1) }));
+---
+
+<div class="scene" aria-hidden="true">
+  <div class="sky"></div>
+
+  <svg class="layer layer-sky" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMaxYMin slice" shape-rendering="crispEdges" style="--depth: 4">
+    <g class="night-only">
+      {stars.map((s) => <rect class="star" x={s.x} y={s.y} width={s.big ? 2 : 1} height={s.big ? 2 : 1} style={`animation-delay:${s.delay}s`} />)}
+      {moon.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill="#f4f4f4" />)}
+      {moonShade.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill="#c9d4e0" opacity="0.55" />)}
+    </g>
+    <g class="day-only">
+      {sun.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill={(p.x - 284) + (p.y - 24) > 6 ? '#ef7d57' : '#ffcd75'} />)}
+    </g>
+  </svg>
+
+  {clouds.map((c) => (
+    <svg
+      class="cloud"
+      viewBox="0 0 12 4"
+      width={12 * c.scale}
+      height={4 * c.scale}
+      shape-rendering="crispEdges"
+      style={`top:${c.top}%; animation-duration:${c.dur}s; animation-delay:${c.delay}s`}
+    >
+      {cloudRects.map((r) => <rect x={r.x} y={r.y} width="1" height="1" />)}
+    </svg>
+  ))}
+
+  <div class="birds day-only">
+    <span class="bird"></span><span class="bird b2"></span><span class="bird b3"></span>
+  </div>
+
+  <svg class="layer layer-far" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" style="--depth: 8"><path d={far} /></svg>
+  <svg class="layer layer-mid" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" style="--depth: 14"><path d={mid} /></svg>
+  <svg class="layer layer-near" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" style="--depth: 22"><path d={near} /></svg>
+
+  <div class="fireflies night-only">
+    {fireflies.map((f) => <span style={`left:${f.left}%; bottom:${f.bottom}%; animation-delay:${f.delay}s`}></span>)}
+  </div>
+
+  <div class="ground"></div>
+</div>
+
+<style>
+  .scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .sky {
+    position: absolute; inset: 0;
+    /* bandas escalonadas en lugar de degradado suave */
+    background: linear-gradient(
+      var(--sky-1) 0 22%, var(--sky-2) 22% 40%, var(--sky-3) 40% 58%, var(--sky-4) 58% 100%
+    );
+  }
+  .layer {
+    position: absolute; left: -3%; width: 106%; bottom: 44px; height: 70%;
+    transform: translate3d(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--sy, 0) * var(--depth) * 0.04px), 0);
+    transition: transform 0.25s steps(4);
+  }
+  .layer-sky { top: 0; bottom: auto; height: 100%; }
+  .layer-far path { fill: var(--mtn-far); }
+  .layer-mid path { fill: var(--mtn-mid); }
+  .layer-near path { fill: var(--mtn-near); }
+  .star { fill: #f4f4f4; animation: twinkle 3s steps(2) infinite; }
+  @keyframes twinkle { 50% { opacity: 0.25; } }
+
+  .day-only { opacity: var(--day); transition: opacity 0.6s steps(6); }
+  .night-only { opacity: var(--night); transition: opacity 0.6s steps(6); }
+
+  .cloud {
+    position: absolute; left: 0; fill: var(--cloud);
+    animation: drift linear infinite;
+    image-rendering: pixelated;
+  }
+  @keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(110vw); } }
+
+  .birds { position: absolute; top: 22%; left: 0; animation: drift 40s linear infinite; animation-delay: -12s; }
+  .bird {
+    position: absolute; width: 10px; height: 4px;
+    background:
+      linear-gradient(var(--c-ink) 0 0) 0 0 / 2px 2px no-repeat,
+      linear-gradient(var(--c-ink) 0 0) 2px 2px / 2px 2px no-repeat,
+      linear-gradient(var(--c-ink) 0 0) 4px 2px / 2px 2px no-repeat,
+      linear-gradient(var(--c-ink) 0 0) 6px 2px / 2px 2px no-repeat,
+      linear-gradient(var(--c-ink) 0 0) 8px 0 / 2px 2px no-repeat;
+    animation: flap 0.5s steps(1) infinite;
+  }
+  .bird.b2 { left: 22px; top: 10px; animation-delay: 0.2s; }
+  .bird.b3 { left: 40px; top: -4px; animation-delay: 0.35s; }
+  @keyframes flap { 50% { transform: scaleY(-1); } }
+
+  .fireflies span {
+    position: absolute; width: 3px; height: 3px; background: var(--c-yellow);
+    box-shadow: 0 0 6px 2px rgba(255, 205, 117, 0.6);
+    animation: float 6s steps(12) infinite, twinkle 1.6s steps(2) infinite;
+  }
+  @keyframes float { 50% { transform: translate(14px, -18px); } }
+
+  .ground {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 48px;
+    background:
+      repeating-linear-gradient(90deg, var(--grass-1) 0 8px, var(--grass-2) 8px 16px) top / 100% 8px no-repeat,
+      repeating-linear-gradient(90deg, var(--dirt-1) 0 24px, var(--dirt-2) 24px 48px) 0 8px / 100% 100% no-repeat;
+  }
+  .ground::after {
+    content: ''; position: absolute; left: 0; right: 0; top: 16px; height: 4px;
+    background: repeating-linear-gradient(90deg, transparent 0 20px, var(--dirt-2) 20px 24px, transparent 24px 52px);
+  }
+</style>
