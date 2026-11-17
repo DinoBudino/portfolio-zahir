@@ -2,7 +2,6 @@
 import Layout from '../layouts/Layout.astro';
 import PixelSprite from '../components/PixelSprite.astro';
 import HeroScene from '../components/HeroScene.astro';
-import SpaceScreen from '../components/SpaceScreen.astro';
 import PixelIcon from '../components/PixelIcon.astro';
 import HeroStage from '../components/HeroStage.astro';
 import fs from 'node:fs';
@@ -219,7 +218,13 @@ const nav = [
 
         <article class="featured" data-reveal>
           <div class="tv game-only">
-            <div class="tv-screen"><SpaceScreen /></div>
+            <div class="tv-screen">
+              <video class="tv-video" data-autoplay muted loop playsinline preload="none" width="640" height="360"
+                poster="/media/cosmic-mail-poster.webp" aria-label="Clip del gameplay de Cosmic Mail">
+                <source src="/media/cosmic-mail.webm" type="video/webm" />
+                <source src="/media/cosmic-mail.mp4" type="video/mp4" />
+              </video>
+            </div>
             <div class="tv-base" aria-hidden="true"><span class="led"></span><span>NEUROAGAMES</span></div>
           </div>
           <div class="featured-info pixel-box">
@@ -476,6 +481,15 @@ const nav = [
     }, { threshold: 0.5 }).observe(dialog);
   }
 
+  // ---- Video de Cosmic Mail: solo se descarga/reproduce cuando está a la vista ----
+  document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((v) => {
+    if (reduced) { v.controls = true; return; }
+    new IntersectionObserver(([en]) => {
+      if (en.isIntersecting && !document.hidden) v.play().catch(() => { v.controls = true; });
+      else v.pause();
+    }, { threshold: 0.35 }).observe(v);
+  });
+
   // ---- Visor de certificados ----
   const certDialog = document.getElementById('cert-dialog') as HTMLDialogElement;
   const certImg = document.getElementById('cert-img') as HTMLImageElement;
@@ -675,7 +689,8 @@ const nav = [
   :root[data-mode='recruiter'] .featured { grid-template-columns: 1fr; }
   .tv { background: #3a3f5a; border: var(--px) solid var(--c-ink); padding: 18px 18px 0; box-shadow: 8px 8px 0 color-mix(in srgb, var(--c-ink) 60%, transparent); transform: rotate(-1.5deg); transition: transform 0.2s steps(3); }
   .tv:hover { transform: rotate(0deg) scale(1.02); }
-  .tv-screen { border: var(--px) solid var(--c-ink); position: relative; overflow: hidden; line-height: 0; }
+  .tv-screen { border: var(--px) solid var(--c-ink); position: relative; overflow: hidden; line-height: 0; background: #0c0e1f; aspect-ratio: 16 / 9; }
+  .tv-video { display: block; width: 100%; height: 100%; object-fit: cover; }
   .tv-screen::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.18) 2px 3px); pointer-events: none; }
   .tv-base { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.2rem; font-family: var(--font-title); font-size: 0.45rem; color: var(--c-silver); }
   .led { width: 8px; height: 8px; background: #e04848; animation: blink 1.4s steps(1) infinite; }
