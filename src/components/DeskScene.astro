@@ -73,12 +73,15 @@ function compose(frame: 'typeA' | 'typeB' | 'drink'): Grid {
   if (frame === 'typeA') { set(g, row(l0, l1, HR), 'A'); set(g, row(l0, l1, HR - 1), 's'); }
   if (frame === 'typeB') { set(g, row(r0, r1, HR), 'A'); set(g, row(r0, r1, HR - 1), 's'); }
 
-  // tapa de la laptop vista por detrás, con logo
+  // tapa de la laptop vista por detrás, con logo (está delante del personaje: se dibuja encima)
   const lidTop = M.chinRow + 1;
-  rect(g, 16, lidTop, 27, HR, 'L');
-  set(g, row(17, 26, HR - 1), 'l');
-  const ly = Math.round((lidTop + HR) / 2) - 1;
-  set(g, [[21, ly], [22, ly], [21, ly + 1], [22, ly + 1]], 'x');
+  const lid = () => {
+    rect(g, 16, lidTop, 27, HR, 'L');
+    set(g, row(17, 26, HR - 1), 'l');
+    const ly = Math.round((lidTop + HR) / 2) - 1;
+    set(g, [[21, ly], [22, ly], [21, ly + 1], [22, ly + 1]], 'x');
+  };
+  lid();
 
   const my = M.mouthRow;
   if (frame === 'drink') {
@@ -86,7 +89,8 @@ function compose(frame: 'typeA' | 'typeB' | 'drink'): Grid {
     set(g, row(r0, r1, HR), 'A');
     const sy = M.shoulderRow;
     const arm: [number, number][] = [];
-    for (const [x, y] of [[r0, sy], [r0 - 1, sy - 1], [r0 - 2, sy - 2], [r0 - 3, sy - 3], [r0 - 4, sy - 3]] as [number, number][])
+    // el brazo sube por detrás de la tapa y solo asoma por su borde derecho; la mano aparece sobre la tapa
+    for (const [x, y] of [[r0, sy], [r0 - 1, sy - 1], [r0 - 1, sy - 2]] as [number, number][])
       arm.push([x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]);
     const inArm = new Set(arm.map(([x, y]) => `${x},${y}`));
     for (const [x, y] of arm)
@@ -94,10 +98,12 @@ function compose(frame: 'typeA' | 'typeB' | 'drink'): Grid {
         if (!inArm.has(`${x + dx},${y + dy}`) && y + dy >= my + 1) g[y + dy][x + dx] = 'k';
       }
     set(g, arm, 't');
-    rect(g, 17, my - 2, 22, my + 3, 'W');                         // taza (tapa la boca)
-    set(g, row(18, 21, my), 'R');
-    set(g, [[23, my - 1], [24, my], [23, my + 1]], 'k');          // asa
-    set(g, [[23, my], [24, my + 1], [23, my + 2], [24, my + 2]], 's'); // mano sujetando el asa
+    lid();                                                        // la laptop tapa el brazo
+    const mx = OX + 9;                                            // borde izquierdo de la taza, centrada en la boca
+    rect(g, mx, my - 2, mx + 5, my + 2, 'W');                     // taza (tapa la boca)
+    set(g, row(mx + 1, mx + 4, my), 'R');
+    set(g, [[mx + 6, my - 1], [mx + 7, my], [mx + 6, my + 1]], 'k'); // asa
+    set(g, [[mx + 6, my], [mx + 7, my + 1], [mx + 6, my + 2], [mx + 7, my + 2]], 's'); // mano sujetando el asa
     for (const ex of M.eyeX) { const cx = ex + OX; g[M.eyeRow][cx] = 's'; set(g, row(cx - 1, cx + 1, M.eyeRow + 1), 'e'); }
   }
 
