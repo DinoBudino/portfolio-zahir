@@ -10,7 +10,7 @@ Es un sitio estático hecho con [Astro](https://astro.build). No usa frameworks 
 - **Vista resumida:** un resumen de 30 segundos para reclutadores, con diseño sobrio y sin escenas.
 - **Bilingüe:** el selector ES | EN abre la otra versión en la sección que se está viendo.
 - **Escenas por sección ("biomas"):** el pasillo de clínica con el chibi caminando a Radiología, el espacio, el taller y el campamento.
-- **Detalles:** efecto CRT opcional, sonidos 8-bit al interactuar, frases del chibi al hacer clic y un visor de certificados.
+- **Detalles:** pantalla de carga tipo terminal con el pingüino de Linux (una vez por visita), música chiptune original sintetizada en el navegador (suena tras la primera interacción y se puede silenciar), efecto CRT opcional, sonidos 8-bit al interactuar, frases del chibi al hacer clic y un visor de certificados.
 - **Accesibilidad y rendimiento:**
   - Respeta `prefers-reduced-motion` y pausa las animaciones que no están en pantalla.
   - El orden del DOM coincide con el orden visual.

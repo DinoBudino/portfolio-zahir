@@ -685,19 +685,13 @@ const nav = [
     } catch {}
   };
 
-  // ---- Música chiptune (melodías originales, sintetizadas en el navegador; solo si el visitante la activa) ----
-  // Día (trabajo): alegre en Do mayor; noche (proyectos): tranquila en La menor. Notas MIDI por corchea; 0 = silencio.
+  // ---- Música chiptune (melodía original, sintetizada en el navegador; suena tras la primera interacción) ----
+  // Una sola pista para ambos modos. Notas MIDI por corchea; 0 = silencio, H = mantener la nota anterior.
   const H = -1;
-  const TRACKS: Record<'light' | 'dark', { bpm: number; lead: number[]; bass?: number[]; chords?: number[][]; roots?: number[]; hats: boolean; snare?: boolean }> = {
-    light: {
-      bpm: 132,
-      lead: [72, 76, 79, 76, 81, 79, 76, 72, 74, 77, 81, 77, 79, 76, 74, 0, 72, 76, 79, 84, 83, 79, 76, 79, 81, 77, 74, 71, 72, 0, 0, 0],
-      bass: [48, 45, 50, 43, 48, 52, 41, 48],
-      hats: true,
-    },
-    // noche: pista original en La menor, lenta y melancólica que crece en la segunda mitad (16 compases).
+  const TRACKS: Record<'main', { bpm: number; lead: number[]; bass?: number[]; chords?: number[][]; roots?: number[]; hats: boolean; snare?: boolean }> = {
+    // pista original en La menor (la misma en ambos modos), lenta y melancólica que crece en la segunda mitad (16 compases).
     // Progresión i-VI-III-VII-i-VI-iv-V con arpegio de fondo; H = mantener la nota anterior.
-    dark: {
+    main: {
       bpm: 84,
       lead: [76, H, H, 74, 72, H, 71, 72, 69, H, H, H, H, H, 72, 74, 76, H, H, 79, 77, H, 76, 74, 74, H, H, H, 71, H, H, H, 76, H, H, 74, 72, H, 71, 72, 69, H, 72, H, 77, H, 76, H, 74, H, 72, H, 74, H, 77, 76, 71, H, H, H, 68, H, 71, H, 81, H, H, 79, 77, H, 76, 77, 81, H, H, H, H, H, 84, 83, 79, H, H, 76, 79, H, 84, H, 83, H, H, H, 79, H, 74, H, 81, H, 79, H, 77, H, 76, H, 77, H, 76, H, 77, H, 81, H, 77, H, 76, H, 74, H, 72, H, 71, H, H, 74, 76, H, H, H],
       chords: [[57, 60, 64], [57, 60, 65], [55, 60, 64], [55, 59, 62], [57, 60, 64], [57, 60, 65], [57, 62, 65], [56, 59, 64]],
@@ -747,7 +741,7 @@ const nav = [
   const schedule = () => {
     if (!music || !ctx) return;
     while (music.next < ctx.currentTime + 0.12) {
-      const tr = TRACKS[root.dataset.theme === 'dark' ? 'dark' : 'light'];
+      const tr = TRACKS.main;
       const eighth = 60 / tr.bpm / 2;
       const i = music.step % tr.lead.length;
       const n = tr.lead[i];
