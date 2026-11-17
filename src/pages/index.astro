@@ -399,25 +399,35 @@ const nav = [
     crtBtn.setAttribute('aria-pressed', String(root.dataset.crt === 'on'));
   });
 
-  // ---- Barra de XP + parallax por scroll ----
+  // ---- Bucle único con requestAnimationFrame: barra de XP + parallax ----
+  // Solo escribe transform; las medidas (scrollHeight, tamaño del hero) se leen al cambiar de tamaño, no en cada scroll.
   const xp = document.getElementById('xp-fill')!;
   const hero = document.getElementById('inicio')!;
-  const onScroll = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    xp.style.width = `${max > 0 ? Math.min(100, (scrollY / max) * 100) : 0}%`;
-    if (!reduced && scrollY < innerHeight) hero.style.setProperty('--sy', String(Math.round(scrollY)));
+  const layers = [...hero.querySelectorAll<HTMLElement>('[data-depth]')].map((el) => ({ el, d: Number(el.dataset.depth) }));
+  let maxScroll = 1, heroW = 1, heroLeft = 0, heroVisible = true, mx = 0, ticking = false;
+  const measure = () => {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const r = hero.getBoundingClientRect();
+    heroW = r.width || 1;
+    heroLeft = r.left;
   };
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  // ---- Parallax con el mouse ----
+  const frame = () => {
+    ticking = false;
+    const y = scrollY;
+    xp.style.transform = `scaleX(${Math.min(1, y / maxScroll).toFixed(4)})`;
+    if (reduced || !heroVisible) return;
+    for (const l of layers) l.el.style.transform = `translate3d(${(-mx * l.d).toFixed(1)}px, ${(y * l.d * 0.04).toFixed(1)}px, 0)`;
+  };
+  const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  measure();
+  new ResizeObserver(() => { measure(); request(); }).observe(document.body);
+  new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; }).observe(hero);
+  addEventListener('scroll', request, { passive: true });
   if (!reduced && matchMedia('(pointer: fine)').matches) {
-    hero.addEventListener('pointermove', (e) => {
-      const r = hero.getBoundingClientRect();
-      hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-    });
-    hero.addEventListener('pointerleave', () => hero.style.setProperty('--mx', '0'));
+    hero.addEventListener('pointermove', (e) => { mx = (e.clientX - heroLeft) / heroW - 0.5; request(); }, { passive: true });
+    hero.addEventListener('pointerleave', () => { mx = 0; request(); });
   }
+  request();
 
   // ---- Aparición al hacer scroll ----
   const io = new IntersectionObserver(
@@ -535,7 +545,7 @@ const nav = [
   }
   :root[data-mode='recruiter'] .toggle { background: var(--surface-2); color: var(--text); border: 1px solid color-mix(in srgb, var(--text) 20%, transparent); border-radius: 6px; }
   .xp-bar { height: 6px; background: #07080f; }
-  .xp-bar span { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--c-lime) 0 6px, var(--c-green) 6px 8px); }
+  .xp-bar span { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: left; background: repeating-linear-gradient(90deg, var(--c-lime) 0 6px, var(--c-green) 6px 8px); }
   @media (max-width: 760px) { .hud nav { order: 3; flex-basis: 100%; } }
 
   /* ============ PORTADA ============ */
