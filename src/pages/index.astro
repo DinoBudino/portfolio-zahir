@@ -546,7 +546,7 @@ const nav = [
 
   // ---- Mensaje para quien abra las DevTools ----
   console.log('%c¿Revisando el código fuente?%c\nEstá hecho con Astro y SVG a mano. Si quieres conversar: ' + document.querySelector<HTMLAnchorElement>('a[href^="mailto:"]')?.href.replace('mailto:', ''),
-    'font: bold 14px monospace; color: #ffcd75; background: #1a1c2c; padding: 4px 8px;', 'font: 12px monospace;');
+    'font: bold 14px monospace; color: #ff8f6b; background: #1a1c2c; padding: 4px 8px;', 'font: 12px monospace;');
 
   // ---- Easter egg: el personaje salta y suelta una frase de programador ----
   // De día el personaje salta; de noche (sentado programando) solo suelta la frase
@@ -633,13 +633,13 @@ const nav = [
   :root[data-mode='recruiter'] .hud { background: var(--surface); color: var(--text); border-bottom: 1px solid color-mix(in srgb, var(--text) 15%, transparent); }
   .hud-inner { display: flex; align-items: center; gap: 1rem; padding-block: 0.6rem; flex-wrap: wrap; }
   /* Logo: insignia pixel "ZA" con bisel + nombre con relieve escalonado y cursor parpadeante */
-  .hud-logo { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--font-title); font-size: 0.75rem; color: var(--c-yellow); text-decoration: none; }
+  .hud-logo { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--font-title); font-size: 0.75rem; color: var(--amber); text-decoration: none; }
   .logo-badge {
     display: grid; place-items: center; width: 32px; height: 32px; font-size: 0.6rem; color: var(--c-ink);
     background: var(--amber); border: 3px solid #07080f;
     box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.3), inset 3px 3px 0 rgba(255, 255, 255, 0.45), 3px 3px 0 #07080f;
   }
-  .logo-text { text-shadow: 1px 1px 0 #b86f1c, 2px 2px 0 #7a3f12, 3px 3px 0 #07080f; letter-spacing: 0.02em; }
+  .logo-text { text-shadow: 1px 1px 0 #b84a2e, 2px 2px 0 #7a2a18, 3px 3px 0 #07080f; letter-spacing: 0.02em; }
   .logo-cursor { color: var(--c-lime); text-shadow: none; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   .hud-logo:hover .logo-badge, .hud-logo:focus-visible .logo-badge { animation: badge-hop 0.5s steps(4); }
@@ -652,7 +652,7 @@ const nav = [
   .hud nav::-webkit-scrollbar { display: none; }
   .hud nav ul { display: flex; gap: 1.1rem; list-style: none; margin: 0; padding: 0; white-space: nowrap; }
   .hud nav a { color: inherit; text-decoration: none; font-size: 1rem; }
-  .hud nav a:hover { color: var(--c-yellow); }
+  .hud nav a:hover { color: var(--amber); }
   :root[data-mode='recruiter'] .hud nav a:hover { color: var(--accent); }
   .hud-controls { display: flex; gap: 0.4rem; }
   .toggle { font-family: var(--font-body); font-size: 0.9375rem; cursor: pointer; background: var(--c-steel); color: var(--c-white); border: 2px solid #07080f; padding: 0.25rem 0.6rem; }
@@ -781,10 +781,10 @@ const nav = [
   }
   :root[data-mode='recruiter'] .dialog { background: var(--surface); color: var(--text); grid-template-columns: 1fr; }
   .dialog-portrait { display: flex; justify-content: center; align-items: center; width: 180px; }
-  .dialog-name { font-family: var(--font-title); font-size: var(--fs-pixel-ui); color: var(--c-yellow); margin: 0 0 0.75rem; }
+  .dialog-name { font-family: var(--font-title); font-size: var(--fs-pixel-ui); color: var(--amber); margin: 0 0 0.75rem; }
   .dialog-text { margin: 0; font-size: 1.125rem; line-height: 1.7; max-width: 75ch; }
   :root[data-mode='recruiter'] .dialog-text { font-size: 1.05rem; }
-  .dialog-next { position: absolute; right: 1rem; bottom: 0.6rem; animation: blink 0.8s steps(1) infinite; color: var(--c-yellow); }
+  .dialog-next { position: absolute; right: 1rem; bottom: 0.6rem; animation: blink 0.8s steps(1) infinite; color: var(--amber); }
 
   .stats { margin: 0; display: grid; gap: var(--s-2); grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .stat {
@@ -812,15 +812,15 @@ const nav = [
   }
   .tl-item { position: relative; }
   .tl-node {
-    position: absolute; left: -48px; top: 24px; width: 32px; height: 32px; background: var(--c-yellow);
-    border: var(--px) solid var(--c-ink); box-shadow: inset -4px -4px 0 #d9a24a;
+    position: absolute; left: -48px; top: 24px; width: 32px; height: 32px; background: var(--amber);
+    border: var(--px) solid var(--c-ink); box-shadow: inset -4px -4px 0 var(--amber-strong);
   }
   .tl-item.current .tl-node { background: var(--c-lime); box-shadow: inset -4px -4px 0 var(--c-green); }
   .tl-item.current .tl-node::after { content: ''; position: absolute; inset: -12px; border: 4px solid color-mix(in srgb, var(--c-lime) 50%, transparent); opacity: 0; animation: pulse 1s steps(2) infinite; }
   @keyframes pulse { 50% { opacity: 1; } }
   .level-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin-bottom: var(--s-2); }
   .level-num { font-family: var(--font-title); font-size: var(--fs-pixel-ui); background: var(--accent); color: var(--surface); padding: 0.35rem 0.5rem; }
-  .level-up { font-family: var(--font-title); font-size: var(--fs-pixel-ui); color: var(--c-ink); background: var(--c-yellow); border: 2px solid var(--c-ink); padding: 0.3rem 0.5rem; animation: bob 1.2s steps(2) infinite; }
+  .level-up { font-family: var(--font-title); font-size: var(--fs-pixel-ui); color: var(--c-ink); background: var(--amber); border: 2px solid var(--c-ink); padding: 0.3rem 0.5rem; animation: bob 1.2s steps(2) infinite; }
   .badge-now { margin-left: auto; display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--fs-meta); color: var(--good); font-weight: 600; }
   .badge-now .dot { width: 10px; height: 10px; background: currentColor; }
   .level-company { margin: var(--s-1) 0 0; font-weight: 600; }
@@ -860,7 +860,7 @@ const nav = [
   .boss-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); padding: var(--s-2) var(--s-3); background: var(--c-ink); color: var(--c-white); }
   .boss-tag { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-title); font-size: var(--fs-pixel-ui); background: #b13e53; color: var(--c-white); padding: 0.4rem 0.6rem; animation: blink 1.6s steps(1) infinite; }
   .boss-title { margin: 0; font-size: 1.25rem; color: var(--c-white); }
-  .boss-bar .status { margin-left: auto; color: var(--c-yellow); }
+  .boss-bar .status { margin-left: auto; color: var(--amber); }
   .boss-screen { position: relative; line-height: 0; background: #0c0e1f; aspect-ratio: 16 / 9; max-height: 560px; width: 100%; border-block: var(--px) solid var(--c-ink); overflow: hidden; }
   .tv-video { display: block; width: 100%; height: 100%; object-fit: contain; }
   .boss-screen::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.14) 2px 3px); pointer-events: none; }

@@ -8,6 +8,8 @@
   --c-red: #b13e53;
   --c-orange: #ef7d57;
   --c-yellow: #ffcd75;
+  --c-coral: #ff8f6b;
+  --c-coral-strong: #ef6a45;
   --c-lime: #a7f070;
   --c-green: #38b764;
   --c-teal: #257179;
@@ -23,8 +25,9 @@
   --font-title: 'Press Start 2P', ui-monospace, monospace;
   --font-body: 'Inter Variable', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
   /* acentos semánticos: ámbar = acción, cian = información, verde = éxito */
-  --amber: #ffcd75;
-  --amber-strong: #f4a93b;
+  /* color de acción (botones, logo, interruptor): coral */
+  --amber: var(--c-coral);
+  --amber-strong: var(--c-coral-strong);
   --info: #1f69a6;
   --success: #1a6e3c;
   --btn-info: var(--c-blue);
@@ -82,8 +85,8 @@
     --text-muted: #a9a6c8;
     --border: #020206;
     --accent: #a98bff;
-    --accent-2: var(--c-yellow);
-    --highlight: var(--c-yellow);
+    --accent-2: var(--c-coral);
+    --highlight: var(--c-coral);
     --good: #5ee6a8;
     --info: #c4b0ff;
     --success: #5ee6a8;
@@ -117,8 +120,8 @@
   --text-muted: #a9a6c8;
   --border: #020206;
   --accent: #a98bff;
-  --accent-2: var(--c-yellow);
-  --highlight: var(--c-yellow);
+  --accent-2: var(--c-coral);
+  --highlight: var(--c-coral);
   --good: #5ee6a8;
   --info: #c4b0ff;
   --success: #5ee6a8;
