@@ -28,9 +28,10 @@ const PAL: Record<string, string> = {
   Q: '#4a2f1e', q: '#5e3c26', // techo de tejas de madera
   Y: '#7a5234', // troncos de los muros exteriores
   V: '#5c3d27', v: '#2f1d12', Z: '#7d5434', X: '#4a301d', // troncos: cuerpo, junta, luz superior y vetas
-  O: '#c99a63', o: '#8a5a34', j: '#a8784a', // cara cortada de los troncos (anillos)
+  O: '#c99a63', J: '#8a5a34', j: '#a8784a', // cara cortada de los troncos (anillos)
+  S: '#80808f', C: '#5b5b6b', E: '#a4a4b4', K: '#120c0a', // piedras de la chimenea, sombra, luz y hogar
   F: '#a57a4e', N: '#141a3a', w: '#e8eef5', P: '#8a3a2a', // marco de la ventana, cielo, estrellas/luna, cortinas
-  y: '#ffcd75', g: '#38b764', b: '#3b5dc9', // lámpara y lomos de libros
+  u: '#ef7d57', y: '#ffcd75', g: '#38b764', b: '#3b5dc9', // lámpara y lomos de libros
 };
 
 type Grid = string[][];
@@ -98,11 +99,23 @@ function compose(frame: 'typeA' | 'typeB' | 'drink'): Grid {
 }
 
 // ---- Casa en corte: techo, muros y cuarto; el escritorio va dentro, sobre el piso ----
-const HW = 66;
+const HW = 82;
 const FLOOR = 54; // fila del piso
 const HH = FLOOR + 4;
 const DX = 11;
 const DY = FLOOR - H; // el escritorio (y sus patas) apoyan en el piso
+const CX0 = 66, CX1 = 74, CTOP = 4; // columna de la chimenea (CTOP: fila donde asoma sobre el techo)
+// muro de piedras irregulares con contorno, sombra abajo y luz arriba
+function stones(g: Grid, x0: number, y0: number, x1: number, y1: number) {
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) {
+      const r = y - y0, off = Math.floor(r / 3) % 2 ? 2 : 0;
+      const edge = x === x0 || x === x1;
+      if (edge) { g[y][x] = 'k'; continue; }
+      if (r % 3 === 2 || (x + off) % 4 === 0) g[y][x] = 'C';
+      else g[y][x] = r % 3 === 0 && (x + off) % 4 === 1 ? 'E' : 'S';
+    }
+}
 function house(): Grid {
   const g: Grid = Array.from({ length: HH }, () => Array(HW).fill('.'));
   // pseudoaleatorio fijo para las vetas (la cabaña siempre se ve igual)
@@ -110,10 +123,9 @@ function house(): Grid {
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
   // techo de tejas de madera escalonadas, con chimenea de piedra
-  rect(g, 47, 1, 51, 9, 'Y');
   for (let r = 0; r <= 11; r++) {
-    const half = 6 + r * 3;
-    const x0 = Math.max(0, 33 - half), x1 = Math.min(HW - 1, 32 + half);
+    const half = 8 + r * 3;
+    const x0 = Math.max(0, HW / 2 - half), x1 = Math.min(HW - 1, HW / 2 - 1 + half);
     for (let x = x0; x <= x1; x++) {
       if (x === x0 || x === x1 || r === 0) { g[r + 1][x] = 'k'; continue; }
       const seam = (x + (r % 2) * 3) % 6 === 0;
@@ -130,7 +142,7 @@ function house(): Grid {
       for (let i = 0; i < 5; i++) { const x = 5 + Math.floor(rnd() * (HW - 12)); set(g, row(x, x + 1 + Math.floor(rnd() * 2), y), 'X'); }
   }
   // extremos redondos de los troncos en las esquinas (con anillos)
-  const cap = ['kook', 'oOjo', 'ojOo', 'kook'];
+  const cap = ['kJJk', 'JOjJ', 'JjOJ', 'kJJk'];
   for (let y0 = 13; y0 + 3 < FLOOR; y0 += 4)
     for (const x0 of [0, HW - 4]) cap.forEach((r, dy) => [...r].forEach((ch, dx) => (g[y0 + dy][x0 + dx] = ch)));
 
@@ -159,9 +171,20 @@ function house(): Grid {
   rect(g, 13, DY + 19, 18, DY + 21, 'y');
 
   // pila de leña junto al escritorio
-  const logEnd = ['koook', 'oOjOo', 'ojOjo', 'koook'];
-  for (const [x0, y0] of [[55, FLOOR - 4], [59, FLOOR - 4], [57, FLOOR - 8]])
+  const logEnd = ['kJJJk', 'JOjOJ', 'JjOjJ', 'kJJJk'];
+  for (const [x0, y0] of [[56, FLOOR - 4], [61, FLOOR - 4], [58, FLOOR - 8]])
     logEnd.forEach((r, dy) => [...r].forEach((ch, dx) => { if (x0 + dx < HW - 4) g[y0 + dy][x0 + dx] = ch; }));
+
+  // chimenea de piedra: hogar abierto abajo y columna que atraviesa el techo
+  stones(g, CX0 - 3, FLOOR - 15, CX1 + 3, FLOOR - 1);
+  set(g, row(CX0 - 4, CX1 + 4, FLOOR - 16), 'F'); // repisa de madera
+  set(g, row(CX0 - 4, CX1 + 4, FLOOR - 15), 'k');
+  set(g, [[CX0 - 2, FLOOR - 18], [CX0 - 2, FLOOR - 17], [CX0 - 1, FLOOR - 17]], 'y'); // vela
+  set(g, row(CX1 - 1, CX1 + 1, FLOOR - 17), 'b'); set(g, row(CX1 - 1, CX1 + 1, FLOOR - 18), 'R'); // libros en la repisa
+  stones(g, CX0, CTOP, CX1, FLOOR - 17);
+  set(g, row(CX0 - 1, CX1 + 1, CTOP), 'k'); set(g, row(CX0 - 1, CX1 + 1, CTOP + 1), 'C'); g[CTOP + 1][CX0 - 1] = 'k'; g[CTOP + 1][CX1 + 1] = 'k';
+  rect(g, CX0, FLOOR - 10, CX1, FLOOR - 1, 'K'); // boca del hogar
+  for (let x = CX0 + 1; x < CX1; x++) g[FLOOR - 10][x] = 'C';
 
   // piso de tablones y cimiento
   set(g, row(0, HW - 1, FLOOR), 'k');
@@ -172,6 +195,9 @@ function house(): Grid {
   g[FLOOR + 1][0] = 'k'; g[FLOOR + 1][HW - 1] = 'k'; g[FLOOR + 2][0] = 'k'; g[FLOOR + 2][HW - 1] = 'k';
   return g;
 }
+const fireA = gridToPaths(['...R.....', '..RuR..R.', '.RuyuR.Ru', 'RuyyyuRuR', 'Ruyyyyuuu', '.uyyyyyu.', 'JJkJJJkJJ'], PAL);
+const fireB = gridToPaths(['.....R...', '.R..RuR..', 'uR.RuyuR.', 'RuRuyyyuR', 'uuuyyyyuR', '.uyyyyyu.', 'JJkJJJkJJ'], PAL);
+const fireAt = `translate(${CX0} ${FLOOR - 8})`;
 const lampLight = `M14 ${DY + 22}L10 ${DY + 27}H24L19 ${DY + 22}Z`;
 
 const steamY = HR - 7;
@@ -188,6 +214,18 @@ const place = `translate(${DX} ${DY})`;
       <svg class="f" viewBox={vb} shape-rendering="crispEdges">
         {housePaths.map((p) => <path d={p.d} fill={p.fill} />)}
         <path class="lamp-light" d={lampLight} />
+        <path class="fire-glow" d={`M${CX0 - 6} ${FLOOR}H${CX1 + 6}V${FLOOR + 3}H${CX0 - 6}Z`} />
+        <g transform={fireAt}>
+          <g class="fire fire-a">{fireA.map((p) => <path d={p.d} fill={p.fill} />)}</g>
+          <g class="fire fire-b">{fireB.map((p) => <path d={p.d} fill={p.fill} />)}</g>
+        </g>
+      </svg>
+      <svg class="smoke" style={`bottom:${((HH - CTOP) / HH) * 100}%`} viewBox={`0 0 ${HW} 16`} shape-rendering="crispEdges" aria-hidden="true">
+        <g transform={`translate(${CX0 + 2} 13)`}>
+          <path class="puff p1" d="M1 0h3v2h-3z" />
+          <path class="puff p2" d="M0 0h4v3h-4z" />
+          <path class="puff p3" d="M1 0h4v3h-4z" />
+        </g>
       </svg>
       <span class="typing">
         <svg class="f f-a" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>{frames.typeA.map((p) => <path d={p.d} fill={p.fill} />)}</g></svg>
@@ -204,10 +242,25 @@ const place = `translate(${DX} ${DY})`;
 </div>
 
 <style>
-  .desk { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .desk { margin-top: clamp(40px, 6vw, 90px); position: relative; display: flex; flex-direction: column; align-items: center; }
   .desk-btn { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; }
-  .frames { position: relative; display: block; width: clamp(280px, 34vw, 460px); }
+  .frames { position: relative; display: block; width: clamp(300px, 38vw, 540px); }
   .lamp-light { fill: #ffcd75; opacity: 0.16; }
+  .fire-glow { fill: #ef7d57; opacity: 0.18; }
+  .fire-b { opacity: 0; }
+  .fire-a { animation: key 0.5s steps(1) infinite; }
+  .fire-b { animation: key 0.5s steps(1) infinite reverse; }
+  /* humo: tres bocanadas que suben y se desvanecen, desfasadas */
+  .smoke { position: absolute; left: 0; width: 100%; height: auto; aspect-ratio: 82 / 16; overflow: visible; pointer-events: none; }
+  .puff { fill: color-mix(in srgb, var(--c-white, #f4f4f4) 55%, transparent); opacity: 0; animation: puff 3.6s steps(6) infinite; }
+  /* sin animación (movimiento reducido) queda una estela fija */
+  .p1 { opacity: 0.8; }
+  .p2 { opacity: 0.55; transform: translate(2px, -6px); animation-delay: -1.2s; }
+  .p3 { opacity: 0.3; transform: translate(4px, -12px); animation-delay: -2.4s; }
+  @keyframes puff {
+    0% { transform: translate(0, 0); opacity: 0.9; }
+    100% { transform: translate(4px, -14px); opacity: 0; }
+  }
   .f, .steam, .typing { position: absolute; inset: 0; width: 100%; height: 100%; }
   .steam { fill: color-mix(in srgb, var(--text-muted) 80%, transparent); }
 
