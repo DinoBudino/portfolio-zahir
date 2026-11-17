@@ -18,6 +18,9 @@
   --c-sky: #41a6f6;
   --c-cyan: #73eff7;
   --c-white: #f4f4f4;
+  /* celeste: logros y métricas en modo noche, nodo actual de la línea de tiempo */
+  --c-celeste: #7cc4ff;
+  --c-celeste-strong: #4a8fd0;
   --c-silver: #94b0c2;
   --c-slate: #566c86;
   --c-steel: #333c57;
@@ -87,9 +90,9 @@
     --accent: #a98bff;
     --accent-2: var(--c-coral);
     --highlight: var(--c-coral);
-    --good: #5ee6a8;
+    --good: var(--c-celeste);
     --info: #c4b0ff;
-    --success: #5ee6a8;
+    --success: var(--c-celeste);
     --btn-info: #6a4bd6;
     --btn-info-hover: #553bb3;
     --sky-1: #05050c;
@@ -122,9 +125,9 @@
   --accent: #a98bff;
   --accent-2: var(--c-coral);
   --highlight: var(--c-coral);
-  --good: #5ee6a8;
+  --good: var(--c-celeste);
   --info: #c4b0ff;
-  --success: #5ee6a8;
+  --success: var(--c-celeste);
   --btn-info: #6a4bd6;
   --btn-info-hover: #553bb3;
   --sky-1: #05050c;
