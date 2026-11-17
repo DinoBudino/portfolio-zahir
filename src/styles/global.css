@@ -27,6 +27,8 @@
   --amber-strong: #f4a93b;
   --info: #1f69a6;
   --success: #1a6e3c;
+  --btn-info: var(--c-blue);
+  --btn-info-hover: var(--c-navy);
   /* escala de espaciado (base 8px) */
   --s-1: 8px; --s-2: 16px; --s-3: 24px; --s-4: 32px; --s-5: 48px; --s-6: 64px; --s-7: 96px;
   /* tamaños mínimos: cuerpo 17px, meta 16px, chips 14px; fuente pixel nunca bajo 11px */
@@ -70,64 +72,70 @@
   :root:not([data-theme='light']) {
     --day: 0;
     --night: 1;
-    --bg: #141626;
-    --bg-alt: #1a1d31;
-    --dots: rgba(244, 244, 244, 0.05);
-    --surface: #23283f;
-    --surface-2: #2d3450;
-    --text: var(--c-white);
-    --text-muted: #a9bfcd;
-    --border: #07080f;
-    --accent: var(--c-cyan);
+    /* paleta "medianoche violeta": fondos casi negros, acento violeta, ámbar = acción, menta = éxito */
+    --bg: #08080f;
+    --bg-alt: #0e0d19;
+    --dots: rgba(238, 237, 247, 0.04);
+    --surface: #151425;
+    --surface-2: #1e1c33;
+    --text: #eeedf7;
+    --text-muted: #a9a6c8;
+    --border: #020206;
+    --accent: #a98bff;
     --accent-2: var(--c-yellow);
     --highlight: var(--c-yellow);
-    --good: var(--c-lime);
-    --info: var(--c-cyan);
-    --success: var(--c-lime);
-    --sky-1: #0c0e1f;
-    --sky-2: #13173a;
-    --sky-3: #1c2350;
-    --sky-4: #29366f;
-    --cloud: #3a4570;
-    --mtn-far: #2b3566;
-    --mtn-mid: #222a52;
-    --mtn-near: #1a2140;
-    --grass-1: #257179;
-    --grass-2: #2f8a7e;
-    --dirt-1: #3a2a2a;
-    --dirt-2: #2e2121;
+    --good: #5ee6a8;
+    --info: #c4b0ff;
+    --success: #5ee6a8;
+    --btn-info: #6a4bd6;
+    --btn-info-hover: #553bb3;
+    --sky-1: #05050c;
+    --sky-2: #0b0a1c;
+    --sky-3: #13102e;
+    --sky-4: #1e1844;
+    --cloud: #2b2550;
+    --mtn-far: #241d4a;
+    --mtn-mid: #1a1538;
+    --mtn-near: #110e27;
+    --grass-1: #1b4f55;
+    --grass-2: #236660;
+    --dirt-1: #241a1f;
+    --dirt-2: #1b1418;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
   --day: 0;
   --night: 1;
-  --bg: #141626;
-  --bg-alt: #1a1d31;
-  --dots: rgba(244, 244, 244, 0.05);
-  --surface: #23283f;
-  --surface-2: #2d3450;
-  --text: var(--c-white);
-  --text-muted: #a9bfcd;
-  --border: #07080f;
-  --accent: var(--c-cyan);
+  /* paleta "medianoche violeta": fondos casi negros, acento violeta, ámbar = acción, menta = éxito */
+  --bg: #08080f;
+  --bg-alt: #0e0d19;
+  --dots: rgba(238, 237, 247, 0.04);
+  --surface: #151425;
+  --surface-2: #1e1c33;
+  --text: #eeedf7;
+  --text-muted: #a9a6c8;
+  --border: #020206;
+  --accent: #a98bff;
   --accent-2: var(--c-yellow);
   --highlight: var(--c-yellow);
-  --good: var(--c-lime);
-  --info: var(--c-cyan);
-  --success: var(--c-lime);
-  --sky-1: #0c0e1f;
-  --sky-2: #13173a;
-  --sky-3: #1c2350;
-  --sky-4: #29366f;
-  --cloud: #3a4570;
-  --mtn-far: #2b3566;
-  --mtn-mid: #222a52;
-  --mtn-near: #1a2140;
-  --grass-1: #257179;
-  --grass-2: #2f8a7e;
-  --dirt-1: #3a2a2a;
-  --dirt-2: #2e2121;
+  --good: #5ee6a8;
+  --info: #c4b0ff;
+  --success: #5ee6a8;
+  --btn-info: #6a4bd6;
+  --btn-info-hover: #553bb3;
+  --sky-1: #05050c;
+  --sky-2: #0b0a1c;
+  --sky-3: #13102e;
+  --sky-4: #1e1844;
+  --cloud: #2b2550;
+  --mtn-far: #241d4a;
+  --mtn-mid: #1a1538;
+  --mtn-near: #110e27;
+  --grass-1: #1b4f55;
+  --grass-2: #236660;
+  --dirt-1: #241a1f;
+  --dirt-2: #1b1418;
   color-scheme: dark;
 }
 
@@ -237,8 +245,8 @@ section { position: relative; padding-block: var(--s-7); }
 .btn:active { transform: translate(var(--px), var(--px)); box-shadow: none; }
 .btn.alt { background: var(--surface); color: var(--text); border-color: var(--border); }
 .btn.alt:hover { background: var(--surface-2); color: var(--text); }
-.btn.info { background: var(--c-blue); color: var(--c-white); }
-.btn.info:hover { background: var(--c-navy); color: var(--c-white); }
+.btn.info { background: var(--btn-info); color: var(--c-white); }
+.btn.info:hover { background: var(--btn-info-hover); color: var(--c-white); }
 :root[data-mode='recruiter'] .btn { font-size: 0.9375rem; border-width: 1px; border-radius: 8px; box-shadow: none; }
 
 /* ---------- Animación de aparición al hacer scroll ---------- */
