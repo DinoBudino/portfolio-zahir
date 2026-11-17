@@ -6,6 +6,7 @@
  * Todo dibujado desde cuadrículas de texto (1 carácter = 1 píxel).
  */
 import PixelSprite from './PixelSprite.astro';
+import { gridToPaths } from '../lib/pixels';
 
 interface Props {
   bubbleDay: string;
@@ -74,18 +75,16 @@ const room = {
   ],
 };
 
-const toRects = (art: { pal: Record<string, string>; grid: string[] }) =>
-  art.grid.flatMap((row, y) => [...row].flatMap((ch, x) => (art.pal[ch] ? [{ x, y, fill: art.pal[ch] }] : [])));
-const clinicRects = toRects(clinic);
-const roomRects = toRects(room);
+const clinicPaths = gridToPaths(clinic.grid, clinic.pal);
+const roomPaths = gridToPaths(room.grid, room.pal);
 ---
 
 <div class="stage">
   <svg class="prop prop-clinic when-day pixel" viewBox={`0 0 ${clinic.grid[0].length} ${clinic.grid.length}`} shape-rendering="crispEdges" aria-hidden="true">
-    {clinicRects.map((r) => <rect x={r.x} y={r.y} width="1" height="1" fill={r.fill} />)}
+    {clinicPaths.map((p) => <path d={p.d} fill={p.fill} />)}
   </svg>
   <svg class="prop prop-room when-night pixel" viewBox={`0 0 ${room.grid[0].length} ${room.grid.length}`} shape-rendering="crispEdges" aria-hidden="true">
-    {roomRects.map((r) => <rect x={r.x} y={r.y} width="1" height="1" fill={r.fill} />)}
+    {roomPaths.map((p) => <path d={p.d} fill={p.fill} />)}
     <rect class="screen-blink" x="20" y="5" width="1" height="1" fill="#ffcd75" />
   </svg>
 

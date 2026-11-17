@@ -4,6 +4,7 @@
  * Edita la cuadrícula para retocarlo. Los párpados (.lid) permiten el parpadeo.
  */
 import sprite from '../data/sprite.json';
+import { gridToPaths } from '../lib/pixels';
 
 interface Props {
   size?: number;
@@ -15,9 +16,7 @@ const palette = sprite.palette as Record<string, string>;
 const w = sprite.grid[0].length;
 const h = sprite.grid.length;
 
-const rects = sprite.grid.flatMap((row, y) =>
-  [...row].flatMap((ch, x) => (palette[ch] ? [{ x, y, fill: palette[ch] }] : [])),
-);
+const paths = gridToPaths(sprite.grid, palette);
 ---
 
 <svg
@@ -30,7 +29,7 @@ const rects = sprite.grid.flatMap((row, y) =>
   aria-label={label || undefined}
   aria-hidden={label ? undefined : 'true'}
 >
-  {rects.map((r) => <rect x={r.x} y={r.y} width="1" height="1" fill={r.fill} />)}
+  {paths.map((p) => <path d={p.d} fill={p.fill} />)}
   {sprite.eyes.map(([x, y]) => <rect class="lid" x={x} y={y} width="1" height="1" fill={palette.s} />)}
 </svg>
 
