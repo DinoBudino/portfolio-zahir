@@ -41,8 +41,9 @@ const nav = [
   <!-- ============ HUD ============ -->
   <header class="hud">
     <div class="container hud-inner">
-      <a class="hud-logo" href="#inicio" aria-label="Inicio">
-        {basics.name}
+      <a class="hud-logo" href="#inicio" aria-label={`${basics.name}, ir al inicio`}>
+        <span class="logo-badge" aria-hidden="true">ZA</span>
+        <span class="logo-text" aria-hidden="true">{basics.name}<span class="logo-cursor">_</span></span>
       </a>
       <nav aria-label="Secciones">
         <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
@@ -124,7 +125,9 @@ const nav = [
             <span class="when-day"><PixelIcon name="briefcase" /> {hero.day.kicker}</span>
             <span class="when-night"><PixelIcon name="rocket" /> {hero.night.kicker}</span>
           </p>
-          <p class="hero-name">{basics.fullName}</p>
+          <p class="hero-name" aria-label={basics.fullName}>
+            {[...basics.fullName].map((ch, i) => <span class="hn-ch" aria-hidden="true" style={`--i:${i}`}>{ch === ' ' ? '\u00a0' : ch}</span>)}
+          </p>
           <h1 class="hero-headline" id="hero-title" tabindex="-1">
             {hero.headline}
           </h1>
@@ -134,7 +137,7 @@ const nav = [
             ))}
           </ul>
           <div class="actions">
-            <a class="btn" href="#proyectos"><PixelIcon name="play" /> Ver proyectos</a>
+            <a class="btn btn-cta" href="#proyectos"><span class="cta-arrow"><PixelIcon name="play" /></span> Ver proyectos</a>
             <button class="btn info" type="button" data-recruiter-on><PixelIcon name="bolt" /> Resumen rápido (30&nbsp;s)</button>
           </div>
           <div class="hero-links">
@@ -629,9 +632,22 @@ const nav = [
   .hud { position: sticky; top: 0; z-index: 50; background: var(--c-ink); color: var(--c-white); border-bottom: var(--px) solid #07080f; }
   :root[data-mode='recruiter'] .hud { background: var(--surface); color: var(--text); border-bottom: 1px solid color-mix(in srgb, var(--text) 15%, transparent); }
   .hud-inner { display: flex; align-items: center; gap: 1rem; padding-block: 0.6rem; flex-wrap: wrap; }
-  .hud-logo { font-family: var(--font-title); font-size: 0.7rem; color: var(--c-yellow); text-decoration: none; }
-  .hud-logo span { color: var(--c-lime); margin-right: 0.4rem; }
-  :root[data-mode='recruiter'] .hud-logo { color: var(--text); font-size: 1rem; font-weight: 700; }
+  /* Logo: insignia pixel "ZA" con bisel + nombre con relieve escalonado y cursor parpadeante */
+  .hud-logo { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--font-title); font-size: 0.75rem; color: var(--c-yellow); text-decoration: none; }
+  .logo-badge {
+    display: grid; place-items: center; width: 32px; height: 32px; font-size: 0.6rem; color: var(--c-ink);
+    background: var(--amber); border: 3px solid #07080f;
+    box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.3), inset 3px 3px 0 rgba(255, 255, 255, 0.45), 3px 3px 0 #07080f;
+  }
+  .logo-text { text-shadow: 1px 1px 0 #b86f1c, 2px 2px 0 #7a3f12, 3px 3px 0 #07080f; letter-spacing: 0.02em; }
+  .logo-cursor { color: var(--c-lime); text-shadow: none; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .hud-logo:hover .logo-badge, .hud-logo:focus-visible .logo-badge { animation: badge-hop 0.5s steps(4); }
+  @keyframes badge-hop { 50% { transform: translateY(-4px) rotate(-6deg); } }
+  :root[data-mode='recruiter'] .hud-logo { color: var(--text); font-family: var(--font-body); font-size: 1rem; font-weight: 700; }
+  :root[data-mode='recruiter'] .logo-badge { border-width: 1px; border-radius: 6px; box-shadow: none; font-family: var(--font-body); font-size: 0.8rem; font-weight: 800; }
+  :root[data-mode='recruiter'] .logo-text { text-shadow: none; }
+  :root[data-mode='recruiter'] .logo-cursor { display: none; }
   .hud nav { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
   .hud nav::-webkit-scrollbar { display: none; }
   .hud nav ul { display: flex; gap: 1.1rem; list-style: none; margin: 0; padding: 0; white-space: nowrap; }
@@ -664,7 +680,22 @@ const nav = [
   }
   .hero-kicker { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; font-family: var(--font-title); font-size: var(--fs-pixel-ui); color: var(--info); }
   .hero-kicker > span { display: inline-flex; align-items: center; gap: 0.5rem; }
-  .hero-name { margin: 0 0 var(--s-2); font-family: var(--font-title); font-size: 0.8125rem; line-height: 1.5; color: var(--accent-2); }
+  .hero-name { margin: 0 0 var(--s-2); font-family: var(--font-title); font-size: 0.8125rem; line-height: 1.5; color: var(--accent-2); text-shadow: 2px 2px 0 color-mix(in srgb, var(--accent-2) 30%, transparent); }
+  /* el nombre hace una ola letra por letra al cargar y cada vez que se pasa el mouse */
+  .hn-ch { display: inline-block; animation: hn-wave 0.6s steps(3) calc(0.6s + var(--i) * 0.04s) both; }
+  .hero-card:hover .hn-ch { animation-name: hn-wave2; animation-delay: calc(var(--i) * 0.03s); }
+  @keyframes hn-wave { 0% { transform: translateY(0); } 40% { transform: translateY(-6px); } 100% { transform: translateY(0); } }
+  @keyframes hn-wave2 { 0% { transform: translateY(0); } 40% { transform: translateY(-6px); } 100% { transform: translateY(0); } }
+  /* botón principal: brillo que cruza cada pocos segundos y flecha que empuja */
+  .btn-cta { position: relative; overflow: hidden; }
+  .btn-cta::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 24%; pointer-events: none;
+    background: rgba(255, 255, 255, 0.45); transform: skewX(-20deg); animation: cta-shine 4s steps(8) 1.5s infinite;
+  }
+  @keyframes cta-shine { 0% { left: -40%; } 30%, 100% { left: 130%; } }
+  .cta-arrow { display: inline-flex; animation: cta-nudge 1.2s steps(2) infinite; }
+  @keyframes cta-nudge { 50% { transform: translateX(3px); } }
+  :root[data-mode='recruiter'] .btn-cta::after { display: none; }
   .hero-headline {
     font-family: var(--font-body); font-weight: 800; letter-spacing: -0.01em;
     font-size: clamp(1.6rem, 2.9vw, 2.35rem); line-height: 1.2; color: var(--text); margin: 0 0 var(--s-3);
