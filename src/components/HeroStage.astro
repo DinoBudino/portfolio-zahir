@@ -11,9 +11,8 @@ import { gridToPaths } from '../lib/pixels';
 
 interface Props {
   bubbleDay: string;
-  bubbleNight: string;
 }
-const { bubbleDay, bubbleNight } = Astro.props;
+const { bubbleDay } = Astro.props;
 
 const clinic = {
   pal: { k: '#1a1c2c', S: '#f4f4f4', G: '#38b764', R: '#566c86', W: '#eef3f6', w: '#c9d4dc', b: '#3b5dc9', B: '#9fd8f7', D: '#29366f', d: '#73c4f2' } as Record<string, string>,
@@ -55,7 +54,7 @@ const clinicPaths = gridToPaths(clinic.grid, clinic.pal);
   <svg class="prop prop-clinic when-day pixel" viewBox={`0 0 ${clinic.grid[0].length} ${clinic.grid.length}`} shape-rendering="crispEdges" aria-hidden="true">
     {clinicPaths.map((p) => <path d={p.d} fill={p.fill} />)}
   </svg>
-  <div class="when-night"><DeskScene bubble={bubbleNight} /></div>
+  <div class="when-night"><DeskScene /></div>
 
   <div class="player when-day">
     <p class="bubble" aria-hidden="true">{bubbleDay}</p>

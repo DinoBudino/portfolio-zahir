@@ -313,8 +313,7 @@
       "bubble": "¡Hola! Soy Zahir"
     },
     "night": {
-      "kicker": "Proyectos personales · Hackatones",
-      "bubble": "¡Hora de programar!"
+      "kicker": "Proyectos personales · Hackatones"
     },
     "headline": "Lidero un equipo de 3 ingenieros que construye software clínico (HIS · PACS · HL7).",
     "headlineNight": "Y fuera del trabajo, hackatones.",

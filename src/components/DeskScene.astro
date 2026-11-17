@@ -9,8 +9,6 @@ import sprite from '../data/sprite.json';
 import PixelProp from './PixelProp.astro';
 import { gridToPaths } from '../lib/pixels';
 
-interface Props { bubble: string; coffee?: string }
-const { bubble, coffee = 'Pausa para el café' } = Astro.props;
 
 // Las posiciones salen de sprite.meta (manos, ojos, boca...), así la escena se adapta si cambia el sprite
 const M = sprite.meta;
@@ -98,10 +96,6 @@ const vb = `0 0 ${W} ${H}`;
 ---
 
 <div class="desk">
-  <p class="bubble" aria-hidden="true">
-    <span class="say-code">{bubble}</span>
-    <span class="say-coffee">{coffee}</span>
-  </p>
   <button class="desk-btn" type="button" data-quip aria-label="Zahir programando en su laptop (clic para una frase)">
     <span class="frames" style={`aspect-ratio:${W} / ${H}`}>
       <span class="typing">
@@ -138,17 +132,6 @@ const vb = `0 0 ${W} ${H}`;
   .s2 { opacity: 0; }
   .s1 { animation: key 0.8s steps(1) infinite; }
   .s2 { animation: key 0.8s steps(1) infinite reverse; }
-
-  /* globo: cambia de texto según la fase */
-  .bubble {
-    position: relative; display: grid; margin: 0 0 0.75rem; padding: 0.6rem 0.9rem;
-    font-family: var(--font-title); font-size: 0.6875rem; color: var(--c-ink); line-height: 1.4;
-    background: var(--c-white); border: var(--px) solid var(--c-ink);
-  }
-  .bubble > span { grid-area: 1 / 1; text-align: center; }
-  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 8px; height: 8px; background: var(--c-white); border: var(--px) solid var(--c-ink); border-top: 0; border-left: 0; transform: translateX(-50%) rotate(45deg); }
-  .say-coffee { opacity: 0; animation: phase-drink 12s steps(1) infinite; }
-  .say-code { animation: phase-type 12s steps(1) infinite; }
 
   .desk :global(.desk-penguin) { position: absolute; left: -56px; bottom: 0; animation: idle 1.8s steps(2) infinite; }
   @media (max-width: 860px) { .desk :global(.desk-penguin) { display: none; } }
