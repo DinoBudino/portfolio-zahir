@@ -1,56 +1,85 @@
 {
   "palette": {
     "k": "#1a1c2c",
-    "h": "#2b2230",
-    "H": "#4a3a4e",
-    "s": "#f0c6a0",
-    "d": "#d3966f",
-    "g": "#4a3428",
+    "h": "#33241f",
+    "H": "#5a4038",
+    "s": "#ebba8f",
+    "d": "#c98e66",
+    "r": "#e3917c",
+    "G": "#5f6b80",
     "e": "#1a1c2c",
-    "t": "#c3d1da",
-    "T": "#94b0c2",
-    "c": "#3a4458",
+    "m": "#9c4a4a",
+    "t": "#c9d1cc",
+    "T": "#9aa6a1",
+    "c": "#4a5260",
     "p": "#333c57",
-    "o": "#1a1c2c",
-    "m": "#9c4a4a"
+    "o": "#2a2f45"
   },
   "grid": [
-    "......kkkkkkkk......",
-    "....kkhhhhhhhhkk....",
-    "...khhhHHhhhhhhhk...",
-    "..khhHHhhhhhhhhhhk..",
-    "..khhhhhhhhhhhhhhk..",
-    "..khhhhhhhhhhhhhhhk.",
-    "..khhshhhshhhhshhhk.",
-    "..khsssssssssssshk..",
-    "..khssggssssggsshk..",
-    "..khsgesggggesgshk..",
-    "..kdssggssssggssdk..",
-    "..kssssssdsssssssk..",
-    "...ksssmsssmsssk....",
-    "....ksssmmmssssk....",
-    ".....kkdssssdkk.....",
-    "....kcccdsssdccck...",
-    "...ktttccssscctttk..",
-    "..kttttttttttttttk..",
-    "..kttttttttttttTtk..",
-    ".kstTttttttttttTtsk.",
-    ".ksTTttttttttttTTsk.",
-    "..kk.kTTTTTTTTk.kk..",
-    ".....kpppppppppk....",
-    ".....kppppkppppk....",
-    ".....kpppk.kpppk....",
-    "....kooook.koooook..",
-    "....kkkkkk.kkkkkkk.."
+    "......kkkhhk.kkhhk......",
+    "....kkhHHhhhkhhhhhkk....",
+    "...khHHhhhhhhHHHhhhhk...",
+    "..khhhhhhhhhhhhhHHhhhk..",
+    ".khhhhhhhhhhhhhhhhhhhhk.",
+    "khhhhhhhhhhhhhhhhhhHhhhk",
+    "khHhhhhhhhhhhhhhhhhhhhhk",
+    "khhhhhhhhhhhhhhhhhhhhHhk",
+    "khhhhhhsssshhhhhhhhhhhhk",
+    "khhhhssssssshhhhhhhhhhhk",
+    ".khhssssssssshhssshhhhk.",
+    ".khsssshhhsssshhhsssshk.",
+    ".ksssssGGGssssGGGsssssk.",
+    ".kdGGGGsesGGGGsesGGGGdk.",
+    ".kssssGsesGssGsesGssssk.",
+    "..kssssGGGssssGGGssssk..",
+    "..ksrrssssssdsssssrrsk..",
+    "..ksssssssmssmsssssssk..",
+    "...ksssssssmmsssssssk...",
+    "....kksssssssssssskk....",
+    ".....kkkkkddddkkkkk.....",
+    "....ktttcccssccctttk....",
+    "...kttTttttttttttTttk...",
+    "..ktttTttttttttttTtttk..",
+    "..ktttTttttttttttTtttk..",
+    "..ktttTttttttttttTtttk..",
+    "..ktttTttttttttttTtttk..",
+    "..kssskTTTTTTTTTTksssk..",
+    "...kkkkppppppppppkkkk...",
+    "......kppppkkppppk......",
+    ".....koooookkoooook.....",
+    "......kkkkk..kkkkk......"
   ],
   "eyes": [
     [
-      6,
-      9
+      8,
+      13
     ],
     [
-      12,
-      9
+      15,
+      13
+    ],
+    [
+      8,
+      14
+    ],
+    [
+      15,
+      14
+    ]
+  ],
+  "legRow": 28,
+  "walk": [
+    [
+      "...kkkkppppppppppkkkk...",
+      ".....koooookkppppk......",
+      "......kkkkk.koooook.....",
+      ".............kkkkk......"
+    ],
+    [
+      "...kkkkppppppppppkkkk...",
+      "......kppppkkoooook.....",
+      ".....koooook.kkkkk......",
+      "......kkkkk............."
     ]
   ]
 }

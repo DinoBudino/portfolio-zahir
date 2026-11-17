@@ -9,13 +9,13 @@
 import { gridToPaths } from '../lib/pixels';
 import PixelSprite from './PixelSprite.astro';
 import PixelProp from './PixelProp.astro';
+import sprite from '../data/sprite.json';
 
 interface Props { name: 'clinic' | 'space' | 'workshop' | 'camp' }
 const { name } = Astro.props;
 
-// Ciclo de caminata de 2 cuadros: se alterna qué pie se levanta (filas 22-26 del sprite)
-const stepA = ['.....kpppppppppk....', '.....kppppkppppk....', '....kooook.kpppk....', '....kkkkkk.koooook..', '...........kkkkkkk..'];
-const stepB = ['.....kpppppppppk....', '.....kppppkppppk....', '.....kpppk.koooook..', '....kooook.kkkkkkk..', '....kkkkkk..........'];
+// Ciclo de caminata de 2 cuadros (piernas alternadas), definido junto al sprite
+const [stepA, stepB] = sprite.walk;
 
 const planet = gridToPaths(
   [

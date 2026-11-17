@@ -10,7 +10,7 @@ interface Props {
   size?: number;
   label?: string;
   class?: string;
-  /** Filas que reemplazan las piernas (desde la fila 22) para cuadros de caminata */
+  /** Filas que reemplazan las piernas (desde sprite.legRow) para cuadros de caminata */
   legs?: string[];
 }
 const { size = 160, label = 'Personaje pixel art de Zahir', class: className, legs } = Astro.props;
@@ -18,8 +18,7 @@ const palette = sprite.palette as Record<string, string>;
 const w = sprite.grid[0].length;
 const h = sprite.grid.length;
 
-const LEG_ROW = 22;
-const grid = legs ? [...sprite.grid.slice(0, LEG_ROW), ...legs] : sprite.grid;
+const grid = legs ? [...sprite.grid.slice(0, sprite.legRow), ...legs] : sprite.grid;
 const paths = gridToPaths(grid, palette);
 ---
 
