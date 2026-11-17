@@ -262,6 +262,10 @@ section { position: relative; padding-block: 5rem; }
 
 @keyframes blink { 50% { opacity: 0; } }
 
+/* Pausa de animaciones: secciones fuera de pantalla (.anim-paused) o pestaña oculta (.tab-hidden) */
+.anim-paused, .anim-paused *, .anim-paused *::before, .anim-paused *::after,
+:root.tab-hidden *, :root.tab-hidden *::before, :root.tab-hidden *::after { animation-play-state: paused !important; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -429,6 +429,17 @@ const nav = [
   }
   request();
 
+  // ---- Pausar animaciones de lo que no se ve ----
+  const pauseIO = new IntersectionObserver(
+    (entries) => entries.forEach((en) => en.target.classList.toggle('anim-paused', !en.isIntersecting)),
+    { rootMargin: '100px 0px' },
+  );
+  document.querySelectorAll('main > section, .footer').forEach((el) => pauseIO.observe(el));
+  document.addEventListener('visibilitychange', () => {
+    root.classList.toggle('tab-hidden', document.hidden);
+    if (document.hidden) document.querySelectorAll('video').forEach((v) => v.pause());
+  });
+
   // ---- Aparición al hacer scroll ----
   const io = new IntersectionObserver(
     (entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }),
