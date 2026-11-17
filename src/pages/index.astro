@@ -624,6 +624,9 @@ const nav = [
   /* El contenido va sobre el bioma; las secciones con suelo reservan espacio para él */
   main > section > .container { position: relative; z-index: 1; }
   .has-floor { padding-bottom: calc(var(--s-7) + 64px); }
+  /* el pasillo de la clínica (puerta, chibi caminando y su globo) mide ~230 px: la línea de tiempo termina por encima */
+  #experiencia.has-floor { padding-bottom: calc(var(--s-5) + 250px); }
+  @media (max-width: 820px) { #experiencia.has-floor { padding-bottom: calc(var(--s-7) + 64px); } } /* en móvil la escena se oculta */
   /* el suelo del bioma ya cierra la sección: sin borde escalonado inferior encima */
   .has-floor.band::after, .has-floor + .band::before { display: none; }
   :root[data-mode='recruiter'] :global(.biome) { display: none; }
