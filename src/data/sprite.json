@@ -16,35 +16,34 @@
     "o": "#2a2f45"
   },
   "grid": [
-    "......kkkhhk.kkhhk......",
-    "....kkhHHhhhkhhhhhkk....",
-    "...khHHhhhhhhHHHhhhhk...",
-    "..khhhhhhhhhhhhhHHhhhk..",
-    ".khhhhhhhhhhhhhhhhhhhhk.",
-    "khhhhhhhhhhhhhhhhhhHhhhk",
-    "khHhhhhhhhhhhhhhhhhhhhhk",
-    "khhhhhhhhhhhhhhhhhhhhHhk",
-    "khhhhhhsssshhhhhhhhhhhhk",
-    "khhhhssssssshhhhhhhhhhhk",
-    ".khhssssssssshhssshhhhk.",
-    ".khsssshhhsssshhhsssshk.",
-    ".ksssssGGGssssGGGsssssk.",
-    ".kdGGGGsesGGGGsesGGGGdk.",
-    ".kssssGsesGssGsesGssssk.",
-    "..kssssGGGssssGGGssssk..",
-    "..ksrrssssssdsssssrrsk..",
-    "..ksssssssmssmsssssssk..",
-    "...ksssssssmmsssssssk...",
-    "....kksssssssssssskk....",
-    ".....kkkkkddddkkkkk.....",
-    "....ktttcccssccctttk....",
+    ".......kkhhk.khhk.......",
+    ".....kkhHHhhkhhhhkk.....",
+    "....khHHhhhhhHHHhhhk....",
+    "...khhhhhhhhhhhhHHhhk...",
+    "..khhhhhhhhhhhhhhhhhhk..",
+    ".khHhhhhhhhhhhhhhhhhhhk.",
+    ".khhhhhhhhhhhhhhhhhhHhk.",
+    ".khhhhhhssshhhhhhhhhhhk.",
+    "..khhhsssssshhhhhhhhhk..",
+    "..khhsshhhsshhhhhsshhk..",
+    "..khsssGGGssssGGGssshk..",
+    "..ksGGGsesGGGGsesGGGsk..",
+    "..ksssGsesGssGsesGsssk..",
+    "...ksssGGGssssGGGsssk...",
+    "...ksrrsssssdssssrrsk...",
+    "...kssssssmssmssssssk...",
+    "....kssssssmmssssssk....",
+    ".....kksssssssssskk.....",
+    "......kkkkddddkkkk......",
+    ".....kttcccsscccttk.....",
+    "....ktTttttttttttTtk....",
     "...kttTttttttttttTttk...",
-    "..ktttTttttttttttTtttk..",
-    "..ktttTttttttttttTtttk..",
-    "..ktttTttttttttttTtttk..",
-    "..ktttTttttttttttTtttk..",
-    "..kssskTTTTTTTTTTksssk..",
-    "...kkkkppppppppppkkkk...",
+    "...kttTttttttttttTttk...",
+    "...kttTttttttttttTttk...",
+    "...kttTttttttttttTttk...",
+    "...kttTttttttttttTttk...",
+    "...ksskTTTTTTTTTTkssk...",
+    "....kkkppppppppppkkk....",
     "......kppppkkppppk......",
     ".....koooookkoooook.....",
     "......kkkkk..kkkkk......"
@@ -52,34 +51,54 @@
   "eyes": [
     [
       8,
-      13
-    ],
-    [
-      15,
-      13
+      11
     ],
     [
       8,
-      14
+      12
     ],
     [
       15,
-      14
+      11
+    ],
+    [
+      15,
+      12
     ]
   ],
-  "legRow": 28,
+  "legRow": 27,
   "walk": [
     [
-      "...kkkkppppppppppkkkk...",
+      "....kkkppppppppppkkk....",
       ".....koooookkppppk......",
       "......kkkkk.koooook.....",
       ".............kkkkk......"
     ],
     [
-      "...kkkkppppppppppkkkk...",
+      "....kkkppppppppppkkk....",
       "......kppppkkoooook.....",
       ".....koooook.kkkkk......",
       "......kkkkk............."
     ]
-  ]
+  ],
+  "meta": {
+    "eyeRow": 11,
+    "eyeX": [
+      8,
+      15
+    ],
+    "mouthRow": 15,
+    "chinRow": 17,
+    "shoulderRow": 20,
+    "handsRow": 26,
+    "handsLeft": [
+      4,
+      5
+    ],
+    "handsRight": [
+      18,
+      19
+    ],
+    "legRow": 27
+  }
 }
