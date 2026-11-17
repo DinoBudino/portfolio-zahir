@@ -118,47 +118,105 @@ const nav = [
     <section id="resumen" class="recruiter-view recruiter-only" aria-labelledby="resumen-title">
       <div class="container rv">
         <header class="rv-head">
-          <div>
-            <p class="rv-eyebrow">{t.quickSummary}</p>
+          <div class="rv-avatar" aria-hidden="true"><PixelSprite size={96} label="" /></div>
+          <div class="rv-id">
+            <p class="rv-eyebrow">{t.quickSummary} <span>· {t.readTime}</span></p>
             <h1 id="resumen-title" tabindex="-1">{basics.fullName}</h1>
             <p class="rv-role">{current.position} · {current.company}</p>
-            <p class="rv-meta">{basics.location} · <a href={`mailto:${basics.email}`}>{basics.email}</a></p>
+            <p class="rv-meta">
+              <span>{basics.location}</span>
+              <a href={`mailto:${basics.email}`}>{basics.email}</a>
+            </p>
+            <p class="rv-available"><i aria-hidden="true"></i>{t.available}</p>
           </div>
           <div class="rv-actions">
             {hasCv && <a class="btn" href={basics.cv} download><PixelIcon name="download" /> {t.downloadCv}</a>}
             <a class="btn info" href={`mailto:${basics.email}`}><PixelIcon name="mail" /> {t.contactBtn}</a>
-            {basics.profiles.map((p) => (
-              <a class="icon-link" href={p.url} target="_blank" rel="noopener" title={p.network} aria-label={`${p.network} ${t.newTab}`}>
-                <PixelIcon name={p.network.toLowerCase()} size={20} />
-              </a>
-            ))}
+            <div class="rv-profiles">
+              {basics.profiles.map((p) => (
+                <a class="icon-link" href={p.url} target="_blank" rel="noopener" title={p.network} aria-label={`${p.network} ${t.newTab}`}>
+                  <PixelIcon name={p.network.toLowerCase()} size={20} />
+                </a>
+              ))}
+            </div>
           </div>
         </header>
 
         <p class="rv-summary">{basics.summary}</p>
 
-        <h2 class="rv-h2">{t.keyWins}</h2>
+        <h2 class="rv-h2"><PixelIcon name="star" /> {t.keyWins}</h2>
         <ul class="rv-wins">
-          {recruiter.wins.map((w) => (
-            <li><strong>{w.metric}</strong><span>{w.label}</span></li>
+          {recruiter.wins.map((w, k) => (
+            <li><span class="rv-n">0{k + 1}</span><strong>{w.metric}</strong><span>{w.label}</span></li>
           ))}
         </ul>
 
-        <h2 class="rv-h2">{t.coreStack}</h2>
-        <ul class="tags">{recruiter.stack.map((t) => <li class="tag">{t}</li>)}</ul>
+        <div class="rv-grid">
+          <div class="rv-main">
+            <h2 class="rv-h2"><PixelIcon name="briefcase" /> {t.experience}</h2>
+            <ol class="rv-timeline">
+              {work.map((job, k) => (
+                <li class:list={[k === 0 && 'is-current']}>
+                  <div class="rv-job-head">
+                    <strong>{job.position}</strong>
+                    {k === 0 && <span class="rv-badge">{t.current}</span>}
+                  </div>
+                  <p class="rv-job-meta">{job.company} · {formatRange(job.start, job.end)} · {duration(job.start, job.end)}</p>
+                  <ul class="rv-bullets">{job.highlights.slice(0, 2).map((h) => <li>{h}</li>)}</ul>
+                </li>
+              ))}
+            </ol>
 
-        <h2 class="rv-h2">{t.experience}</h2>
-        <ol class="rv-timeline">
-          {work.map((job) => (
-            <li>
-              <span class="rv-date">{formatRange(job.start, job.end)}</span>
-              <span><strong>{job.position}</strong> · {job.company}</span>
-            </li>
-          ))}
-        </ol>
+            <h2 class="rv-h2"><PixelIcon name="rocket" /> {t.featuredProjects}</h2>
+            <div class="rv-projects">
+              <article class="rv-proj">
+                <p class="rv-proj-kicker">{t.thesis} · {formatPeriod(thesis.date)}</p>
+                <h3>{thesis.name}: {thesis.title}</h3>
+                <ul class="rv-metrics">{thesis.metrics.map((m) => <li><strong>{m.value}</strong> {m.label}</li>)}</ul>
+                {thesis.links?.repo && <a class="rv-link" href={thesis.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.viewRepo}</a>}
+              </article>
+              <article class="rv-proj">
+                <p class="rv-proj-kicker">{featured.context} · {formatPeriod(featured.date)}</p>
+                <h3>{featured.name}</h3>
+                <ul class="rv-chips">{featured.tags.slice(0, 5).map((x) => <li>{x}</li>)}</ul>
+                <p class="rv-links">
+                  {featured.links.demo && <a class="rv-link" href={featured.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}</a>}
+                  {featured.links.repo && <a class="rv-link" href={featured.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}</a>}
+                </p>
+              </article>
+            </div>
+          </div>
 
-        <h2 class="rv-h2">{t.education}</h2>
-        {education.map((e) => <p class="rv-line">{e.area} · {e.institution} · {e.status}{e.thesis && <><br />{e.thesis}</>}</p>)}
+          <aside class="rv-side">
+            <section class="rv-box">
+              <h2 class="rv-h3"><PixelIcon name="code" /> {t.coreStack}</h2>
+              <ul class="rv-chips">{recruiter.stack.map((x) => <li>{x}</li>)}</ul>
+            </section>
+            <section class="rv-box">
+              <h2 class="rv-h3"><PixelIcon name="cap" /> {t.education}</h2>
+              {education.map((e) => (
+                <div class="rv-edu">
+                  <strong>{e.area}</strong>
+                  <span>{e.institution}</span>
+                  <span class="rv-soft">{e.status}</span>
+                  {e.thesis && <span class="rv-soft">{e.thesis}</span>}
+                </div>
+              ))}
+            </section>
+            <section class="rv-box">
+              <h2 class="rv-h3"><PixelIcon name="medal" /> {t.achievements}</h2>
+              <ul class="rv-list">
+                {achievements.map((a) => <li><strong>{a.title}</strong><span class="rv-soft">{a.issuer} · {formatPeriod(a.date)}</span></li>)}
+              </ul>
+            </section>
+            <section class="rv-box">
+              <h2 class="rv-h3"><PixelIcon name="chat" /> {t.languages}</h2>
+              <ul class="rv-list rv-langs">
+                {languages.map((l) => <li><strong>{l.language}</strong><span class="rv-soft">{l.fluency}</span></li>)}
+              </ul>
+            </section>
+          </aside>
+        </div>
 
         <div class="rv-back">
           <button class="btn alt" type="button" data-recruiter-off><PixelIcon name="star" /> {t.backToFull}</button>
@@ -1065,28 +1123,91 @@ const nav = [
   }
 
   /* ============ VISTA RECLUTADOR ============ */
-  .recruiter-view { padding-block: 3rem 4rem; }
-  .rv { max-width: 920px; }
-  .rv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid color-mix(in srgb, var(--text) 15%, transparent); }
-  .rv-eyebrow { margin: 0 0 0.25rem; font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--info); }
-  .rv-head h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.2; }
+  .recruiter-view { padding-block: 2.5rem 4rem; }
+  .rv { max-width: 1040px; --line: color-mix(in srgb, var(--text) 13%, transparent); }
+  .rv :global(.pixel-icon), .rv-h2 :global(svg), .rv-h3 :global(svg) { flex: none; }
+  /* cabecera: tarjeta con retrato, datos, disponibilidad y acciones */
+  .rv-head {
+    position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.5rem;
+    padding: 1.5rem 1.75rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden;
+  }
+  .rv-head::before { content: ''; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg, var(--amber), var(--c-celeste)); }
+  .rv-avatar {
+    display: grid; place-items: end center; width: 112px; height: 112px; border-radius: 14px; overflow: hidden;
+    background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c-celeste) 45%, var(--surface)), color-mix(in srgb, var(--amber) 22%, var(--surface)));
+    border: 1px solid var(--line);
+  }
+  .rv-eyebrow { margin: 0 0 0.25rem; font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber-strong); }
+  .rv-eyebrow span { color: var(--text-muted); font-weight: 600; }
+  .rv-head h1 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.15; }
   .rv-head h1:focus { outline: none; }
-  .rv-role { margin: 0.4rem 0 0; font-size: 1.1rem; font-weight: 600; }
-  .rv-meta { margin: 0.2rem 0 0; color: var(--text-muted); }
-  .rv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-  .rv-summary { font-size: 1.05rem; margin: 1.5rem 0 0; }
-  .rv-h2 { font-size: 1.15rem; margin: 2rem 0 0.75rem; }
+  .rv-role { margin: 0.35rem 0 0; font-size: 1.05rem; font-weight: 600; }
+  .rv-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.3rem 0 0; color: var(--text-muted); font-size: 0.95rem; }
+  .rv-available { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0.7rem 0 0; padding: 0.25rem 0.7rem 0.25rem 0.55rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 700; color: var(--text); background: color-mix(in srgb, #38b764 16%, transparent); border: 1px solid color-mix(in srgb, #38b764 45%, transparent); }
+  .rv-available i { width: 8px; height: 8px; border-radius: 50%; background: #38b764; box-shadow: 0 0 0 0 #38b76488; animation: rv-pulse 2s ease-out infinite; }
+  @keyframes rv-pulse { 0% { box-shadow: 0 0 0 0 #38b76488; } 70%, 100% { box-shadow: 0 0 0 7px #38b76400; } }
+  .rv-actions { display: grid; gap: 0.5rem; justify-items: stretch; }
+  .rv-profiles { display: flex; gap: 0.5rem; justify-content: center; }
+  .rv-summary { font-size: 1.05rem; line-height: 1.7; margin: 1.75rem 0 0; padding-left: 1rem; border-left: 4px solid var(--amber); }
+  .rv-h2 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; margin: 2.25rem 0 0.9rem; }
+  .rv-h2 :global(svg), .rv-h3 :global(svg) { color: var(--amber-strong); }
+  .rv-box .rv-h3 { display: flex; align-items: center; gap: 0.45rem; font-size: 0.8125rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1.3; margin: 0 0 0.75rem; color: var(--text-muted); }
+  /* logros clave */
   .rv-wins { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .rv-wins li { display: grid; gap: 0.25rem; padding: 1rem; border: 1px solid color-mix(in srgb, var(--text) 15%, transparent); border-radius: 10px; background: var(--surface); }
-  .rv-wins strong { font-size: 1.6rem; line-height: 1.1; color: var(--success); }
-  .rv-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-  .rv-timeline li { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px dashed color-mix(in srgb, var(--text) 15%, transparent); }
-  .rv-date { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-  .rv-line { margin: 0; }
+  .rv-wins li { position: relative; display: grid; align-content: start; gap: 0.3rem; padding: 1.1rem 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: transform 0.15s, box-shadow 0.15s; }
+  .rv-wins li:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--c-ink) 60%, transparent); }
+  .rv-n { position: absolute; top: 0.9rem; right: 1rem; font-size: 0.75rem; font-weight: 800; color: var(--text-muted); opacity: 0.6; }
+  .rv-wins strong { font-size: 1.5rem; line-height: 1.15; color: var(--amber-strong); }
+  .rv-wins span:last-child { font-size: 0.95rem; }
+  /* dos columnas */
+  .rv-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 2.25rem; align-items: start; }
+  /* experiencia: línea de tiempo con puntos */
+  .rv-timeline { list-style: none; margin: 0; padding: 0 0 0 1.4rem; display: grid; gap: 1.25rem; position: relative; }
+  .rv-timeline::before { content: ''; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+  .rv-timeline > li { position: relative; }
+  .rv-timeline > li::before { content: ''; position: absolute; left: calc(-1.4rem + 1px); top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--text-muted); }
+  .rv-timeline > li.is-current::before { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 25%, transparent); }
+  .rv-job-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 1.02rem; }
+  .rv-badge { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--c-ink); background: var(--amber); }
+  .rv-job-meta { margin: 0.15rem 0 0.4rem; color: var(--text-muted); font-size: 0.9rem; }
+  .rv-bullets { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; font-size: 0.95rem; }
+  .rv-bullets li::marker { color: var(--amber-strong); }
+  /* proyectos */
+  .rv-projects { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rv-proj { display: grid; align-content: start; gap: 0.5rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); border-top: 4px solid var(--c-celeste); }
+  .rv-proj h3 { margin: 0; font-size: 1rem; line-height: 1.35; }
+  .rv-proj-kicker { margin: 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+  .rv-metrics { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; font-size: 0.875rem; }
+  .rv-metrics strong { color: var(--amber-strong); }
+  .rv-links { display: flex; flex-wrap: wrap; gap: 0.9rem; margin: 0; }
+  .rv-link { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.875rem; font-weight: 700; color: var(--text); }
+  .rv-link:hover { color: var(--amber-strong); }
+  /* barra lateral */
+  .rv-side { display: grid; gap: 1rem; margin-top: 3.15rem; }
+  .rv-box { padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .rv-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .rv-chips li { padding: 0.2rem 0.55rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--line); }
+  .rv-edu { display: grid; gap: 0.2rem; font-size: 0.9rem; }
+  .rv-soft { color: var(--text-muted); font-size: 0.85rem; }
+  .rv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; font-size: 0.9rem; }
+  .rv-list li { display: grid; gap: 0.1rem; }
+  .rv-langs li { display: flex; justify-content: space-between; gap: 1rem; }
   .rv-back { margin-top: 2.5rem; }
+  @media (max-width: 900px) {
+    .rv-grid { grid-template-columns: 1fr; gap: 0; }
+    .rv-side { margin-top: 2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 720px) {
-    .rv-wins { grid-template-columns: 1fr; }
-    .rv-timeline li { grid-template-columns: 1fr; gap: 0; }
+    .rv-head { grid-template-columns: auto 1fr; padding: 1.25rem; }
+    .rv-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; }
+    .rv-avatar { width: 80px; height: 80px; align-self: start; }
+    .rv-avatar :global(.sprite) { width: 70px; height: auto; }
+    .rv-wins, .rv-projects, .rv-side { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .rv-head { grid-template-columns: 1fr; gap: 1rem; }
+    .rv-avatar { width: 72px; height: 72px; }
+    .rv-avatar :global(.sprite) { width: 62px; }
   }
 
   /* ============ SOBRE MÍ ============ */
