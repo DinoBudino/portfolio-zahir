@@ -376,6 +376,7 @@ const nav = [
   <footer class="footer">
     <div class="footer-ground game-only" aria-hidden="true"></div>
     <div class="container">
+      <p class="prompt game-only" aria-hidden="true"><span class="prompt-user">zahir@trujillo</span>:<span class="prompt-path">~</span>$ echo "gracias por visitar"<span class="cursor"></span></p>
       <p>© {new Date().getFullYear()} {basics.fullName}<span class="game-only"> · Hecho con Astro y muchos píxeles</span></p>
     </div>
   </footer>
@@ -521,16 +522,21 @@ const nav = [
     } catch {}
   };
 
-  // ---- Easter egg: el personaje salta y gana XP ----
+  // ---- Mensaje para quien abra las DevTools ----
+  console.log('%c¿Revisando el código fuente?%c\nEstá hecho con Astro y SVG a mano. Si quieres conversar: ' + document.querySelector<HTMLAnchorElement>('a[href^="mailto:"]')?.href.replace('mailto:', ''),
+    'font: bold 14px monospace; color: #ffcd75; background: #1a1c2c; padding: 4px 8px;', 'font: 12px monospace;');
+
+  // ---- Easter egg: el personaje salta y suelta una frase de programador ----
   const player = document.getElementById('player');
-  let xpCount = 0;
+  const quips = ['Hello, World!', 'git push', '200 OK', '¡Compila!', 'sudo saltar', 'while (true)', 'console.log("hola")'];
+  let quip = 0;
   player?.addEventListener('click', () => {
     if (player.classList.contains('jump')) return;
     player.classList.add('jump');
     blip([523, 784, 1046]);
     const pop = document.createElement('span');
     pop.className = 'xp-pop';
-    pop.textContent = `+${++xpCount * 10} XP`;
+    pop.textContent = quips[quip++ % quips.length];
     player.parentElement!.appendChild(pop);
     setTimeout(() => { player.classList.remove('jump'); pop.remove(); }, 900);
   });
@@ -872,6 +878,10 @@ const nav = [
       repeating-linear-gradient(90deg, var(--dirt-1) 0 24px, var(--dirt-2) 24px 48px) 0 8px / 100% 100% no-repeat;
   }
   .footer p { margin: 0; }
+  .footer .prompt { margin-bottom: var(--s-1); font-family: ui-monospace, 'DejaVu Sans Mono', monospace; font-size: 0.875rem; color: var(--text-muted); }
+  .prompt-user { color: var(--success); font-weight: 700; }
+  .prompt-path { color: var(--info); font-weight: 700; }
+  .cursor { display: inline-block; width: 0.6em; height: 1.1em; margin-left: 2px; vertical-align: -0.2em; background: currentColor; animation: blink 1s steps(1) infinite; }
 
   /* ============ VISOR DE CERTIFICADO ============ */
   .cert-dialog { max-width: min(900px, 94vw); padding: 0.75rem; }

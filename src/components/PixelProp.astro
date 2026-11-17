@@ -1,0 +1,109 @@
+---
+/**
+ * Utilería pixel con guiños de programación: café (Java), pingüino (Linux),
+ * patito de goma (rubber duck debugging) y disquete (el ícono de "guardar").
+ * Diseños originales; el contorno oscuro se genera solo a partir de la silueta.
+ */
+import { gridToPaths } from '../lib/pixels';
+
+const PAL: Record<string, string> = {
+  k: '#1a1c2c', W: '#f4f4f4', w: '#c9d4dc', y: '#ffcd75', Y: '#f4a93b', o: '#ef7d57',
+  c: '#6b4a3a', n: '#333c57', R: '#b13e53', B: '#3b5dc9', b: '#29366f', M: '#94b0c2',
+};
+
+const PROPS: Record<string, string[]> = {
+  coffee: [
+    'cccccccc...',
+    'WWWWWWWWWW.',
+    'WRRRRRRW.W.',
+    'WWWWWWWW.W.',
+    'WRRRRRRWWW.',
+    'WWWWWWWW...',
+    '.wWWWWWw...',
+  ],
+  penguin: [
+    '...nnnn...',
+    '..nnnnnn..',
+    '..nWnnWn..',
+    '..nnyynn..',
+    '.nnyyyynn.',
+    '.nWWWWWWn.',
+    'nnWWWWWWnn',
+    'n.WWWWWW.n',
+    '..WWWWWW..',
+    '..wWWWWw..',
+    '.yyy..yyy.',
+  ],
+  duck: [
+    '..yyyy....',
+    '.yyyyyy...',
+    '.yykyyyoo.',
+    '.yyyyyyooo',
+    '..yyyyy...',
+    'y.yyyyyyy.',
+    'yyyyyyyyyy',
+    'yyyyyyyYYy',
+    '.YyyyyyYY.',
+    '..YYYYYY..',
+  ],
+  floppy: [
+    'BBBBBBBBB.',
+    'BBMMMMMBBB',
+    'BBMMkMMBBB',
+    'BBMMMMMBBB',
+    'BBBBBBBBBB',
+    'BWWWWWWWWB',
+    'BWkkkkkWWB',
+    'BWWWWWWWWB',
+    'BWkkkWWWWB',
+    'BbbbbbbbbB',
+  ],
+};
+
+/** Añade un contorno 'k' de 1 px alrededor de la silueta (agranda la cuadrícula 1 px por lado). */
+function outline(grid: string[]): string[] {
+  const h = grid.length + 2;
+  const w = grid[0].length + 2;
+  const at = (x: number, y: number) => grid[y - 1]?.[x - 1] ?? '.';
+  const out: string[] = [];
+  for (let y = 0; y < h; y++) {
+    let row = '';
+    for (let x = 0; x < w; x++) {
+      const ch = at(x, y);
+      if (ch !== '.') { row += ch; continue; }
+      const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(x + dx, y + dy) !== '.');
+      row += near ? 'k' : '.';
+    }
+    out.push(row);
+  }
+  return out;
+}
+
+interface Props { name: keyof typeof PROPS | string; scale?: number; class?: string }
+const { name, scale = 4, class: className } = Astro.props;
+const grid = outline(PROPS[name] ?? PROPS.coffee);
+const paths = gridToPaths(grid, PAL);
+const w = grid[0].length;
+const h = grid.length;
+---
+
+<span class:list={['pixel-prop', `pp-${name}`, className]} aria-hidden="true" style={`width:${w * scale}px;height:${h * scale}px`}>
+  {name === 'coffee' && (
+    <svg class="steam" viewBox="0 0 13 6" width={13 * scale} height={6 * scale} shape-rendering="crispEdges">
+      <path class="s1" d="M3 0h1v1h-1zM4 1h1v1h-1zM3 2h1v1h-1zM7 1h1v1h-1zM8 2h1v1h-1zM7 3h1v1h-1z" />
+      <path class="s2" d="M4 0h1v1h-1zM3 1h1v1h-1zM4 2h1v1h-1zM8 1h1v1h-1zM7 2h1v1h-1zM8 3h1v1h-1z" />
+    </svg>
+  )}
+  <svg viewBox={`0 0 ${w} ${h}`} width={w * scale} height={h * scale} shape-rendering="crispEdges">
+    {paths.map((p) => <path d={p.d} fill={p.fill} />)}
+  </svg>
+</span>
+
+<style>
+  .pixel-prop { position: relative; display: inline-block; line-height: 0; }
+  .steam { position: absolute; left: 0; bottom: 100%; fill: color-mix(in srgb, var(--text-muted) 70%, transparent); }
+  .s2 { opacity: 0; }
+  .s1 { animation: steam 0.8s steps(1) infinite; }
+  .s2 { animation: steam 0.8s steps(1) infinite reverse; }
+  @keyframes steam { 0% { opacity: 1; } 50% { opacity: 0; } }
+</style>
