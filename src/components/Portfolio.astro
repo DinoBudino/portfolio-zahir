@@ -58,6 +58,7 @@ const nav = [
           <ol class="ld-log">
             <li style="--t:0">{t.loaderCmd}</li>
             {t.loaderLines.map((l, k) => <li style={`--t:${k + 1}`}>{l} <b>ok</b></li>)}
+            <li class="ld-hide" aria-hidden="true"></li>
           </ol>
           <div class="ld-track"><div class="ld-run"><PixelProp name="penguin" scale={5} class="ld-penguin" /></div></div>
           <div class="ld-bar"><i class="ld-lit"></i><i class="ld-cover"></i></div>
@@ -856,12 +857,14 @@ const nav = [
   .ld-head span:first-child { background: var(--amber); }
   .ld-head em { flex: 1; margin-right: 34px; text-align: center; font-style: normal; font-family: var(--font-title); font-size: 0.5rem; color: #8a90b8; }
   .ld-inner { display: grid; gap: var(--s-2); padding: var(--s-3); }
-  .ld-log { list-style: none; margin: 0 0 var(--s-1); padding: 0; min-height: 7.5em; display: grid; gap: 10px; font-family: var(--font-title); font-size: 0.625rem; line-height: 1.5; }
-  .ld-log li { opacity: 0; }
-  .go .ld-log li { animation: ld-in 0.01s steps(1) calc(0.2s + var(--t) * 0.7s) forwards; }
+  /* las 4 líneas tienen el mismo alto (filas de 25 px) y una tapa del color de la ventana baja una fila por paso:
+     una sola animación de transform, igual que la barra, así ninguna línea se adelanta ni se atrasa */
+  .ld-log { position: relative; overflow: hidden; list-style: none; margin: 0 0 var(--s-1); padding: 0; height: 100px; display: grid; grid-auto-rows: 15px; row-gap: 10px; align-content: start; font-family: var(--font-title); font-size: clamp(0.5rem, 2.3vw, 0.625rem); line-height: 15px; white-space: nowrap; }
+  .ld-log li.ld-hide { position: absolute; inset: 0; background: #12152a; }
+  .go .ld-log li.ld-hide { animation: ld-lines 2.8s steps(4, jump-start) 0.2s both; }
+  @keyframes ld-lines { from { transform: translateY(0); } to { transform: translateY(100%); } }
   .ld-log li:first-child { color: var(--c-celeste); }
   .ld-log b { color: #5ee6a8; font-weight: 400; }
-  @keyframes ld-in { to { opacity: 1; } }
   .ld-track { height: 65px; margin-bottom: calc(-1 * var(--s-2) - 5px); } /* apoyado sobre la barra (5 px = contorno inferior del sprite) */
   .ld-run { width: 100%; }
   .go .ld-run { animation: ld-run 3s steps(24) 0.2s both; }
