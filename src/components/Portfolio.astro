@@ -153,7 +153,7 @@ const nav = [
           </h1>
           <ul class="hero-tiles">
             {heroTiles.map((t) => (
-              <li class={`tile tile-${t.id}`}><strong>{t.value}</strong><span>{t.label}</span></li>
+              <li class:list={['tile', `tile-${t.id}`, t.mode === 'day' && 'when-day', t.mode === 'night' && 'when-night']}><strong>{t.value}</strong><span>{t.label}</span></li>
             ))}
           </ul>
           <div class="actions">
@@ -256,7 +256,7 @@ const nav = [
           <h2>{t.projects}</h2>
         </div>
 
-        <article class="boss" data-reveal aria-labelledby="boss-title">
+        <article class="boss" id="proj-featured" data-reveal aria-labelledby="boss-title">
           <header class="boss-bar">
             <span class="boss-tag game-only"><PixelIcon name="star" size={12} /> {t.featured}</span>
             <h3 class="boss-title" id="boss-title">{featured.name}</h3>
@@ -284,37 +284,66 @@ const nav = [
           </div>
         </article>
 
-        <article class="thesis" data-reveal aria-labelledby="thesis-title">
-          <div class="thesis-main">
-            <p class="thesis-tag"><PixelIcon name="cap" /> {thesis.context} · {thesis.date}</p>
-            <h3 class="thesis-title" id="thesis-title"><span class="thesis-icon"><PixelIcon name="wave" size={22} /></span>{thesis.name}</h3>
-            <p class="thesis-sub">{thesis.title}</p>
-            <p>{thesis.description}</p>
-            <ul class="tags">{thesis.tags.map((t) => <li class="tag">{t}</li>)}</ul>
-          </div>
-          <div class="thesis-side">
-            <ul class="thesis-metrics">
-              {thesis.metrics.map((m) => <li><strong>{m.value}</strong><span>{m.label}</span></li>)}
-            </ul>
-            <p class="thesis-note">{thesis.note}</p>
-            <a class="btn alt" href={thesis.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.viewRepo}</a>
+        <article class="thesis" id="proj-thesis" data-reveal aria-labelledby="thesis-title">
+          <header class="boss-bar thesis-bar">
+            <span class="boss-tag thesis-badge"><PixelIcon name="cap" size={12} /> {t.thesis}</span>
+            <h3 class="boss-title" id="thesis-title">{thesis.name}</h3>
+            <span class="thesis-year">{thesis.date}</span>
+          </header>
+          <div class="thesis-grid">
+            {/* Ilustración: forma de onda de la voz y el recorrido del modelo (datos del README del repositorio) */}
+            <div class="thesis-visual" aria-hidden="true">
+              <div class="wave">
+                {[3, 6, 9, 5, 12, 8, 14, 10, 6, 11, 15, 9, 7, 12, 5, 9, 13, 8, 4, 10, 7, 5, 3, 6].map((h, k) => (
+                  <span style={`--h:${h}; --d:${(k % 6) * -0.15}s`}></span>
+                ))}
+              </div>
+              <ol class="pipeline">
+                {thesis.pipeline.map((step) => <li>{step}</li>)}
+              </ol>
+            </div>
+            <div class="thesis-main">
+              <p class="thesis-sub">{thesis.title}</p>
+              <p class="cart-meta">{thesis.context}</p>
+              <p>{thesis.description}</p>
+              <ul class="thesis-metrics">
+                {thesis.metrics.map((m) => <li><strong>{m.value}</strong><span>{m.label}</span></li>)}
+              </ul>
+              <p class="thesis-note">{thesis.note}</p>
+              <ul class="tags">{thesis.tags.map((tg) => <li class="tag">{tg}</li>)}</ul>
+              <div class="actions">
+                <a class="btn" href={thesis.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.viewRepo}</a>
+              </div>
+            </div>
           </div>
         </article>
 
-        <div class="carts">
+        <h3 class="sub-h"><PixelIcon name="star" /> {t.startups}</h3>
+        <div class="startups">
           {others.map((p) => (
-            <article class="cart" style={`--cart:${p.color}`} data-reveal="pop">
-              <div class="cart-top game-only" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="cart-body">
-                {/* TODO (cv.json → imageTodo): reemplazar la ilustración por una captura real */}
-                {p.art && <div class="cart-art"><ProjectArt name={p.art} /></div>}
+            <article class="startup" style={`--cart:${p.color}`} data-reveal="pop">
+              {/* Pantalla ilustrada de la app. TODO (cv.json → imageTodo): reemplazar por una captura real */}
+              <div class="startup-screen" aria-hidden="true">
+                <div class="ss-bar"><span></span><span></span><span></span><em>{p.name}</em></div>
+                <div class="ss-body">
+                  <div class="ss-side"><i></i><i></i><i></i><i></i></div>
+                  <div class="ss-main">
+                    {p.art && <div class="ss-art"><ProjectArt name={p.art} /></div>}
+                    <div class="ss-cards"><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+              </div>
+              <div class="startup-body">
                 <div class="cart-label">
                   <span class="cart-icon"><PixelIcon name={p.icon} size={24} /></span>
-                  <h3>{p.name}</h3>
+                  <div>
+                    <h3>{p.name}</h3>
+                    <p class="cart-meta">{p.context} · {p.role} · {formatPeriod(p.date)}</p>
+                  </div>
                 </div>
-                <p class="cart-meta">{p.context}<br />{p.role} · {formatPeriod(p.date)}</p>
+                {p.highlights && <ul class="startup-wins">{p.highlights.map((h) => <li>{h}</li>)}</ul>}
                 <p>{p.description}</p>
-                <ul class="tags">{p.tags.map((t) => <li class="tag">{t}</li>)}</ul>
+                <ul class="tags">{p.tags.map((tg) => <li class="tag">{tg}</li>)}</ul>
               </div>
             </article>
           ))}
@@ -461,6 +490,13 @@ const nav = [
     if (!exp || !proj) return;
     if (root.dataset.theme === 'dark') exp.before(proj);
     else exp.after(proj);
+    // dentro de Proyectos: de día la tesis va primero; de noche, Cosmic Mail
+    const feat = document.getElementById('proj-featured');
+    const thesisEl = document.getElementById('proj-thesis');
+    if (feat && thesisEl) {
+      if (root.dataset.theme === 'dark') feat.after(thesisEl);
+      else feat.before(thesisEl);
+    }
     gameMain.querySelectorAll(':scope > section:not(.recruiter-view):not(.hero)').forEach((sec, i) => {
       sec.classList.toggle('band', i % 2 === 0);
       const k = sec.querySelector('.section-title .kicker');
@@ -757,6 +793,7 @@ const nav = [
   .tile-lead { border-top: 6px solid var(--success); }
   .tile-health { border-top: 6px solid var(--info); }
   .tile-nasa { border-top: 6px solid var(--amber-strong); }
+  .tile-thesis { border-top: 6px solid var(--accent); }
   /* en modo juego el logro gamer va primero (solo visual; los tiles no son interactivos) */
   :root[data-theme='dark'] .tile-nasa { order: -1; }
   @media (max-width: 560px) { .hero-tiles { grid-template-columns: 1fr; } }
@@ -925,39 +962,75 @@ const nav = [
   .status { display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--fs-meta); color: var(--highlight); }
   .cart-meta { color: var(--text-muted); font-size: var(--fs-meta); margin: 0.5rem 0 0; }
   @media (max-width: 820px) { .boss-info { grid-template-columns: 1fr; gap: var(--s-2); } .boss-bar .status { margin-left: 0; } }
-  .cart-art { display: grid; place-items: center; margin: calc(-1 * var(--s-3)) calc(-1 * var(--s-3)) var(--s-2); padding: var(--s-3); background: color-mix(in srgb, var(--cart) 14%, var(--surface-2)); border-bottom: 3px solid var(--border); }
-  .cart-art :global(svg) { width: 96px; height: auto; }
-
-  /* Tesis: tarjeta ancha con métricas a la derecha */
-  .thesis {
-    display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--s-4); margin-bottom: var(--s-6); padding: var(--s-4);
-    background: var(--surface); border: var(--px) solid var(--border); border-top: 14px solid var(--success);
-    box-shadow: 8px 8px 0 color-mix(in srgb, var(--c-ink) 45%, transparent);
+  /* Tesis: mismo formato de "proyecto destacado", con ilustración animada de la voz y el modelo */
+  .thesis { margin-bottom: var(--s-6); background: var(--surface); border: var(--px) solid var(--border); box-shadow: 8px 8px 0 color-mix(in srgb, var(--c-ink) 55%, transparent); }
+  .thesis-badge { background: var(--c-celeste-strong); animation: none; }
+  .thesis-year { margin-left: auto; font-family: var(--font-title); font-size: var(--fs-pixel-ui); color: var(--c-celeste); }
+  .thesis-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .thesis-visual {
+    display: grid; align-content: center; gap: var(--s-3); padding: var(--s-4) var(--s-3);
+    background: #0c0e1f; border-right: var(--px) solid var(--c-ink); position: relative; overflow: hidden;
   }
-  .thesis-tag { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: var(--fs-chip); font-weight: 600; color: var(--success); }
-  .thesis-title { display: flex; align-items: center; gap: 0.75rem; margin: var(--s-2) 0 0; font-size: 1.25rem; }
-  .thesis-icon { display: grid; place-items: center; width: 44px; height: 44px; color: var(--success); background: color-mix(in srgb, var(--success) 15%, var(--surface)); border: 3px solid var(--border); }
-  .thesis-sub { margin: var(--s-1) 0 0; font-weight: 700; }
-  .thesis-side { display: grid; gap: var(--s-2); align-content: start; }
-  .thesis-metrics { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
-  .thesis-metrics li { display: flex; align-items: baseline; gap: 0.75rem; padding: 12px var(--s-2); background: var(--surface-2); border-left: 6px solid var(--success); }
+  .thesis-visual::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.18) 2px 3px); pointer-events: none; }
+  .wave { display: flex; align-items: center; justify-content: center; gap: 4px; height: 128px; }
+  .wave span { width: 8px; height: calc(var(--h) * 8px); background: var(--c-celeste); box-shadow: 0 0 0 2px #0c0e1f; transform-origin: center; animation: wave 1.2s steps(3) var(--d) infinite alternate; }
+  .wave span:nth-child(3n) { background: #a98bff; }
+  @keyframes wave { from { transform: scaleY(1); } to { transform: scaleY(0.45); } }
+  .pipeline { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+  .pipeline li { font-family: var(--font-title); font-size: 0.55rem; line-height: 1.4; color: var(--c-white); background: #1e2340; border: 2px solid #3a4270; padding: 0.4rem 0.5rem; }
+  .pipeline li:not(:last-child)::after { content: '→'; margin-left: 6px; color: var(--c-celeste); }
+  .pipeline li:last-child { background: var(--c-celeste-strong); border-color: var(--c-celeste); }
+  .thesis-main { padding: var(--s-3); }
+  .thesis-sub { margin: 0; font-size: 1.125rem; font-weight: 800; line-height: 1.3; }
+  .thesis-metrics { list-style: none; margin: var(--s-2) 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
+  .thesis-metrics li { display: grid; gap: 4px; padding: 12px; background: var(--surface-2); border-top: 6px solid var(--success); }
   .thesis-metrics strong { font-family: var(--font-title); font-size: 1rem; color: var(--success); white-space: nowrap; }
-  .thesis-metrics span { font-size: var(--fs-chip); color: var(--text-muted); }
-  .thesis-note { margin: 0; font-size: var(--fs-chip); color: var(--text-muted); }
-  .thesis-side .btn { justify-self: start; }
-  :root[data-mode='recruiter'] .thesis { border-width: 1px; border-top-width: 4px; border-radius: 10px; box-shadow: none; }
-  @media (max-width: 820px) { .thesis { grid-template-columns: 1fr; padding: var(--s-3); } }
+  .thesis-metrics span { font-size: var(--fs-chip); line-height: 1.35; color: var(--text-muted); }
+  .thesis-note { margin: 0 0 var(--s-2); font-size: var(--fs-chip); color: var(--text-muted); }
+  .thesis-main .actions { margin-top: var(--s-2); }
+  :root[data-mode='recruiter'] .thesis { border-width: 1px; border-radius: 10px; box-shadow: none; overflow: hidden; }
+  @media (max-width: 900px) {
+    .thesis-grid { grid-template-columns: 1fr; }
+    .thesis-visual { border-right: 0; border-bottom: var(--px) solid var(--c-ink); }
+    .wave { height: 96px; }
+    .wave span { width: 6px; height: calc(var(--h) * 6px); }
+  }
+  @media (max-width: 520px) { .thesis-metrics { grid-template-columns: 1fr; } .thesis-year { margin-left: 0; } }
 
-  .carts { display: grid; gap: var(--s-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (max-width: 720px) { .carts { grid-template-columns: 1fr; } }
-  .cart { position: relative; display: flex; flex-direction: column; transition: transform 0.15s steps(3); }
-  .cart:hover { transform: translateY(-6px) rotate(-0.6deg); }
-  .cart-top { display: flex; justify-content: center; gap: 10px; height: 16px; margin: 0 18%; background: #4a5070; border: var(--px) solid var(--c-ink); border-bottom: 0; }
-  .cart-top span { width: 6px; background: #2c3048; }
-  .cart-body { flex: 1; background: var(--surface); border: var(--px) solid var(--border); border-top: 14px solid var(--cart); padding: var(--s-3); box-shadow: 6px 6px 0 color-mix(in srgb, var(--border) 70%, transparent); }
-    :root[data-mode='recruiter'] .cart-body { border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-top: 4px solid var(--cart); border-radius: 10px; }
+  /* Startups universitarias: tarjeta con una "pantalla" ilustrada de la app */
+  .startups { display: grid; gap: var(--s-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .startups { grid-template-columns: minmax(0, 1fr); } }
+  .startup {
+    display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: var(--px) solid var(--border);
+    box-shadow: 6px 6px 0 color-mix(in srgb, var(--border) 70%, transparent); transition: transform 0.15s steps(3);
+  }
+  .startup:hover { transform: translateY(-6px); }
+  .startup-screen { background: color-mix(in srgb, var(--cart) 22%, #12142a); border-bottom: var(--px) solid var(--border); padding: var(--s-2); }
+  .ss-bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #0c0e1f; border: 3px solid var(--c-ink); border-bottom: 0; }
+  .ss-bar span { width: 10px; height: 10px; background: #3a4270; }
+  .ss-bar span:first-child { background: var(--cart); }
+  .ss-bar em { min-width: 0; margin-left: 8px; padding: 2px 10px; font-style: normal; font-family: var(--font-title); font-size: 0.5rem; color: var(--c-white); background: #1e2340; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ss-body { display: grid; grid-template-columns: 56px 1fr; min-height: 168px; background: var(--c-white); border: 3px solid var(--c-ink); }
+  .ss-side { display: grid; align-content: start; gap: 8px; padding: 10px 8px; background: color-mix(in srgb, var(--cart) 30%, #e8ecf2); border-right: 3px solid var(--c-ink); }
+  .ss-side i { height: 8px; background: color-mix(in srgb, var(--cart) 55%, #ffffff); }
+  .ss-side i:first-child { background: var(--cart); }
+  .ss-main { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--s-2); padding: var(--s-2); }
+  .ss-main > * { min-width: 0; }
+  .ss-art :global(svg) { width: 96px; height: auto; display: block; }
+  .startup:hover .ss-art { animation: bob 0.5s steps(2) infinite; }
+  .ss-cards { display: grid; gap: 8px; }
+  .ss-cards i { display: block; height: 22px; background: #e8ecf2; border: 2px solid #c9d4dc; border-left: 6px solid var(--cart); }
+  .ss-cards i:nth-child(2) { width: 80%; }
+  .ss-cards i:nth-child(3) { width: 60%; }
+  .startup-body { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-3); }
+  .startup-body p { margin: 0; }
+  .startup-body h3 { margin: 0; }
+  .startup-body .cart-meta { margin-top: 4px; }
+  .startup-wins { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .startup-wins li { font-size: var(--fs-chip); font-weight: 700; padding: 0.3rem 0.6rem; color: var(--text); background: color-mix(in srgb, var(--cart) 20%, var(--surface)); border: 2px solid var(--cart); }
   .cart-label { display: flex; gap: 0.75rem; align-items: center; }
   .cart-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--cart); background: color-mix(in srgb, var(--cart) 18%, var(--surface)); border: 3px solid var(--border); }
+  :root[data-mode='recruiter'] .startup { border-width: 1px; border-radius: 10px; box-shadow: none; overflow: hidden; }
 
   /* ============ LOGROS ============ */
   .trophies { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -55,7 +55,7 @@
       "location": "Trujillo, Perú",
       "levelUp": true,
       "highlights": [
-        "Lidero un equipo de 3 ingenieros de software: asignación de tareas, seguimiento de avances, Daily Scrum y revisión de código.",
+        "Lidero un equipo de ingenieros de software: asignación de tareas, seguimiento de avances, Daily Scrum y revisión de código.",
         "Desarrollo y mantengo funcionalidades y módulos para sistemas HIS y RIS con C#, ASP.NET MVC, Entity Framework, JavaScript y SQL Server.",
         "Analizo requerimientos e incidencias y diseño soluciones técnicas para optimizar procesos, lógica de negocio y consultas SQL.",
         "Coordino y desarrollo integraciones con sistemas externos mediante APIs REST y HL7, incluyendo plataformas PACS como EDEN PACS e IMEXHS, y actualmente con un hospital privado.",
@@ -72,8 +72,8 @@
       ],
       "health": true,
       "win": {
-        "metric": "3",
-        "label": "ingenieros a mi cargo: tareas, Daily Scrum y revisión de código"
+        "metric": null,
+        "label": "Liderazgo técnico: planificación, Daily Scrum, revisión de código y diseño de soluciones"
       }
     },
     {
@@ -174,7 +174,12 @@
       "icon": "paw",
       "color": "#ef7d57",
       "art": "paw",
-      "imageTodo": "TODO: reemplazar la ilustración por una captura real del proyecto (WebP, ancho 800px)."
+      "imageTodo": "TODO: reemplazar la ilustración por una captura real del proyecto (WebP, ancho 800px).",
+      "highlights": [
+        "Microservicios",
+        "CI/CD con GitHub Actions",
+        "Infraestructura como código"
+      ]
     },
     {
       "name": "Plataforma de reciclaje",
@@ -195,7 +200,11 @@
       "icon": "leaf",
       "color": "#38b764",
       "art": "bin",
-      "imageTodo": "TODO: reemplazar la ilustración por una captura real del proyecto (WebP, ancho 800px)."
+      "imageTodo": "TODO: reemplazar la ilustración por una captura real del proyecto (WebP, ancho 800px).",
+      "highlights": [
+        "MVP en 4 meses",
+        "+30 % de confiabilidad"
+      ]
     }
   ],
   "achievements": [
@@ -329,7 +338,7 @@
       {
         "id": "lead",
         "value": "Team Leader",
-        "label": "Intellicare Perú · equipo de 3"
+        "label": "Intellicare Perú · liderazgo técnico"
       },
       {
         "id": "health",
@@ -339,15 +348,22 @@
       {
         "id": "nasa",
         "value": "NASA Space Apps 2026",
-        "label": "Cosmic Mail · Developer"
+        "label": "Cosmic Mail · Developer",
+        "mode": "night"
+      },
+      {
+        "id": "thesis",
+        "mode": "day",
+        "value": "Tesis ITEL",
+        "label": "Deep learning sobre la voz · AUC 0,97"
       }
     ]
   },
   "recruiter": {
     "wins": [
       {
-        "metric": "3",
-        "label": "ingenieros a mi cargo como Team Leader en Intellicare Perú"
+        "metric": "Team Leader",
+        "label": "en Intellicare Perú: planificación, revisión de código y diseño de soluciones"
       },
       {
         "metric": "15 meses",
@@ -441,6 +457,12 @@
     ],
     "links": {
       "repo": "https://github.com/DinoBudino/ITEL/tree/dl-reset-lightweight"
-    }
+    },
+    "pipeline": [
+      "Voz",
+      "HuBERT",
+      "BiLSTM + atención",
+      "Predicción por sujeto"
+    ]
   }
 }
