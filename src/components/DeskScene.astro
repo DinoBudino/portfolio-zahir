@@ -45,7 +45,8 @@ const row = (x0: number, x1: number, y: number) => Array.from({ length: x1 - x0 
 
 function compose(frame: 'typeA' | 'typeB' | 'drink'): Grid {
   const g = blank();
-  rect(g, 7, M.chinRow - 8, 36, DESK + 3, 'A'); // respaldo de la silla, detrás del personaje
+  // respaldo de la silla: asoma apenas a los lados del torso, bajo la cabeza
+  rect(g, OX + 2, M.shoulderRow - 3, OX + 21, DESK + 3, 'A');
   // personaje desde la cabeza hasta las manos; lo de abajo queda tras el escritorio
   sprite.grid.slice(0, HR + 1).forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') g[y][OX + x] = ch; }));
 
