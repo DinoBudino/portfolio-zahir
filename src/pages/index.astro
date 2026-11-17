@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import PixelSprite from '../components/PixelSprite.astro';
 import HeroScene from '../components/HeroScene.astro';
 import SpaceScreen from '../components/SpaceScreen.astro';
+import PixelIcon from '../components/PixelIcon.astro';
 import cv from '../data/cv.json';
 import { formatRange, formatPeriod, duration } from '../lib/format';
 
@@ -36,11 +37,11 @@ const nav = [
       </nav>
       <div class="hud-controls">
         <button class="toggle" id="toggle-mode" type="button" aria-pressed="false">
-          <span class="game-only">📄 Modo reclutador</span>
-          <span class="recruiter-only">🎮 Modo juego</span>
+          <span class="game-only"><PixelIcon name="doc" /> Modo reclutador</span>
+          <span class="recruiter-only"><PixelIcon name="gamepad" /> Modo juego</span>
         </button>
         <button class="toggle" id="toggle-theme" type="button" aria-label="Cambiar entre día y noche">
-          <span class="theme-day">☀</span><span class="theme-night">☾</span>
+          <span class="theme-day"><PixelIcon name="sun" /></span><span class="theme-night"><PixelIcon name="moon" /></span>
         </button>
         <button class="toggle game-only" id="toggle-crt" type="button" aria-pressed="false" aria-label="Efecto CRT">CRT</button>
       </div>
@@ -89,9 +90,7 @@ const nav = [
         </div>
         <div class="about">
           <aside class="player-card pixel-box" data-reveal="left">
-            <div class="portrait">
-              <img class="pixel" src="/img/retrato-pixel.png" width="56" height="67" alt="Retrato pixel art de Zahir" />
-            </div>
+            <div class="portrait game-only"><PixelSprite size={150} label="" /></div>
             <dl class="stats">
               {basics.stats.map((s) => (
                 <div><dt>{s.label}</dt><dd>{s.value}</dd></div>
@@ -157,8 +156,8 @@ const nav = [
           </div>
           <div class="featured-info pixel-box">
             <div class="feat-head">
-              <span class="feat-badge game-only">★ DESTACADO</span>
-              {featured.status && <span class="status">⏳ {featured.status}</span>}
+              <span class="feat-badge game-only"><PixelIcon name="star" size={10} /> DESTACADO</span>
+              {featured.status && <span class="status"><PixelIcon name="hourglass" /> {featured.status}</span>}
             </div>
             <h3 class="feat-title">{featured.name}</h3>
             <p class="cart-meta">{featured.context} · {featured.role} · {formatPeriod(featured.date)}</p>
@@ -177,7 +176,7 @@ const nav = [
               <div class="cart-top game-only" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
               <div class="cart-body">
                 <div class="cart-label">
-                  <span class="cart-icon" aria-hidden="true">{p.icon}</span>
+                  <span class="cart-icon"><PixelIcon name={p.icon} size={24} /></span>
                   <h3>{p.name}</h3>
                 </div>
                 <p class="cart-meta">{p.context}<br />{p.role} · {formatPeriod(p.date)}</p>
@@ -201,7 +200,7 @@ const nav = [
         <ul class="trophies">
           {achievements.map((a) => (
             <li class="trophy pixel-box" data-reveal="pop">
-              <span class="trophy-icon" aria-hidden="true">{a.icon}</span>
+              <span class="trophy-icon"><PixelIcon name={a.icon} size={32} /></span>
               <p class="ach-unlocked game-only">¡LOGRO DESBLOQUEADO!</p>
               <h3>{a.title}</h3>
               <p class="ach-meta">{a.issuer} · {formatPeriod(a.date)}</p>
@@ -222,7 +221,7 @@ const nav = [
         <div class="inventory">
           {skillTrees.map((t) => (
             <div class="bag pixel-box" data-reveal="pop">
-              <h3><span class="bag-icon" aria-hidden="true">{t.icon}</span>{t.name}</h3>
+              <h3><span class="bag-icon"><PixelIcon name={t.icon} size={18} /></span>{t.name}</h3>
               <ul class="slots">{t.skills.map((s) => <li>{s}</li>)}</ul>
             </div>
           ))}
@@ -230,13 +229,13 @@ const nav = [
 
         <div class="extras">
           <div class="pixel-box" data-reveal="left">
-            <h3><span aria-hidden="true">🎓 </span>Educación</h3>
+            <h3><PixelIcon name="cap" /> Educación</h3>
             {education.map((e) => (
               <p><strong>{e.institution}</strong><br />{e.area}<br /><span class="muted">{formatRange(e.start, e.end)} · {e.status}</span></p>
             ))}
           </div>
           <div class="pixel-box" data-reveal="right">
-            <h3><span aria-hidden="true">💬 </span>Idiomas</h3>
+            <h3><PixelIcon name="chat" /> Idiomas</h3>
             <ul class="lang-list">
               {languages.map((l) => <li><strong>{l.language}</strong> <span class="muted">{l.fluency}</span></li>)}
             </ul>
@@ -254,7 +253,7 @@ const nav = [
             <h2><span class="game-only">¿Formamos party?</span><span class="recruiter-only">Contacto</span></h2>
             <p>Estoy abierto a nuevas oportunidades, proyectos y game jams.</p>
             <div class="actions">
-              <a class="btn" href={`mailto:${basics.email}`}>✉ Escríbeme</a>
+              <a class="btn" href={`mailto:${basics.email}`}><PixelIcon name="mail" /> Escríbeme</a>
               {basics.profiles.map((p) => <a class="btn alt" href={p.url} target="_blank" rel="noopener">{p.network}</a>)}
             </div>
           </div>
@@ -488,8 +487,8 @@ const nav = [
   /* ============ SOBRE MÍ ============ */
   .about { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; align-items: start; }
   .player-card { display: grid; gap: 1rem; }
-  .portrait { background: linear-gradient(var(--sky-2), var(--sky-4)); border: var(--px) solid var(--border); padding: 12px 12px 0; display: flex; justify-content: center; }
-  .portrait img { width: 168px; height: auto; display: block; }
+  .portrait { background: linear-gradient(var(--sky-2), var(--sky-4)); border: var(--px) solid var(--border); padding: 16px 12px 8px; display: flex; justify-content: center; }
+  
   :root[data-mode='recruiter'] .portrait { border-width: 1px; border-radius: 8px; }
   .stats { margin: 0; display: grid; gap: 0.4rem; }
   .stats div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.5rem; border-bottom: 2px dashed color-mix(in srgb, var(--text) 18%, transparent); padding-bottom: 0.35rem; }
@@ -581,7 +580,7 @@ const nav = [
   :root[data-mode='recruiter'] .cart { filter: none; }
   :root[data-mode='recruiter'] .cart-body { border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-top: 4px solid var(--cart); border-radius: 10px; }
   .cart-label { display: flex; gap: 0.75rem; align-items: center; }
-  .cart-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; font-size: 1.4rem; background: color-mix(in srgb, var(--cart) 25%, var(--surface)); border: 3px solid var(--border); }
+  .cart-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--cart); background: color-mix(in srgb, var(--cart) 18%, var(--surface)); border: 3px solid var(--border); }
 
   /* ============ LOGROS ============ */
   .trophies { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -590,7 +589,7 @@ const nav = [
   .trophy::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40px; left: -60px; background: rgba(255, 255, 255, 0.35); transform: skewX(-20deg); pointer-events: none; }
   .trophy:hover::after { animation: shine 0.6s steps(6); }
   @keyframes shine { to { left: 120%; } }
-  .trophy-icon { display: inline-grid; place-items: center; width: 64px; height: 64px; font-size: 2rem; background: var(--surface-2); border: var(--px) solid var(--border); box-shadow: inset -4px -4px 0 color-mix(in srgb, var(--border) 20%, transparent); margin-bottom: 0.75rem; }
+  .trophy-icon { display: inline-grid; place-items: center; width: 64px; height: 64px; color: var(--accent); background: var(--surface-2); border: var(--px) solid var(--border); box-shadow: inset -4px -4px 0 color-mix(in srgb, var(--border) 20%, transparent); margin-bottom: 0.75rem; }
   .trophy:hover .trophy-icon { animation: bob 0.5s steps(2) infinite; }
   .ach-unlocked { font-family: var(--font-title); font-size: 0.45rem; color: var(--good); margin: 0 0 0.6rem; }
   .ach-meta { margin: 0.5rem 0; color: var(--text-muted); font-size: 0.95rem; }
@@ -602,7 +601,7 @@ const nav = [
   @media (max-width: 900px) { .inventory { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .inventory { grid-template-columns: 1fr; } }
   .bag h3 { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
-  .bag-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; background: var(--surface-2); border: 3px solid var(--border); font-size: 1rem; }
+  .bag-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; color: var(--accent); background: var(--surface-2); border: 3px solid var(--border); }
   .slots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .slots li {
     font-size: 0.9rem; padding: 0.35rem 0.5rem; background: var(--surface-2);

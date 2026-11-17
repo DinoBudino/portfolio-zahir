@@ -134,7 +134,7 @@
         "demo": "https://cosmicmail.neuroa.health",
         "repo": "https://github.com/DinoBudino/Cosmic-Mail"
       },
-      "icon": "🚀",
+      "icon": "rocket",
       "color": "#3b5dc9"
     },
     {
@@ -153,7 +153,7 @@
         "Angular"
       ],
       "links": {},
-      "icon": "🐾",
+      "icon": "paw",
       "color": "#ef7d57"
     },
     {
@@ -172,26 +172,26 @@
         "Figma"
       ],
       "links": {},
-      "icon": "♻️",
+      "icon": "leaf",
       "color": "#38b764"
     }
   ],
   "achievements": [
     {
-      "icon": "🚀",
+      "icon": "rocket",
       "title": "Galactic Problem Solver",
       "issuer": "NASA Space Apps Challenge 2026",
       "date": "2026-11",
       "image": "/certs/nasa-space-apps-2026.png"
     },
     {
-      "icon": "🥈",
+      "icon": "medal",
       "title": "Segundo puesto – Elevator Pitch Competition",
       "issuer": "UPAO",
       "date": "2024-12"
     },
     {
-      "icon": "📜",
+      "icon": "scroll",
       "title": "Especialización en Machine Learning",
       "issuer": "DMC (Google Partner)",
       "date": "2024-11 – 2025-02"
@@ -209,7 +209,7 @@
   "skillTrees": [
     {
       "name": ".NET",
-      "icon": "⚔️",
+      "icon": "sword",
       "skills": [
         "C#",
         "ASP.NET MVC",
@@ -221,7 +221,7 @@
     },
     {
       "name": "Healthcare IT",
-      "icon": "🩺",
+      "icon": "cross",
       "skills": [
         "HIS",
         "RIS",
@@ -233,7 +233,7 @@
     },
     {
       "name": "Cloud y DevOps",
-      "icon": "☁️",
+      "icon": "cloud",
       "skills": [
         "Microsoft Azure",
         "App Service",
@@ -246,7 +246,7 @@
     },
     {
       "name": "Datos",
-      "icon": "📊",
+      "icon": "chart",
       "skills": [
         "SQL Server",
         "Azure SQL",
@@ -257,7 +257,7 @@
     },
     {
       "name": "Java y Frontend",
-      "icon": "🛡️",
+      "icon": "shield",
       "skills": [
         "Java",
         "Spring Boot",
@@ -268,7 +268,7 @@
     },
     {
       "name": "Game Dev",
-      "icon": "🎮",
+      "icon": "gamepad",
       "skills": [
         "React",
         "Three.js",
