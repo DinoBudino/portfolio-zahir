@@ -204,19 +204,27 @@
       "title": "Galactic Problem Solver",
       "issuer": "NASA Space Apps Challenge 2026",
       "date": "2026-11",
-      "image": "/certs/nasa-space-apps-2026.png"
+      "image": "/certs/nasa-space-apps-2026.webp",
+      "imageLabel": "Ver certificado",
+      "imageAlt": "Certificado Galactic Problem Solver de NASA Space Apps Challenge 2026"
     },
     {
       "icon": "medal",
-      "title": "Segundo puesto – Elevator Pitch Competition",
-      "issuer": "UPAO",
-      "date": "2024-12"
+      "title": "Tercer puesto – Elevator Pitch Competition",
+      "issuer": "DNT Hub Digital UPAO",
+      "date": "2024-12",
+      "image": "/media/elevator-pitch-2024.webp",
+      "imageLabel": "Ver foto",
+      "imageAlt": "Zahir y su compañero con el cheque de tercer puesto del Elevator Pitch Competition (DNT Hub Digital UPAO)"
     },
     {
       "icon": "scroll",
       "title": "Especialización en Machine Learning",
-      "issuer": "DMC (Google Partner)",
-      "date": "2024-11 – 2025-02"
+      "issuer": "DMC (Google Partner) · 56 horas académicas",
+      "date": "2024-11 – 2025-02",
+      "image": "/certs/dmc-machine-learning.webp",
+      "imageLabel": "Ver certificado",
+      "imageAlt": "Certificado de la especialización en Machine Learning de DMC"
     }
   ],
   "education": [

@@ -310,7 +310,7 @@ const nav = [
               <span class="trophy-icon"><PixelIcon name={a.icon} size={32} /></span>
               <h3>{a.title}</h3>
               <p class="ach-meta">{a.issuer} · {formatPeriod(a.date)}</p>
-              {a.image && <button class="link-btn" type="button" data-cert={a.image}>Ver certificado →</button>}
+              {a.image && <button class="link-btn" type="button" data-cert={a.image} data-cert-alt={a.imageAlt}>{a.imageLabel} →</button>}
             </li>
           ))}
         </ul>
@@ -400,7 +400,7 @@ const nav = [
 
   <dialog id="cert-dialog" class="cert-dialog pixel-box">
     <form method="dialog"><button class="btn alt" aria-label="Cerrar">✕</button></form>
-    <img id="cert-img" alt="Certificado" />
+    <img id="cert-img" alt="" />
   </dialog>
 </Layout>
 
@@ -601,6 +601,7 @@ const nav = [
   document.querySelectorAll<HTMLButtonElement>('[data-cert]').forEach((b) =>
     b.addEventListener('click', () => {
       certImg.src = b.dataset.cert!;
+      certImg.alt = b.dataset.certAlt ?? '';
       certDialog.showModal();
       blip([660, 880]);
     }),
