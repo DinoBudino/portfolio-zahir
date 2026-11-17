@@ -49,7 +49,7 @@ const nav = [
       <div class="hud-controls">
         <button class="toggle" id="toggle-mode" type="button" aria-pressed="false">
           <span class="game-only"><PixelIcon name="doc" /> Vista resumida</span>
-          <span class="recruiter-only"><PixelIcon name="gamepad" /> Vista completa</span>
+          <span class="recruiter-only"><PixelIcon name="star" /> Vista completa</span>
         </button>
         <button class="toggle recruiter-only" id="toggle-theme" type="button" aria-label="Cambiar entre día y noche">
           <span class="theme-day"><PixelIcon name="sun" /></span><span class="theme-night"><PixelIcon name="moon" /></span>
@@ -108,7 +108,7 @@ const nav = [
         {education.map((e) => <p class="rv-line">{e.area} · {e.institution} · {e.status}</p>)}
 
         <div class="rv-back">
-          <button class="btn alt" type="button" data-recruiter-off><PixelIcon name="gamepad" /> Volver a la vista completa</button>
+          <button class="btn alt" type="button" data-recruiter-off><PixelIcon name="star" /> Volver a la vista completa</button>
         </div>
       </div>
     </section>
@@ -120,7 +120,7 @@ const nav = [
         <div class="hero-card" data-reveal>
           <p class="hero-kicker">
             <span class="when-day"><PixelIcon name="briefcase" /> {hero.day.kicker}</span>
-            <span class="when-night"><PixelIcon name="gamepad" /> {hero.night.kicker}</span>
+            <span class="when-night"><PixelIcon name="rocket" /> {hero.night.kicker}</span>
           </p>
           <p class="hero-name">{basics.fullName}</p>
           <h1 class="hero-headline" id="hero-title" tabindex="-1">
@@ -151,7 +151,7 @@ const nav = [
               <PixelIcon name="briefcase" size={18} /> TRABAJO
             </button>
             <button type="button" class="ms-opt" data-set-theme="dark" aria-pressed="false">
-              <PixelIcon name="gamepad" size={18} /> JUEGO
+              <PixelIcon name="rocket" size={18} /> PROYECTOS
             </button>
           </div>
           <HeroStage bubbleDay={hero.day.bubble} bubbleNight={hero.night.bubble} />
@@ -239,7 +239,7 @@ const nav = [
           </header>
           <div class="boss-screen">
             <video class="tv-video" data-autoplay muted loop playsinline preload="none" width="1280" height="720"
-              poster="/media/cosmic-mail-poster.webp" aria-label="Clip del gameplay de Cosmic Mail">
+              poster="/media/cosmic-mail-poster.webp" aria-label="Clip de Cosmic Mail en funcionamiento">
               <source src="/media/cosmic-mail.webm" type="video/webm" />
               <source src="/media/cosmic-mail.mp4" type="video/mp4" />
             </video>
@@ -252,7 +252,7 @@ const nav = [
             <div>
               <ul class="tags">{featured.tags.map((t) => <li class="tag">{t}</li>)}</ul>
               <div class="actions">
-                {featured.links.demo && <a class="btn" href={featured.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> Jugar</a>}
+                {featured.links.demo && <a class="btn" href={featured.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> Ver demo</a>}
                 {featured.links.repo && <a class="btn alt" href={featured.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> Repositorio</a>}
               </div>
             </div>
@@ -362,7 +362,7 @@ const nav = [
         <div class="contact pixel-box" data-reveal="pop">
           <div>
             <h2>¿Hablamos?</h2>
-            <p>Estoy abierto a nuevas oportunidades, proyectos y game jams.</p>
+            <p>Estoy abierto a nuevas oportunidades y proyectos.</p>
             <div class="actions">
               <a class="btn" href={`mailto:${basics.email}`}><PixelIcon name="mail" /> Escríbeme</a>
               {basics.profiles.map((p) => <a class="btn alt" href={p.url} target="_blank" rel="noopener">{p.network}</a>)}
@@ -649,7 +649,8 @@ const nav = [
     font-size: clamp(1.6rem, 2.9vw, 2.35rem); line-height: 1.2; color: var(--text); margin: 0 0 var(--s-3);
   }
   .hero-headline:focus { outline: none; }
-  .hero-headline-night { display: block; margin-top: var(--s-1); color: var(--info); }
+  /* frase secundaria: más pequeña para que el foco quede en el trabajo en salud */
+  .hero-headline-night { display: block; margin-top: var(--s-1); font-size: 0.6em; font-weight: 700; color: var(--info); }
   .hero-tiles { list-style: none; margin: 0 0 var(--s-3); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
   .tile { display: grid; gap: 4px; align-content: start; padding: 12px; background: var(--surface-2); border: 2px solid var(--border); box-shadow: 3px 3px 0 color-mix(in srgb, var(--border) 60%, transparent); }
   .tile strong { font-family: var(--font-title); font-size: 0.75rem; line-height: 1.5; color: var(--text); }

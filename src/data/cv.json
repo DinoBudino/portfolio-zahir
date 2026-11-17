@@ -3,10 +3,10 @@
     "name": "Zahir Aredo",
     "fullName": "Zahir Mauricio Aredo Vejarano",
     "label": "Team Leader · Ingeniero de Software",
-    "tagline": "Construyo software para el sector salud de día. De noche, juegos indie.",
+    "tagline": "Construyo software para el sector salud. Fuera del trabajo, hackatones y proyectos personales.",
     "location": "Trujillo, Perú",
     "email": "zaredov1@gmail.com",
-    "summary": "Egresado de Ingeniería de Computación y Sistemas con más de 3 años de experiencia práctica en desarrollo de software y más de 2 años de experiencia profesional. Me especializo en sistemas para el sector salud (HIS y RIS) e integraciones PACS mediante APIs REST y HL7. Actualmente lidero un equipo de ingenieros, combinando desarrollo, revisión de código y diseño de soluciones técnicas. Fuera del trabajo, desarrollo videojuegos con mi equipo Neuroagames.",
+    "summary": "Egresado de Ingeniería de Computación y Sistemas con más de 3 años de experiencia práctica en desarrollo de software y más de 2 años de experiencia profesional. Me especializo en sistemas para el sector salud (HIS y RIS) e integraciones PACS mediante APIs REST y HL7. Actualmente lidero un equipo de ingenieros, combinando desarrollo, revisión de código y diseño de soluciones técnicas. Fuera del trabajo, participo en hackatones con mi equipo Neuroagames.",
     "profiles": [
       {
         "network": "LinkedIn",
@@ -31,7 +31,7 @@
         "value": "Healthcare IT · HIS / RIS / HL7"
       },
       {
-        "label": "Equipo indie",
+        "label": "Equipo de hackatón",
         "value": "Neuroagames"
       },
       {
@@ -138,7 +138,7 @@
       "context": "NASA Space Apps Challenge 2026 · Equipo Neuroagames (4)",
       "role": "Developer",
       "date": "2026-11",
-      "description": "Juego cozy de exploración en 3D sobre las historias de los exploradores históricos de la NASA. Viajas a la Luna y a Marte, escaneas naves reales (Surveyor 3, Apollo 11, Viking, Spirit, Opportunity) y devuelves sus memorias perdidas a la Tierra.",
+      "description": "Experiencia web interactiva en 3D desarrollada en equipo con React, Three.js y TypeScript. Recorre las historias de los exploradores históricos de la NASA: viajas a la Luna y a Marte, escaneas naves reales (Surveyor 3, Apollo 11, Viking, Spirit, Opportunity) y devuelves sus memorias perdidas a la Tierra.",
       "tags": [
         "React",
         "Three.js",
@@ -278,23 +278,22 @@
       ]
     },
     {
-      "name": "Java y Frontend",
+      "name": "Java",
       "icon": "shield",
       "skills": [
         "Java",
         "Spring Boot",
-        "Angular",
-        "TypeScript",
         "Redis"
       ]
     },
     {
-      "name": "Game Dev",
-      "icon": "gamepad",
+      "name": "Frontend",
+      "icon": "code",
       "skills": [
+        "Angular",
+        "TypeScript",
         "React",
-        "Three.js",
-        "Blender"
+        "Three.js"
       ]
     }
   ],
@@ -314,11 +313,11 @@
       "bubble": "¡Hola! Soy Zahir"
     },
     "night": {
-      "kicker": "Desarrollo de videojuegos indie",
-      "bubble": "¡Hora de jugar!"
+      "kicker": "Proyectos personales · Hackatones",
+      "bubble": "¡Hora de programar!"
     },
     "headline": "Lidero un equipo de 3 ingenieros que construye software clínico (HIS · PACS · HL7).",
-    "headlineNight": "De noche, hago juegos.",
+    "headlineNight": "Y fuera del trabajo, hackatones.",
     "tiles": [
       {
         "id": "lead",
