@@ -1,14 +1,14 @@
 ---
 /**
  * Utilería pixel con guiños de programación: café (Java), pingüino (Linux),
- * patito de goma (rubber duck debugging) y disquete (el ícono de "guardar").
+ * patito de goma (rubber duck debugging), disquete (el ícono de "guardar") y laptop.
  * Diseños originales; el contorno oscuro se genera solo a partir de la silueta.
  */
 import { gridToPaths } from '../lib/pixels';
 
 const PAL: Record<string, string> = {
   k: '#1a1c2c', W: '#f4f4f4', w: '#c9d4dc', y: '#ffcd75', Y: '#f4a93b', o: '#ef7d57',
-  c: '#6b4a3a', n: '#333c57', R: '#b13e53', B: '#3b5dc9', b: '#29366f', M: '#94b0c2',
+  c: '#6b4a3a', n: '#333c57', R: '#b13e53', B: '#3b5dc9', b: '#29366f', M: '#94b0c2', m: '#566c86',
 };
 
 const PROPS: Record<string, string[]> = {
@@ -45,6 +45,13 @@ const PROPS: Record<string, string[]> = {
     'yyyyyyyYYy',
     '.YyyyyyYY.',
     '..YYYYYY..',
+  ],
+  laptop: [
+    'MMMMMMMMMM',
+    'MMMMwwMMMM',
+    'MMMMwwMMMM',
+    'MMMMMMMMMM',
+    'mmmmmmmmmm',
   ],
   floppy: [
     'BBBBBBBBB.',
