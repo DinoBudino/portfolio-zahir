@@ -832,7 +832,9 @@ const nav = [
     pending = true;
     // En celular un toque solo "cuenta" al levantar el dedo (touchend / click) y un scroll no cuenta:
     // se escuchan varios eventos y se insiste en cada uno hasta que el audio está sonando de verdad.
-    const EVENTS = ['pointerup', 'touchend', 'click', 'keydown'] as const;
+    // Cada navegador acepta un evento distinto como "gesto" (iOS: touchstart/touchend; Chrome: pointerup/click);
+    // se escuchan todos y el primero que valga desbloquea el audio.
+    const EVENTS = ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'click', 'keydown'] as const;
     const done = () => EVENTS.forEach((ev) => removeEventListener(ev, unlock, true));
     const unlock = (e: Event) => {
       if (e.target instanceof Element && e.target.closest('#toggle-music')) return;
@@ -1109,7 +1111,7 @@ const nav = [
   .hero-name { margin: 0 0 var(--s-2); font-family: var(--font-title); font-size: 0.8125rem; line-height: 1.5; color: var(--accent-2); text-shadow: 2px 2px 0 color-mix(in srgb, var(--accent-2) 30%, transparent); }
   /* el nombre hace una ola letra por letra al cargar y cada vez que se pasa el mouse */
   .hn-ch { display: inline-block; animation: hn-wave 0.6s steps(3) calc(0.6s + var(--i) * 0.04s) both; }
-  .hero-card:hover .hn-ch { animation-name: hn-wave2; animation-delay: calc(var(--i) * 0.03s); }
+  @media (hover: hover) { .hero-card:hover .hn-ch { animation-name: hn-wave2; animation-delay: calc(var(--i) * 0.03s); } }
   @keyframes hn-wave { 0% { transform: translateY(0); } 40% { transform: translateY(-6px); } 100% { transform: translateY(0); } }
   @keyframes hn-wave2 { 0% { transform: translateY(0); } 40% { transform: translateY(-6px); } 100% { transform: translateY(0); } }
   /* botón principal: brillo que cruza cada pocos segundos y flecha que empuja */
@@ -1200,7 +1202,7 @@ const nav = [
   /* logros clave */
   .rv-wins { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rv-wins li { position: relative; display: grid; align-content: start; gap: 0.3rem; padding: 1.1rem 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: transform 0.15s, box-shadow 0.15s; }
-  .rv-wins li:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--c-ink) 60%, transparent); }
+  @media (hover: hover) { .rv-wins li:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--c-ink) 60%, transparent); } }
   .rv-n { position: absolute; top: 0.9rem; right: 1rem; font-size: 0.75rem; font-weight: 800; color: var(--text-muted); opacity: 0.6; }
   .rv-wins strong { font-size: 1.5rem; line-height: 1.15; color: var(--amber-strong); }
   .rv-wins span:last-child { font-size: 0.95rem; }
@@ -1410,7 +1412,7 @@ const nav = [
     display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: var(--px) solid var(--border);
     box-shadow: 6px 6px 0 color-mix(in srgb, var(--border) 70%, transparent); transition: transform 0.15s steps(3);
   }
-  .startup:hover { transform: translateY(-6px); }
+  @media (hover: hover) { .startup:hover { transform: translateY(-6px); } }
   .startup-screen { background: color-mix(in srgb, var(--cart) 22%, #12142a); border-bottom: var(--px) solid var(--border); padding: var(--s-2); }
   .ss-bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #0c0e1f; border: 3px solid var(--c-ink); border-bottom: 0; }
   .ss-bar span { width: 10px; height: 10px; background: #3a4270; }
@@ -1423,7 +1425,7 @@ const nav = [
   .ss-main { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--s-2); padding: var(--s-2); }
   .ss-main > * { min-width: 0; }
   .ss-art :global(svg) { width: 96px; height: auto; display: block; }
-  .startup:hover .ss-art { animation: bob 0.5s steps(2) infinite; }
+  @media (hover: hover) { .startup:hover .ss-art { animation: bob 0.5s steps(2) infinite; } }
   .ss-cards { display: grid; gap: 8px; }
   .ss-cards i { display: block; height: 22px; background: #e8ecf2; border: 2px solid #c9d4dc; border-left: 6px solid var(--cart); }
   .ss-cards i:nth-child(2) { width: 80%; }
@@ -1443,10 +1445,10 @@ const nav = [
   @media (max-width: 900px) { .trophies { grid-template-columns: 1fr; } }
   .trophy { position: relative; overflow: hidden; text-align: center; padding-top: 1.75rem; }
   .trophy::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40px; left: 0; background: rgba(255, 255, 255, 0.35); transform: translateX(-150%) skewX(-20deg); pointer-events: none; }
-  .trophy:hover::after { animation: shine 0.6s steps(6); }
+  @media (hover: hover) { .trophy:hover::after { animation: shine 0.6s steps(6); } }
   @keyframes shine { to { transform: translateX(1100%) skewX(-20deg); } }
   .trophy-icon { display: inline-grid; place-items: center; width: 64px; height: 64px; color: var(--accent); background: var(--surface-2); border: var(--px) solid var(--border); box-shadow: inset -4px -4px 0 color-mix(in srgb, var(--border) 20%, transparent); margin-bottom: 0.75rem; }
-  .trophy:hover .trophy-icon { animation: bob 0.5s steps(2) infinite; }
+  @media (hover: hover) { .trophy:hover .trophy-icon { animation: bob 0.5s steps(2) infinite; } }
   .ach-unlocked { font-family: var(--font-title); font-size: 0.625rem; color: var(--good); margin: 0 0 0.6rem; }
   .ach-meta { margin: var(--s-1) 0; color: var(--text-muted); font-size: var(--fs-meta); }
   .link-btn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -1477,7 +1479,7 @@ const nav = [
     box-shadow: inset 2px 2px 0 color-mix(in srgb, var(--border) 15%, transparent);
     transition: transform 0.1s steps(2);
   }
-  .slots li:hover { transform: translateY(-2px); border-color: var(--accent); color: var(--accent); }
+  @media (hover: hover) { .slots li:hover { transform: translateY(-2px); border-color: var(--accent); color: var(--accent); } }
   :root[data-mode='recruiter'] .slots li { border-radius: 6px; border-width: 1px; box-shadow: none; }
   .extras { display: grid; gap: var(--s-3); grid-template-columns: 2fr 1fr; margin-top: var(--s-3); }
   @media (max-width: 720px) { .extras { grid-template-columns: 1fr; } }
