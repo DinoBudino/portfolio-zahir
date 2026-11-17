@@ -23,6 +23,12 @@ const PAL: Record<string, string> = {
   D: '#6b4a3a', B: '#5a3d30', // escritorio
   L: '#94b0c2', l: '#7a8ea3', x: '#d4dde6', // tapa de la laptop (vista por detrás) y su logo
   W: '#f4f4f4', R: '#b13e53', // taza
+  // casa en corte
+  Q: '#6b2f3a', q: '#8a3b47', // techo
+  Y: '#4f4466', // muros exteriores
+  V: '#2f2945', v: '#363050', U: '#262038', // pared interior, franjas y zócalo
+  F: '#8a6a4a', N: '#141a3a', w: '#e8eef5', P: '#7a3550', // ventana, cielo, estrellas/luna, cortinas
+  y: '#ffcd75', g: '#38b764', b: '#3b5dc9', // lámpara y lomos de libros
 };
 
 type Grid = string[][];
@@ -89,33 +95,92 @@ function compose(frame: 'typeA' | 'typeB' | 'drink'): Grid {
   return g;
 }
 
+// ---- Casa en corte: techo, muros y cuarto; el escritorio va dentro, sobre el piso ----
+const HW = 66;
+const FLOOR = 54; // fila del piso
+const HH = FLOOR + 4;
+const DX = 11;
+const DY = FLOOR - H; // el escritorio (y sus patas) apoyan en el piso
+function house(): Grid {
+  const g: Grid = Array.from({ length: HH }, () => Array(HW).fill('.'));
+  // techo escalonado con alero y chimenea
+  rect(g, 47, 1, 51, 9, 'Y');
+  for (let r = 0; r <= 11; r++) {
+    const half = 6 + r * 3;
+    const x0 = Math.max(0, 33 - half), x1 = Math.min(HW - 1, 32 + half);
+    for (let x = x0; x <= x1; x++) g[r + 1][x] = x === x0 || x === x1 || r === 0 ? 'k' : (x + r) % 6 === 0 ? 'q' : 'Q';
+  }
+  set(g, row(0, HW - 1, 12), 'k');
+  // muros exteriores y pared interior con franjas y zócalo
+  rect(g, 0, 13, 2, FLOOR - 1, 'Y');
+  rect(g, HW - 3, 13, HW - 1, FLOOR - 1, 'Y');
+  for (let y = 13; y < FLOOR; y++) for (let x = 3; x < HW - 3; x++) g[y][x] = y >= FLOOR - 8 ? 'U' : x % 6 === 0 ? 'v' : 'V';
+  set(g, row(3, HW - 4, FLOOR - 9), 'k');
+  // ventana con cielo nocturno, estrellas, luna y cortinas
+  rect(g, 5, 17, 17, 33, 'N', 'F');
+  set(g, row(5, 17, 25), 'F');
+  for (let y = 17; y <= 33; y++) g[y][11] = 'F';
+  set(g, [[7, 19], [9, 22], [14, 28], [7, 30], [9, 27]], 'w');
+  set(g, [[14, 19], [15, 19], [13, 20], [14, 20], [15, 20], [16, 20], [14, 21], [15, 21]], 'w');
+  for (let y = 16; y <= 35; y++) { g[y][3] = 'P'; g[y][4] = 'P'; g[y][18] = 'P'; g[y][19] = 'P'; }
+  set(g, row(2, 20, 16), 'k');
+  // estante con libros
+  rect(g, 50, 30, 61, 31, 'F');
+  rect(g, 50, 21, 61, 22, 'F');
+  const books = 'RbgLyRgbLR';
+  for (let i = 0; i < 10; i++) {
+    const x = 51 + i, top = i % 3 === 0 ? 24 : 25;
+    for (let y = top; y <= 29; y++) g[y][x] = books[i];
+  }
+  set(g, row(52, 58, 20), 'g'); set(g, [[55, 19], [53, 19], [57, 19]], 'g'); // planta sobre el estante
+  // lámpara de escritorio (luz cálida)
+  set(g, row(13, 17, DY + 26), 'k');
+  for (let y = DY + 22; y <= DY + 25; y++) g[y][14] = 'k';
+  rect(g, 13, DY + 19, 18, DY + 21, 'y');
+  // piso de madera y cimiento
+  set(g, row(0, HW - 1, FLOOR), 'k');
+  set(g, row(1, HW - 2, FLOOR + 1), 'D');
+  set(g, row(1, HW - 2, FLOOR + 2), 'B');
+  set(g, row(0, HW - 1, FLOOR + 3), 'k');
+  g[FLOOR + 1][0] = 'k'; g[FLOOR + 1][HW - 1] = 'k'; g[FLOOR + 2][0] = 'k'; g[FLOOR + 2][HW - 1] = 'k';
+  return g;
+}
+const lampLight = `M14 ${DY + 22}L10 ${DY + 27}H24L19 ${DY + 22}Z`;
+
 const steamY = HR - 7;
 const toPaths = (g: Grid) => gridToPaths(g.map((r) => r.join('')), PAL);
+const housePaths = toPaths(house());
 const frames = { typeA: toPaths(compose('typeA')), typeB: toPaths(compose('typeB')), drink: toPaths(compose('drink')) };
-const vb = `0 0 ${W} ${H}`;
+const vb = `0 0 ${HW} ${HH}`;
+const place = `translate(${DX} ${DY})`;
 ---
 
 <div class="desk">
-  <button class="desk-btn" type="button" data-quip aria-label="Zahir programando en su laptop (clic para una frase)">
-    <span class="frames" style={`aspect-ratio:${W} / ${H}`}>
+  <button class="desk-btn" type="button" data-quip aria-label="Zahir programando en su laptop dentro de su casa (clic para una frase)">
+    <span class="frames" style={`aspect-ratio:${HW} / ${HH}`}>
+      <svg class="f" viewBox={vb} shape-rendering="crispEdges">
+        {housePaths.map((p) => <path d={p.d} fill={p.fill} />)}
+        <path class="lamp-light" d={lampLight} />
+      </svg>
       <span class="typing">
-        <svg class="f f-a" viewBox={vb} shape-rendering="crispEdges">{frames.typeA.map((p) => <path d={p.d} fill={p.fill} />)}</svg>
-        <svg class="f f-b" viewBox={vb} shape-rendering="crispEdges">{frames.typeB.map((p) => <path d={p.d} fill={p.fill} />)}</svg>
-        <svg class="steam" viewBox={vb} shape-rendering="crispEdges">
+        <svg class="f f-a" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>{frames.typeA.map((p) => <path d={p.d} fill={p.fill} />)}</g></svg>
+        <svg class="f f-b" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>{frames.typeB.map((p) => <path d={p.d} fill={p.fill} />)}</g></svg>
+        <svg class="steam" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>
           <path class="s1" d={`M34 ${steamY}h1v1h-1zM35 ${steamY + 1}h1v1h-1zM34 ${steamY + 2}h1v1h-1z`} />
           <path class="s2" d={`M35 ${steamY}h1v1h-1zM34 ${steamY + 1}h1v1h-1zM35 ${steamY + 2}h1v1h-1z`} />
-        </svg>
+        </g></svg>
       </span>
-      <svg class="f drinking" viewBox={vb} shape-rendering="crispEdges">{frames.drink.map((p) => <path d={p.d} fill={p.fill} />)}</svg>
+      <svg class="f drinking" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>{frames.drink.map((p) => <path d={p.d} fill={p.fill} />)}</g></svg>
+      <PixelProp name="penguin" scale={4} class="desk-penguin" />
     </span>
   </button>
-  <PixelProp name="penguin" scale={5} class="desk-penguin" />
 </div>
 
 <style>
   .desk { position: relative; display: flex; flex-direction: column; align-items: center; }
   .desk-btn { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; }
-  .frames { position: relative; display: block; width: clamp(240px, 26vw, 330px); }
+  .frames { position: relative; display: block; width: clamp(280px, 34vw, 460px); }
+  .lamp-light { fill: #ffcd75; opacity: 0.16; }
   .f, .steam, .typing { position: absolute; inset: 0; width: 100%; height: 100%; }
   .steam { fill: color-mix(in srgb, var(--text-muted) 80%, transparent); }
 
@@ -133,6 +198,6 @@ const vb = `0 0 ${W} ${H}`;
   .s1 { animation: key 0.8s steps(1) infinite; }
   .s2 { animation: key 0.8s steps(1) infinite reverse; }
 
-  .desk :global(.desk-penguin) { position: absolute; left: -56px; bottom: 0; animation: idle 1.8s steps(2) infinite; }
-  @media (max-width: 860px) { .desk :global(.desk-penguin) { display: none; } }
+  /* pingüino dentro del cuarto, sobre el piso, bajo la ventana */
+  .desk :global(.desk-penguin) { position: absolute; left: 7%; bottom: 6.9%; animation: idle 1.8s steps(2) infinite; }
 </style>
