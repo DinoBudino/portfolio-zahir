@@ -654,9 +654,9 @@ const nav = [
 
   /* ============ PORTADA ============ */
   .hero { min-height: min(90vh, 780px); display: flex; align-items: flex-end; padding: 2.5rem 0 48px; overflow: hidden; }
-  .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 2rem; }
+  .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: 2rem; }
   .hero-card {
-    margin-bottom: 4rem; padding: 2rem;
+    padding: 2rem;
     background: var(--surface); border: var(--px) solid var(--border);
     box-shadow: 8px 8px 0 color-mix(in srgb, var(--border) 70%, transparent);
   }
@@ -687,9 +687,10 @@ const nav = [
   }
   .icon-link:hover { color: var(--accent); border-color: var(--accent); }
 
-  .hero-right { position: relative; padding-top: 4.5rem; }
+  /* escritorio: el interruptor arriba (a la altura de la tarjeta) y la escena abajo, apoyada en el mismo piso que la tarjeta */
+  .hero-right { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
   .mode-switch {
-    position: absolute; top: 0; right: 0; z-index: 2; display: flex; padding: 4px; gap: 4px;
+    align-self: flex-end; position: relative; z-index: 2; display: flex; padding: 4px; gap: 4px;
     background: var(--c-ink); border: var(--px) solid var(--c-ink);
     box-shadow: var(--px) var(--px) 0 color-mix(in srgb, var(--c-ink) 45%, transparent);
   }
@@ -705,8 +706,8 @@ const nav = [
     .hero { min-height: 0; padding-top: 1.5rem; }
     .hero-inner { grid-template-columns: 1fr; gap: 0; }
     .hero-card { margin-bottom: 1.5rem; padding: 1.25rem; }
-    .hero-right { padding-top: 4rem; }
-    .mode-switch { right: 50%; transform: translateX(50%); }
+    .hero-right { display: block; padding-top: 4rem; }
+    .mode-switch { position: absolute; top: 0; right: 50%; transform: translateX(50%); }
     .actions .btn { flex: 1 1 auto; justify-content: center; text-align: center; }
   }
 
