@@ -6,7 +6,7 @@ Es un sitio estático hecho con [Astro](https://astro.build). No usa frameworks 
 
 ## Características
 
-- **Modo TRABAJO / PROYECTOS:** el interruptor de la portada cambia entre día y noche y cambia la escena. De día, el chibi está frente a la clínica; de noche, programa en una cabaña con chimenea. También reordena las secciones: de noche, Proyectos va antes que Experiencia. La primera vez se elige según la hora del visitante.
+- **Modo TRABAJO / PROYECTOS:** el interruptor de la portada cambia entre día y noche y cambia la escena. De día, el chibi está frente a la clínica; de noche, programa en una cabaña con chimenea. También reordena las secciones: de noche, Proyectos va antes que Experiencia. Por defecto se abre de noche, más cómoda para la vista; si el visitante cambia de modo, se recuerda.
 - **Vista resumida:** un resumen de 30 segundos para reclutadores, con diseño sobrio y sin escenas.
 - **Bilingüe:** el selector ES | EN abre la otra versión en la sección que se está viendo.
 - **Escenas por sección ("biomas"):** el pasillo de clínica con el chibi caminando a Radiología, el espacio, el taller y el campamento.
