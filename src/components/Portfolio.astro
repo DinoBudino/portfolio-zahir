@@ -19,7 +19,6 @@ const cv = getCv(lang);
 const formatRange = (a: string, b: string | null) => fRange(a, b, lang);
 const formatPeriod = (v: string) => fPeriod(v, lang);
 const duration = (a: string, b: string | null) => fDuration(a, b, lang);
-const otherLang = lang === 'es' ? 'en' : 'es';
 
 const { basics, work, projects, achievements, education, skillTrees, languages, hero, recruiter, mainSkills, thesis } = cv;
 const current = work[0];
@@ -60,9 +59,15 @@ const nav = [
       </nav>
       <div class="hud-controls">
         <div class="lang-switch" role="group" aria-label={t.langLabel}>
-          <span class="lang-opt" aria-current="page" lang={lang}>{lang.toUpperCase()}</span>
-          <a class="lang-opt" href={homePath(otherLang)} hreflang={otherLang} lang={otherLang} data-lang-link
-            aria-label={otherLang === 'en' ? 'Read in English' : 'Ver en español'}>{otherLang.toUpperCase()}</a>
+          {/* orden fijo ES | EN: solo cambia cuál está resaltado */}
+          {(['es', 'en'] as const).map((l) =>
+            l === lang ? (
+              <span class="lang-opt" aria-current="page" lang={l}>{l.toUpperCase()}</span>
+            ) : (
+              <a class="lang-opt" href={homePath(l)} hreflang={l} lang={l} data-lang-link
+                aria-label={l === 'en' ? 'Read in English' : 'Ver en español'}>{l.toUpperCase()}</a>
+            ),
+          )}
         </div>
         <button class="toggle" id="toggle-mode" type="button" aria-pressed="false">
           <span class="game-only"><PixelIcon name="doc" /> {t.quickView}</span>
