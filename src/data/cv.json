@@ -6,7 +6,7 @@
     "tagline": "Construyo software para el sector salud. Fuera del trabajo, hackatones y proyectos personales.",
     "location": "Trujillo, Perú",
     "email": "zaredov1@gmail.com",
-    "summary": "Egresado de Ingeniería de Computación y Sistemas con más de 3 años de experiencia práctica en desarrollo de software y más de 2 años de experiencia profesional. Me especializo en sistemas para el sector salud (HIS y RIS) e integraciones PACS mediante APIs REST y HL7. Actualmente lidero un equipo de ingenieros, combinando desarrollo, revisión de código y diseño de soluciones técnicas. Fuera del trabajo, participo en hackatones con mi equipo Neuroagames.",
+    "summary": "Egresado de Ingeniería de Computación y Sistemas con más de 3 años de experiencia práctica en desarrollo de software y más de 2 años de experiencia profesional. Me especializo en sistemas para el sector salud (HIS y RIS) e integraciones PACS mediante APIs REST y HL7. Actualmente lidero un equipo de ingenieros, combinando desarrollo, revisión de código y diseño de soluciones técnicas. Fuera del trabajo, participo en hackatones con mi equipo Neuroa.",
     "profiles": [
       {
         "network": "LinkedIn",
@@ -32,7 +32,7 @@
       },
       {
         "label": "Equipo de hackatón",
-        "value": "Neuroagames"
+        "value": "Neuroa"
       },
       {
         "label": "Ubicación",
@@ -135,7 +135,7 @@
       "name": "Cosmic Mail",
       "featured": true,
       "status": "Esperando resultados…",
-      "context": "NASA Space Apps Challenge 2026 · Equipo Neuroagames (4)",
+      "context": "NASA Space Apps Challenge 2026 · Equipo Neuroa (4)",
       "role": "Developer",
       "date": "2026-11",
       "description": "Experiencia web interactiva en 3D desarrollada en equipo con React, Three.js y TypeScript. Recorre las historias de los exploradores históricos de la NASA: viajas a la Luna y a Marte, escaneas naves reales (Surveyor 3, Apollo 11, Viking, Spirit, Opportunity) y devuelves sus memorias perdidas a la Tierra.",
