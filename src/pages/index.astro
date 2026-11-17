@@ -124,7 +124,7 @@ const nav = [
           </p>
           <p class="hero-name">{basics.fullName}</p>
           <h1 class="hero-headline" id="hero-title" tabindex="-1">
-            {hero.headline} <span class="hero-headline-night">{hero.headlineNight}</span>
+            {hero.headline}
           </h1>
           <ul class="hero-tiles">
             {heroTiles.map((t) => (
@@ -650,8 +650,6 @@ const nav = [
     font-size: clamp(1.6rem, 2.9vw, 2.35rem); line-height: 1.2; color: var(--text); margin: 0 0 var(--s-3);
   }
   .hero-headline:focus { outline: none; }
-  /* frase secundaria: más pequeña para que el foco quede en el trabajo en salud */
-  .hero-headline-night { display: block; margin-top: var(--s-1); font-size: 0.6em; font-weight: 700; color: var(--info); }
   .hero-tiles { list-style: none; margin: 0 0 var(--s-3); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
   .tile { display: grid; gap: 4px; align-content: start; padding: 12px; background: var(--surface-2); border: 2px solid var(--border); box-shadow: 3px 3px 0 color-mix(in srgb, var(--border) 60%, transparent); }
   .tile strong { font-family: var(--font-title); font-size: 0.75rem; line-height: 1.5; color: var(--text); }
