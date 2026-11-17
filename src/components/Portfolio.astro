@@ -599,7 +599,7 @@ const nav = [
     if (next === root.dataset.theme) return;
     const apply = () => {
       root.dataset.theme = next;
-      save('theme', next);
+      save('theme-v2', next);
       syncTheme();
     };
     const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
@@ -797,14 +797,14 @@ const nav = [
   };
   const setMusic = (on: boolean) => {
     if (on) { if (!music) startMusic(); } else stopMusic();
-    save('music', on ? 'on' : 'off');
+    save('music-v2', on ? 'on' : 'off');
     paint();
   };
   musicBtn.addEventListener('click', () => setMusic(!music));
   // Activada por defecto (salvo que el visitante la haya silenciado). Los navegadores solo dejan sonar audio
   // tras una interacción: se prepara ya y empieza a sonar con el primer clic o tecla (también al saltar la carga).
   let wantMusic = true;
-  try { wantMusic = localStorage.getItem('music') !== 'off'; } catch {}
+  try { wantMusic = localStorage.getItem('music-v2') !== 'off'; } catch {} // v2: ignora silencios guardados por versiones anteriores
   if (wantMusic) {
     // en iPhone, que suene aunque el interruptor de silencio esté activado (como un video)
     try { (navigator as any).audioSession.type = 'playback'; } catch {}

@@ -34,7 +34,7 @@ const { title, description, lang = 'es' } = Astro.props;
         root.classList.add('js');
         function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
         // Día/noche: preferencia guardada o, si no hay, noche (más cómoda para la vista)
-        var theme = get('theme');
+        var theme = get('theme-v2'); // v2: las preferencias guardadas antes del cambio a noche por defecto ya no aplican
         if (theme !== 'light' && theme !== 'dark') theme = 'dark';
         root.dataset.theme = theme;
         root.dataset.mode = get('mode') === 'recruiter' ? 'recruiter' : 'game';
