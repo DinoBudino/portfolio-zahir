@@ -261,6 +261,9 @@ section { position: relative; padding-block: 5rem; }
 }
 
 @keyframes blink { 50% { opacity: 0; } }
+@keyframes idle { 50% { transform: translateY(-4px); } }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+@keyframes bubble-in { from { opacity: 0; transform: scale(0.6); } }
 
 /* Pausa de animaciones: secciones fuera de pantalla (.anim-paused) o pestaña oculta (.tab-hidden) */
 .anim-paused, .anim-paused *, .anim-paused *::before, .anim-paused *::after,
