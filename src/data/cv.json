@@ -70,7 +70,11 @@
         "HL7",
         "Azure"
       ],
-      "health": true
+      "health": true,
+      "win": {
+        "metric": "3",
+        "label": "ingenieros a mi cargo: tareas, Daily Scrum y revisión de código"
+      }
     },
     {
       "company": "Intellicare Perú",
@@ -93,7 +97,11 @@
         "Azure SQL",
         "Azure DevOps"
       ],
-      "health": true
+      "health": true,
+      "win": {
+        "metric": "15 meses",
+        "label": "para pasar de Ingeniero Junior a Team Leader"
+      }
     },
     {
       "company": "Centro de terapias PLENAMENTE",
@@ -114,7 +122,12 @@
         "Docker",
         "Redis"
       ],
-      "health": true
+      "health": true,
+      "win": {
+        "metric": null,
+        "label": "Caché con Redis para mejorar el rendimiento de la API del sistema terapéutico",
+        "todo": "TODO: añadir una métrica (p. ej., % de reducción del tiempo de respuesta)."
+      }
     }
   ],
   "projects": [
@@ -159,7 +172,9 @@
       ],
       "links": {},
       "icon": "paw",
-      "color": "#ef7d57"
+      "color": "#ef7d57",
+      "art": "paw",
+      "imageTodo": "TODO: reemplazar la ilustración por una captura real del proyecto (WebP, ancho 800px)."
     },
     {
       "name": "Plataforma de reciclaje",
@@ -178,7 +193,9 @@
       ],
       "links": {},
       "icon": "leaf",
-      "color": "#38b764"
+      "color": "#38b764",
+      "art": "bin",
+      "imageTodo": "TODO: reemplazar la ilustración por una captura real del proyecto (WebP, ancho 800px)."
     }
   ],
   "achievements": [
@@ -349,6 +366,41 @@
       "Spring Boot",
       "Angular",
       "Docker"
+    ]
+  },
+  "mainSkills": {
+    "levelsTodo": "TODO: los niveles son una propuesta basada en la experiencia del CV; confírmalos o ajústalos.",
+    "levels": [
+      "Básico",
+      "Intermedio",
+      "Avanzado",
+      "Experto"
+    ],
+    "items": [
+      {
+        "name": "C# · ASP.NET MVC",
+        "icon": "sword",
+        "level": 3,
+        "evidence": "Módulos HIS y RIS en producción en Intellicare (desde feb 2025)"
+      },
+      {
+        "name": "SQL Server · Azure SQL",
+        "icon": "chart",
+        "level": 3,
+        "evidence": "Optimización de consultas, proyecciones y paginación con altos volúmenes"
+      },
+      {
+        "name": "Integraciones HL7 / PACS",
+        "icon": "cross",
+        "level": 2,
+        "evidence": "APIs REST y HL7 con EDEN PACS e IMEXHS"
+      },
+      {
+        "name": "Microsoft Azure",
+        "icon": "cloud",
+        "level": 2,
+        "evidence": "App Service, Azure SQL, Blob Storage y Application Insights"
+      }
     ]
   }
 }
