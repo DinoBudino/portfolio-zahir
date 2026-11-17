@@ -806,15 +806,27 @@ const nav = [
   let wantMusic = true;
   try { wantMusic = localStorage.getItem('music') !== 'off'; } catch {}
   if (wantMusic) {
+    // en iPhone, que suene aunque el interruptor de silencio esté activado (como un video)
+    try { (navigator as any).audioSession.type = 'playback'; } catch {}
     startMusic();
+    // En celular, un toque solo "cuenta" como interacción al levantar el dedo (touchend / click), no al apoyarlo,
+    // y un deslizamiento para hacer scroll no cuenta. Por eso se escuchan varios eventos y se insiste hasta que el
+    // audio queda realmente activo.
+    const EVENTS = ['pointerup', 'touchend', 'click', 'keydown'] as const;
     const unlock = (e: Event) => {
       if (e.target instanceof Element && e.target.closest('#toggle-music')) return;
-      removeEventListener('pointerdown', unlock);
-      removeEventListener('keydown', unlock);
-      if (music) ctx?.resume();
+      if (!music || !ctx) return done();
+      // iOS antiguo: reproducir un sonido vacío dentro del gesto desbloquea el audio
+      try {
+        const b = ctx.createBufferSource();
+        b.buffer = ctx.createBuffer(1, 1, 22050);
+        b.connect(ctx.destination);
+        b.start(0);
+      } catch {}
+      ctx.resume().then(() => { if (ctx?.state === 'running') done(); }).catch(() => {});
     };
-    addEventListener('pointerdown', unlock);
-    addEventListener('keydown', unlock);
+    const done = () => EVENTS.forEach((ev) => removeEventListener(ev, unlock, true));
+    EVENTS.forEach((ev) => addEventListener(ev, unlock, { capture: true, passive: true }));
   }
   paint();
   document.addEventListener('visibilitychange', () => { if (ctx && music) document.hidden ? ctx.suspend() : ctx.resume(); });
