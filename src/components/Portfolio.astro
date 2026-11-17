@@ -118,21 +118,24 @@ const nav = [
     <section id="resumen" class="recruiter-view recruiter-only" aria-labelledby="resumen-title">
       <div class="container rv">
         <header class="rv-head">
-          <div class="rv-avatar" aria-hidden="true"><PixelSprite size={96} label="" /></div>
-          <div class="rv-id">
-            <p class="rv-eyebrow">{t.quickSummary} <span>· {t.readTime}</span></p>
-            <h1 id="resumen-title" tabindex="-1">{basics.fullName}</h1>
-            <p class="rv-role">{current.position} · {current.company}</p>
-            <p class="rv-meta">
-              <span>{basics.location}</span>
-              <a href={`mailto:${basics.email}`}>{basics.email}</a>
-            </p>
+          <div class="rv-top">
+            <div class="rv-avatar" aria-hidden="true"><PixelSprite size={84} label="" /></div>
+            <div class="rv-id">
+              <p class="rv-eyebrow">{t.quickSummary} · {t.readTime}</p>
+              <h1 id="resumen-title" tabindex="-1">{basics.fullName}</h1>
+              <p class="rv-role">{current.position} · {current.company}</p>
+            </div>
             <p class="rv-available"><i aria-hidden="true"></i>{t.available}</p>
           </div>
-          <div class="rv-actions">
-            {hasCv && <a class="btn" href={basics.cv} download><PixelIcon name="download" /> {t.downloadCv}</a>}
-            <a class="btn info" href={`mailto:${basics.email}`}><PixelIcon name="mail" /> {t.contactBtn}</a>
-            <div class="rv-profiles">
+          <div class="rv-bottom">
+            <p class="rv-meta">
+              <span>{basics.location}</span>
+              <span aria-hidden="true">·</span>
+              <a href={`mailto:${basics.email}`}>{basics.email}</a>
+            </p>
+            <div class="rv-actions">
+              {hasCv && <a class="btn alt" href={basics.cv} download><PixelIcon name="download" /> {t.downloadCv}</a>}
+              <a class="btn" href={`mailto:${basics.email}`}><PixelIcon name="mail" /> {t.contactBtn}</a>
               {basics.profiles.map((p) => (
                 <a class="icon-link" href={p.url} target="_blank" rel="noopener" title={p.network} aria-label={`${p.network} ${t.newTab}`}>
                   <PixelIcon name={p.network.toLowerCase()} size={20} />
@@ -1144,26 +1147,23 @@ const nav = [
   .rv { max-width: 1040px; --line: color-mix(in srgb, var(--text) 13%, transparent); }
   .rv :global(.pixel-icon), .rv-h2 :global(svg), .rv-h3 :global(svg) { flex: none; }
   /* cabecera: tarjeta con retrato, datos, disponibilidad y acciones */
-  .rv-head {
-    position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.5rem;
-    padding: 1.5rem 1.75rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden;
-  }
-  .rv-avatar {
-    display: grid; place-items: end center; width: 112px; height: 112px; border-radius: 14px; overflow: hidden;
-    background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c-celeste) 45%, var(--surface)), color-mix(in srgb, var(--amber) 22%, var(--surface)));
-    border: 1px solid var(--line);
-  }
-  .rv-eyebrow { margin: 0 0 0.25rem; font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber-strong); }
-  .rv-eyebrow span { color: var(--text-muted); font-weight: 600; }
-  .rv-head h1 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.15; }
+  .rv-head { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+  .rv-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.25rem; padding: 1.5rem 1.75rem; }
+  .rv-avatar { display: grid; place-items: end center; width: 96px; height: 96px; border-radius: 12px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); }
+  .rv-eyebrow { margin: 0 0 0.3rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+  .rv-head h1 { font-size: clamp(1.5rem, 3.2vw, 2rem); line-height: 1.15; }
   .rv-head h1:focus { outline: none; }
-  .rv-role { margin: 0.35rem 0 0; font-size: 1.05rem; font-weight: 600; }
-  .rv-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.3rem 0 0; color: var(--text-muted); font-size: 0.95rem; }
-  .rv-available { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0.7rem 0 0; padding: 0.25rem 0.7rem 0.25rem 0.55rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 700; color: var(--text); background: color-mix(in srgb, #38b764 16%, transparent); border: 1px solid color-mix(in srgb, #38b764 45%, transparent); }
-  .rv-available i { width: 8px; height: 8px; border-radius: 50%; background: #38b764; box-shadow: 0 0 0 0 #38b76488; animation: rv-pulse 2s ease-out infinite; }
+  .rv-role { margin: 0.35rem 0 0; font-size: 1.02rem; font-weight: 600; color: var(--text-muted); }
+  .rv-available { align-self: start; display: inline-flex; align-items: center; gap: 0.45rem; margin: 0; padding: 0.3rem 0.75rem 0.3rem 0.6rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); }
+  .rv-available i { width: 8px; height: 8px; border-radius: 50%; background: #38b764; animation: rv-pulse 2s ease-out infinite; }
   @keyframes rv-pulse { 0% { box-shadow: 0 0 0 0 #38b76488; } 70%, 100% { box-shadow: 0 0 0 7px #38b76400; } }
-  .rv-actions { display: grid; gap: 0.5rem; justify-items: stretch; }
-  .rv-profiles { display: flex; gap: 0.5rem; justify-content: center; }
+  /* franja inferior: contacto a la izquierda, acciones a la derecha */
+  .rv-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 0.85rem 1.75rem; border-top: 1px solid var(--line); background: var(--surface-2); }
+  .rv-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+  .rv-meta a { color: var(--text); text-decoration: none; font-weight: 600; }
+  .rv-meta a:hover { color: var(--amber-strong); text-decoration: underline; }
+  .rv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  :root[data-mode='recruiter'] .rv-actions .icon-link { width: 40px; height: 40px; border-width: 1px; border-radius: 8px; border-color: var(--line); background: var(--surface); }
   .rv-summary { font-size: 1.05rem; line-height: 1.7; margin: 1.75rem 0 0; padding-left: 1rem; border-left: 3px solid var(--line); }
   .rv-h2 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; margin: 2.25rem 0 0.9rem; }
   .rv-h2 :global(svg), .rv-h3 :global(svg) { color: var(--amber-strong); }
@@ -1215,16 +1215,15 @@ const nav = [
     .rv-side { margin-top: 2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 720px) {
-    .rv-head { grid-template-columns: auto 1fr; padding: 1.25rem; }
-    .rv-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; }
-    .rv-avatar { width: 80px; height: 80px; align-self: start; }
-    .rv-avatar :global(.sprite) { width: 70px; height: auto; }
+    .rv-top { grid-template-columns: auto 1fr; padding: 1.25rem; }
+    .rv-available { grid-column: 1 / -1; justify-self: start; }
+    .rv-bottom { padding: 0.85rem 1.25rem; }
+    .rv-avatar { width: 80px; height: 80px; }
+    .rv-avatar :global(.sprite) { width: 64px; height: auto; }
     .rv-wins, .rv-projects, .rv-side { grid-template-columns: 1fr; }
   }
   @media (max-width: 520px) {
-    .rv-head { grid-template-columns: 1fr; gap: 1rem; }
-    .rv-avatar { width: 72px; height: 72px; }
-    .rv-avatar :global(.sprite) { width: 62px; }
+    .rv-top { grid-template-columns: 1fr; gap: 0.9rem; }
   }
 
   /* ============ SOBRE MÍ ============ */
