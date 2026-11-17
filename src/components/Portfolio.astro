@@ -672,9 +672,15 @@ const nav = [
 
   // ---- Sonido 8-bit (solo al interactuar) ----
   let ctx: AudioContext | undefined;
+  // Safari antiguo solo trae webkitAudioContext
+  const newCtx = (): AudioContext => {
+    const c: AudioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    c.addEventListener('statechange', () => paint()); // el botón refleja si de verdad está sonando
+    return c;
+  };
   const blip = (freqs: number[]) => {
     try {
-      ctx ??= new AudioContext();
+      ctx ??= newCtx();
       const t = ctx.currentTime;
       const o = ctx.createOscillator();
       const g = ctx.createGain();
@@ -772,7 +778,7 @@ const nav = [
   };
   const startMusic = () => {
     try {
-      if (!ctx) { ctx = new AudioContext(); ctx.addEventListener('statechange', () => paint()); }
+      ctx ??= newCtx();
       ctx.resume().catch(() => {});
       const out = ctx.createGain();
       out.gain.value = 0.6;
@@ -787,45 +793,56 @@ const nav = [
     music.out.disconnect();
     music = undefined;
   };
-  // estado visual: 'playing' (suena), 'waiting' (activada, esperando el primer clic del visitante) u 'off'
+  // estado visual: 'playing' (suena), 'waiting' (activada, esperando el primer toque del visitante) u 'off'
+  let pending = false; // activada pero aún sin audio: se crea dentro del primer gesto
   const paint = () => {
-    const on = !!music;
-    const playing = on && ctx?.state === 'running';
+    const on = !!music || pending;
+    const playing = !!music && ctx?.state === 'running';
     musicBtn.dataset.state = playing ? 'playing' : on ? 'waiting' : 'off';
     musicBtn.setAttribute('aria-pressed', String(on));
     musicBtn.setAttribute('aria-label', on ? musicBtn.dataset.on! : musicBtn.dataset.off!);
   };
+  // Dentro de un gesto del visitante: crea/reanuda el audio. En iPhone y varios Android el audio solo se
+  // desbloquea si el AudioContext nace (o se reanuda) dentro del propio toque, y ayuda sonar un búfer vacío.
+  const unlockAudio = () => {
+    if (!music) startMusic();
+    if (!ctx) return;
+    try {
+      const b = ctx.createBufferSource();
+      b.buffer = ctx.createBuffer(1, 1, 22050);
+      b.connect(ctx.destination);
+      b.start(0);
+    } catch {}
+    ctx.resume().then(paint).catch(() => {});
+  };
   const setMusic = (on: boolean) => {
-    if (on) { if (!music) startMusic(); } else stopMusic();
+    pending = false;
+    if (on) unlockAudio(); else stopMusic();
     save('music-v2', on ? 'on' : 'off');
     paint();
   };
-  musicBtn.addEventListener('click', () => setMusic(!music));
+  musicBtn.addEventListener('click', () => setMusic(!(music || pending)));
   // Activada por defecto (salvo que el visitante la haya silenciado). Los navegadores solo dejan sonar audio
-  // tras una interacción: se prepara ya y empieza a sonar con el primer clic o tecla (también al saltar la carga).
+  // tras una interacción: queda marcada y empieza con el primer toque, clic o tecla (también al saltar la carga).
   let wantMusic = true;
   try { wantMusic = localStorage.getItem('music-v2') !== 'off'; } catch {} // v2: ignora silencios guardados por versiones anteriores
   if (wantMusic) {
     // en iPhone, que suene aunque el interruptor de silencio esté activado (como un video)
     try { (navigator as any).audioSession.type = 'playback'; } catch {}
-    startMusic();
-    // En celular, un toque solo "cuenta" como interacción al levantar el dedo (touchend / click), no al apoyarlo,
-    // y un deslizamiento para hacer scroll no cuenta. Por eso se escuchan varios eventos y se insiste hasta que el
-    // audio queda realmente activo.
+    pending = true;
+    // En celular un toque solo "cuenta" al levantar el dedo (touchend / click) y un scroll no cuenta:
+    // se escuchan varios eventos y se insiste en cada uno hasta que el audio está sonando de verdad.
     const EVENTS = ['pointerup', 'touchend', 'click', 'keydown'] as const;
+    const done = () => EVENTS.forEach((ev) => removeEventListener(ev, unlock, true));
     const unlock = (e: Event) => {
       if (e.target instanceof Element && e.target.closest('#toggle-music')) return;
-      if (!music || !ctx) return done();
-      // iOS antiguo: reproducir un sonido vacío dentro del gesto desbloquea el audio
-      try {
-        const b = ctx.createBufferSource();
-        b.buffer = ctx.createBuffer(1, 1, 22050);
-        b.connect(ctx.destination);
-        b.start(0);
-      } catch {}
-      ctx.resume().then(() => { if (ctx?.state === 'running') done(); }).catch(() => {});
+      if (!pending && !music) return done(); // la silenció antes de que sonara
+      pending = false;
+      unlockAudio();
+      if (ctx?.state === 'running') done();
+      else ctx?.resume().then(() => { if (ctx?.state === 'running') done(); }).catch(() => {});
+      paint();
     };
-    const done = () => EVENTS.forEach((ev) => removeEventListener(ev, unlock, true));
     EVENTS.forEach((ev) => addEventListener(ev, unlock, { capture: true, passive: true }));
   }
   paint();
@@ -1004,7 +1021,7 @@ const nav = [
   @keyframes eq { 0%, 100% { transform: scaleY(0.3); } 25% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } 75% { transform: scaleY(0.85); } }
   .fly { display: none; position: absolute; left: 50%; top: -4px; font-size: 0.8rem; line-height: 1; color: var(--amber); pointer-events: none; animation: fly 1.6s steps(6) infinite; }
   @keyframes fly { 0% { opacity: 0; transform: translate(-50%, 0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(40%, -22px); } }
-  .music-btn[data-state='playing'] { background: var(--amber); color: var(--c-ink); }
+  :root .toggle.music-btn[data-state='playing'] { background: var(--amber); color: var(--c-ink); }
   .music-btn[data-state='playing'] .eq, .music-btn[data-state='playing'] .fly { display: inline-flex; }
   .music-btn[data-state='playing'] .note { animation: bob 0.6s steps(2) infinite; }
   .music-btn[data-state='waiting'] { animation: music-wait 1.2s steps(2) infinite; }
