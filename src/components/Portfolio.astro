@@ -51,13 +51,18 @@ const nav = [
   <!-- ============ PANTALLA DE CARGA (una vez por sesión) ============ -->
   <div class="loader" id="loader" aria-hidden="true">
     <div class="ld-blinds">{Array.from({ length: 8 }, (_, k) => <i style={`--k:${k}`}></i>)}</div>
-    <div class="ld-box">
-      <ol class="ld-log">
-        <li style="--t:0">{t.loaderCmd}</li>
-        {t.loaderLines.map((l, k) => <li style={`--t:${k + 1}`}>{l} <b>ok</b></li>)}
-      </ol>
-      <div class="ld-track"><div class="ld-run"><PixelProp name="penguin" scale={5} class="ld-penguin" /></div></div>
-      <div class="ld-bar">{Array.from({ length: 12 }, (_, k) => <span style={`--k:${k}`}></span>)}</div>
+    <div class="ld-center">
+      <div class="ld-box">
+        <div class="ld-head"><span></span><span></span><span></span><em>zahir@trujillo: ~</em></div>
+        <div class="ld-inner">
+          <ol class="ld-log">
+            <li style="--t:0">{t.loaderCmd}</li>
+            {t.loaderLines.map((l, k) => <li style={`--t:${k + 1}`}>{l} <b>ok</b></li>)}
+          </ol>
+          <div class="ld-track"><div class="ld-run"><PixelProp name="penguin" scale={5} class="ld-penguin" /></div></div>
+          <div class="ld-bar">{Array.from({ length: 12 }, (_, k) => <span style={`--k:${k}`}></span>)}</div>
+        </div>
+      </div>
       <p class="ld-skip">{t.loaderSkip}</p>
     </div>
   </div>
@@ -822,6 +827,7 @@ const nav = [
 
   /* ============ PANTALLA DE CARGA ============ */
   .loader { display: none; }
+  :root[data-loader='on'], :root[data-loader='on'] body { overflow: hidden; }
   /* respaldo: si el JavaScript fallara, la pantalla se oculta sola a los 4 s */
   :root[data-loader='on'] .loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; cursor: pointer; animation: ld-gone 0.01s steps(1) 4s forwards; }
   @keyframes ld-gone { to { visibility: hidden; } }
@@ -830,8 +836,14 @@ const nav = [
   .ld-blinds i:nth-child(odd) { transform-origin: left center; }
   .ld-blinds i:nth-child(even) { transform-origin: right center; }
   .loader::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.2) 2px 3px); pointer-events: none; }
-  .ld-box { position: relative; z-index: 1; display: grid; gap: var(--s-2); width: min(440px, 86vw); color: var(--c-white); }
-  .ld-log { list-style: none; margin: 0 0 var(--s-2); padding: 0; display: grid; gap: 10px; font-family: var(--font-title); font-size: 0.625rem; line-height: 1.5; }
+  .ld-center { position: relative; z-index: 1; display: grid; justify-items: center; gap: var(--s-2); width: min(480px, 88vw); }
+  .ld-box { width: 100%; color: var(--c-white); background: #12152a; border: 3px solid #3a4270; box-shadow: 8px 8px 0 #05060d; }
+  .ld-head { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: #1e2340; border-bottom: 3px solid #3a4270; }
+  .ld-head span { width: 10px; height: 10px; background: #3a4270; }
+  .ld-head span:first-child { background: var(--amber); }
+  .ld-head em { flex: 1; margin-right: 34px; text-align: center; font-style: normal; font-family: var(--font-title); font-size: 0.5rem; color: #8a90b8; }
+  .ld-inner { display: grid; gap: var(--s-2); padding: var(--s-3); }
+  .ld-log { list-style: none; margin: 0 0 var(--s-1); padding: 0; min-height: 7.5em; display: grid; gap: 10px; font-family: var(--font-title); font-size: 0.625rem; line-height: 1.5; }
   .ld-log li { opacity: 0; animation: ld-in 0.01s steps(1) calc(0.15s + var(--t) * 0.38s) forwards; }
   .ld-log li:first-child { color: var(--c-celeste); }
   .ld-log b { color: #5ee6a8; font-weight: 400; }
@@ -845,10 +857,10 @@ const nav = [
   @keyframes ld-run { from { transform: translateX(0); } to { transform: translateX(calc(100% - 60px)); } }
   .ld-bar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; padding: 4px; border: 3px solid var(--c-white); }
   .ld-bar span { height: 14px; background: var(--amber); opacity: 0.12; animation: ld-in 0.01s steps(1) calc(0.1s + var(--k) * 0.133s) forwards; }
-  .ld-skip { margin: var(--s-1) 0 0; font-size: var(--fs-chip); color: #8a90b8; text-align: center; }
+  .ld-skip { margin: 0; font-size: var(--fs-chip); color: #8a90b8; text-align: center; }
   /* salida: el texto se apaga y las franjas se recogen alternando lados (persianas) */
   .loader.done { pointer-events: none; }
-  .loader.done .ld-box, .loader.done::after { opacity: 0; transition: opacity 0.15s steps(2); }
+  .loader.done .ld-center, .loader.done::after { opacity: 0; transition: opacity 0.15s steps(2); }
   .loader.done .ld-blinds i { transform: scaleX(0); transition: transform 0.45s steps(6) calc(var(--k) * 0.03s); }
   .note { display: block; }
   #toggle-music[aria-pressed='true'] .note { animation: bob 0.6s steps(2) infinite; }

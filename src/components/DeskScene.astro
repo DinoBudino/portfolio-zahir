@@ -99,11 +99,6 @@ function compose(frame: 'typeA' | 'typeB' | 'drink'): Grid {
     set(g, [[23, my - 1], [24, my], [23, my + 1]], 'k');          // asa
     set(g, [[23, my], [24, my + 1], [23, my + 2], [24, my + 2]], 's'); // mano sujetando el asa
     for (const ex of M.eyeX) { const cx = ex + OX; g[M.eyeRow][cx] = 's'; set(g, row(cx - 1, cx + 1, M.eyeRow + 1), 'e'); }
-  } else {
-    // taza sobre el escritorio
-    rect(g, 33, HR - 4, 36, HR, 'W');
-    set(g, [[34, HR - 2], [35, HR - 2]], 'R');
-    set(g, [[37, HR - 3], [38, HR - 2], [37, HR - 1]], 'k');
   }
 
   // escritorio y patas; pie de la silla
@@ -290,6 +285,12 @@ const steamY = HR - 7;
 const pal = office ? PAL_OFFICE : PAL;
 const toPaths = (g: Grid) => gridToPaths(g.map((r) => r.join('')), pal);
 const housePaths = toPaths(office ? clinic() : house());
+// taza sobre el escritorio (capa aparte: se oculta mientras el personaje bebe)
+const mugGrid = blank();
+rect(mugGrid, 33, HR - 4, 36, HR, 'W');
+set(mugGrid, [[34, HR - 2], [35, HR - 2]], 'R');
+set(mugGrid, [[37, HR - 3], [38, HR - 2], [37, HR - 1]], 'k');
+const mugPaths = toPaths(mugGrid);
 const frames = { typeA: toPaths(compose('typeA')), typeB: toPaths(compose('typeB')), drink: toPaths(compose('drink')) };
 const vb = `0 0 ${HW} ${HH}`;
 const place = `translate(${DX} ${DY})`;
@@ -329,14 +330,19 @@ const bubbleBottom = (1 - (DY - 1) / HH) * 100;
           </g>
         </svg>
       )}
-      <span class="typing">
-        <svg class="f f-a" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>{frames.typeA.map((p) => <path d={p.d} fill={p.fill} />)}</g></svg>
+      {/* Capas: el cuadro B siempre visible debajo y el A se alterna encima (tecleo); la taza y la escena de beber
+          se superponen. Así, aunque dos animaciones se desfasen un instante, el personaje nunca desaparece. */}
+      <div class="typing">
         <svg class="f f-b" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>{frames.typeB.map((p) => <path d={p.d} fill={p.fill} />)}</g></svg>
-        <svg class="steam" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>
+      <svg class="f f-a" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>{frames.typeA.map((p) => <path d={p.d} fill={p.fill} />)}</g></svg>
+      </div>
+      <svg class="f desk-mug" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>
+        {mugPaths.map((p) => <path d={p.d} fill={p.fill} />)}
+        <g class="steam">
           <path class="s1" d={`M34 ${steamY}h1v1h-1zM35 ${steamY + 1}h1v1h-1zM34 ${steamY + 2}h1v1h-1z`} />
           <path class="s2" d={`M35 ${steamY}h1v1h-1zM34 ${steamY + 1}h1v1h-1zM35 ${steamY + 2}h1v1h-1z`} />
-        </g></svg>
-      </span>
+        </g>
+      </g></svg>
       <svg class="f drinking" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>{frames.drink.map((p) => <path d={p.d} fill={p.fill} />)}</g></svg>
       {!office && <PixelProp name="penguin" scale={4} class="desk-penguin" />}
     </span>
@@ -380,18 +386,18 @@ const bubbleBottom = (1 - (DY - 1) / HH) * 100;
     0% { transform: translate(0, 0); opacity: 0.9; }
     100% { transform: translate(4px, -14px); opacity: 0; }
   }
-  .f, .steam, .typing { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .f { position: absolute; inset: 0; width: 100%; height: 100%; }
   .steam { fill: color-mix(in srgb, var(--text-muted) 80%, transparent); }
 
-  /* bucle de 12 s: teclea (0-68 %), toma café (68-92 %) y vuelve a teclear */
-  .typing { animation: phase-type 12s steps(1) infinite; }
+  /* bucle de 12 s: teclea (0-68 %), toma café (68-92 %) y vuelve a teclear.
+     La escena de beber se superpone; la taza del escritorio se oculta mientras tanto. */
+  .typing { position: absolute; inset: 0; }
+  .typing, .desk-mug { animation: phase-type 12s steps(1) infinite; }
   .drinking { opacity: 0; animation: phase-drink 12s steps(1) infinite; }
   @keyframes phase-type { 0% { opacity: 1; } 68% { opacity: 0; } 92% { opacity: 1; } }
   @keyframes phase-drink { 0% { opacity: 0; } 68% { opacity: 1; } 92% { opacity: 0; } }
-  /* tecleo: alterna las manos */
-  .f-b { opacity: 0; }
+  /* tecleo: el cuadro A aparece y desaparece sobre el B (siempre visible), alternando las manos */
   .f-a { animation: key 0.32s steps(1) infinite; }
-  .f-b { animation: key 0.32s steps(1) infinite reverse; }
   @keyframes key { 0% { opacity: 1; } 50% { opacity: 0; } }
   .s2 { opacity: 0; }
   .s1 { animation: key 0.8s steps(1) infinite; }
