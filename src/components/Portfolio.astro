@@ -47,6 +47,20 @@ const nav = [
   description={`${basics.fullName}: ${basics.label}. ${t.description}`}
   lang={lang}
 >
+  <!-- ============ PANTALLA DE CARGA (una vez por sesión) ============ -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="ld-blinds">{Array.from({ length: 8 }, (_, k) => <i style={`--k:${k}`}></i>)}</div>
+    <div class="ld-box">
+      <ol class="ld-log">
+        <li style="--t:0">{t.loaderCmd}</li>
+        {t.loaderLines.map((l, k) => <li style={`--t:${k + 1}`}>{l} <b>ok</b></li>)}
+      </ol>
+      <div class="ld-track"><div class="ld-run"><PixelSprite size={64} label="" /></div></div>
+      <div class="ld-bar">{Array.from({ length: 12 }, (_, k) => <span style={`--k:${k}`}></span>)}</div>
+      <p class="ld-skip">{t.loaderSkip}</p>
+    </div>
+  </div>
+
   <!-- ============ HUD ============ -->
   <header class="hud">
     <div class="container hud-inner">
@@ -75,6 +89,9 @@ const nav = [
         </button>
         <button class="toggle recruiter-only" id="toggle-theme" type="button" aria-label={t.themeToggle}>
           <span class="theme-day"><PixelIcon name="sun" /></span><span class="theme-night"><PixelIcon name="moon" /></span>
+        </button>
+        <button class="toggle" id="toggle-music" type="button" aria-pressed="false" aria-label={t.musicOn} title={t.music}>
+          <svg class="note" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h5v2h-4v4h-1zM1 5h3v3h-3zM6 2h1v3h-1zM5 4h2v2h-2z" fill="currentColor" /></svg>
         </button>
         <button class="toggle game-only" id="toggle-crt" type="button" aria-pressed="false" aria-label={t.crt}>CRT</button>
       </div>
@@ -597,6 +614,120 @@ const nav = [
     } catch {}
   };
 
+  // ---- Música chiptune (melodías originales, sintetizadas en el navegador; solo si el visitante la activa) ----
+  // Día (trabajo): alegre en Do mayor; noche (proyectos): tranquila en La menor. Notas MIDI por corchea; 0 = silencio.
+  const TRACKS = {
+    light: {
+      bpm: 132,
+      lead: [72, 76, 79, 76, 81, 79, 76, 72, 74, 77, 81, 77, 79, 76, 74, 0, 72, 76, 79, 84, 83, 79, 76, 79, 81, 77, 74, 71, 72, 0, 0, 0],
+      bass: [48, 45, 50, 43, 48, 52, 41, 48],
+      hats: true,
+    },
+    dark: {
+      bpm: 92,
+      lead: [69, 0, 72, 76, 74, 0, 72, 71, 69, 0, 64, 0, 67, 69, 71, 0, 72, 0, 76, 79, 77, 76, 74, 0, 76, 74, 72, 71, 69, 0, 0, 0],
+      bass: [45, 41, 48, 43, 45, 41, 40, 45],
+      hats: false,
+    },
+  };
+  const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
+  const musicBtn = document.getElementById('toggle-music')!;
+  let music: { timer: number; step: number; next: number; out: GainNode } | undefined;
+  const tone = (out: GainNode, type: OscillatorType, f: number, t0: number, dur: number, vol: number) => {
+    const o = ctx!.createOscillator();
+    const g = ctx!.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(out);
+    o.start(t0);
+    o.stop(t0 + dur + 0.02);
+  };
+  let noise: AudioBuffer | undefined;
+  const hat = (out: GainNode, t0: number) => {
+    noise ??= (() => {
+      const b = ctx!.createBuffer(1, ctx!.sampleRate * 0.05, ctx!.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return b;
+    })();
+    const src = ctx!.createBufferSource();
+    const g = ctx!.createGain();
+    const hp = ctx!.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 7000;
+    src.buffer = noise;
+    g.gain.setValueAtTime(0.05, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.04);
+    src.connect(hp).connect(g).connect(out);
+    src.start(t0);
+  };
+  // planificador con anticipación: agenda las notas de los próximos 120 ms
+  const schedule = () => {
+    if (!music || !ctx) return;
+    while (music.next < ctx.currentTime + 0.12) {
+      const tr = TRACKS[root.dataset.theme === 'dark' ? 'dark' : 'light'];
+      const eighth = 60 / tr.bpm / 2;
+      const i = music.step % tr.lead.length;
+      const n = tr.lead[i];
+      if (n) tone(music.out, 'square', hz(n), music.next, eighth * 0.9, 0.05);
+      if (i % 4 === 0) tone(music.out, 'triangle', hz(tr.bass[(i / 4) % tr.bass.length]), music.next, eighth * 3.6, 0.16);
+      if (tr.hats && i % 2 === 1) hat(music.out, music.next);
+      music.next += eighth;
+      music.step++;
+    }
+  };
+  const startMusic = () => {
+    try {
+      ctx ??= new AudioContext();
+      ctx.resume();
+      const out = ctx.createGain();
+      out.gain.value = 0.6;
+      out.connect(ctx.destination);
+      music = { timer: window.setInterval(schedule, 40), step: 0, next: ctx.currentTime + 0.05, out };
+      schedule();
+    } catch {}
+  };
+  const stopMusic = () => {
+    if (!music) return;
+    clearInterval(music.timer);
+    music.out.disconnect();
+    music = undefined;
+  };
+  const setMusic = (on: boolean) => {
+    if (on) { if (!music) startMusic(); } else stopMusic();
+    musicBtn.setAttribute('aria-pressed', String(on));
+    save('music', on ? 'on' : 'off');
+  };
+  musicBtn.addEventListener('click', () => setMusic(!music));
+  // si la dejó activada en otra visita, vuelve a sonar con la primera interacción (los navegadores no permiten autoplay)
+  try {
+    if (localStorage.getItem('music') === 'on') {
+      musicBtn.setAttribute('aria-pressed', 'true');
+      const resume = (e: Event) => { if (e.target instanceof Element && e.target.closest('#toggle-music')) return; if (!music) startMusic(); };
+      addEventListener('pointerdown', resume, { once: true });
+      addEventListener('keydown', resume, { once: true });
+    }
+  } catch {}
+  document.addEventListener('visibilitychange', () => { if (ctx && music) document.hidden ? ctx.suspend() : ctx.resume(); });
+
+  // ---- Pantalla de carga: termina sola (~1,8 s) o al hacer clic / pulsar una tecla ----
+  const loader = document.getElementById('loader');
+  if (loader && root.dataset.loader === 'on') {
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      loader.classList.add('done');
+      setTimeout(() => { root.dataset.loader = 'off'; }, 700);
+    };
+    const timer = setTimeout(close, 1900);
+    const skip = () => { clearTimeout(timer); close(); };
+    loader.addEventListener('pointerdown', skip);
+    addEventListener('keydown', skip, { once: true });
+  }
+
   const en = root.lang === 'en';
 
   // ---- Cambio de idioma: abre la otra versión en la sección que se está viendo ahora ----
@@ -687,6 +818,36 @@ const nav = [
 
 <style>
   .muted { color: var(--text-muted); }
+
+  /* ============ PANTALLA DE CARGA ============ */
+  .loader { display: none; }
+  /* respaldo: si el JavaScript fallara, la pantalla se oculta sola a los 4 s */
+  :root[data-loader='on'] .loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; cursor: pointer; animation: ld-gone 0.01s steps(1) 4s forwards; }
+  @keyframes ld-gone { to { visibility: hidden; } }
+  .ld-blinds { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(8, 1fr); }
+  .ld-blinds i { background: #0c0e1f; }
+  .ld-blinds i:nth-child(odd) { transform-origin: left center; }
+  .ld-blinds i:nth-child(even) { transform-origin: right center; }
+  .loader::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.2) 2px 3px); pointer-events: none; }
+  .ld-box { position: relative; z-index: 1; display: grid; gap: var(--s-2); width: min(440px, 86vw); color: var(--c-white); }
+  .ld-log { list-style: none; margin: 0 0 var(--s-2); padding: 0; display: grid; gap: 10px; font-family: var(--font-title); font-size: 0.625rem; line-height: 1.5; }
+  .ld-log li { opacity: 0; animation: ld-in 0.01s steps(1) calc(0.15s + var(--t) * 0.38s) forwards; }
+  .ld-log li:first-child { color: var(--c-celeste); }
+  .ld-log b { color: #5ee6a8; font-weight: 400; }
+  @keyframes ld-in { to { opacity: 1; } }
+  .ld-track { height: 64px; }
+  .ld-run { width: 100%; animation: ld-run 1.6s steps(12) 0.1s both; }
+  .ld-run :global(.sprite) { display: block; width: 64px; height: auto; animation: idle 0.3s steps(2) infinite; }
+  @keyframes ld-run { from { transform: translateX(0); } to { transform: translateX(calc(100% - 64px)); } }
+  .ld-bar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; padding: 4px; border: 3px solid var(--c-white); }
+  .ld-bar span { height: 14px; background: var(--amber); opacity: 0.12; animation: ld-in 0.01s steps(1) calc(0.1s + var(--k) * 0.133s) forwards; }
+  .ld-skip { margin: var(--s-1) 0 0; font-size: var(--fs-chip); color: #8a90b8; text-align: center; }
+  /* salida: el texto se apaga y las franjas se recogen alternando lados (persianas) */
+  .loader.done { pointer-events: none; }
+  .loader.done .ld-box, .loader.done::after { opacity: 0; transition: opacity 0.15s steps(2); }
+  .loader.done .ld-blinds i { transform: scaleX(0); transition: transform 0.45s steps(6) calc(var(--k) * 0.03s); }
+  .note { display: block; }
+  #toggle-music[aria-pressed='true'] .note { animation: bob 0.6s steps(2) infinite; }
   :root[data-mode='recruiter'] main > section:not(.recruiter-view) { display: none; }
   /* TODO (punto 4, HUD): el menú de secciones se rehace luego; en modo reclutador no aplica */
   :root[data-mode='recruiter'] .hud nav { visibility: hidden; }
@@ -729,7 +890,7 @@ const nav = [
   .hud nav a:hover { color: var(--amber); }
   :root[data-mode='recruiter'] .hud nav a:hover { color: var(--accent); }
   .hud-controls { display: flex; gap: 0.4rem; }
-  .toggle { font-family: var(--font-body); font-size: 0.9375rem; cursor: pointer; background: var(--c-steel); color: var(--c-white); border: 2px solid #07080f; padding: 0.25rem 0.6rem; }
+  .toggle { white-space: nowrap; font-family: var(--font-body); font-size: 0.9375rem; cursor: pointer; background: var(--c-steel); color: var(--c-white); border: 2px solid #07080f; padding: 0.25rem 0.6rem; }
   .toggle:hover { background: var(--c-slate); }
   .toggle[aria-pressed='true'] { background: var(--c-blue); }
   /* ES | EN: el idioma actual resaltado y el otro como enlace */
