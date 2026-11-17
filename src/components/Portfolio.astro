@@ -4,6 +4,7 @@ import PixelSprite from './PixelSprite.astro';
 import HeroScene from './HeroScene.astro';
 import HeroPlants from './HeroPlants.astro';
 import PixelIcon from './PixelIcon.astro';
+import PixelProp from './PixelProp.astro';
 import HeroStage from './HeroStage.astro';
 import ProjectArt from './ProjectArt.astro';
 import Biome from './Biome.astro';
@@ -55,7 +56,7 @@ const nav = [
         <li style="--t:0">{t.loaderCmd}</li>
         {t.loaderLines.map((l, k) => <li style={`--t:${k + 1}`}>{l} <b>ok</b></li>)}
       </ol>
-      <div class="ld-track"><div class="ld-run"><PixelSprite size={64} label="" /></div></div>
+      <div class="ld-track"><div class="ld-run"><PixelProp name="penguin" scale={5} class="ld-penguin" /></div></div>
       <div class="ld-bar">{Array.from({ length: 12 }, (_, k) => <span style={`--k:${k}`}></span>)}</div>
       <p class="ld-skip">{t.loaderSkip}</p>
     </div>
@@ -835,10 +836,13 @@ const nav = [
   .ld-log li:first-child { color: var(--c-celeste); }
   .ld-log b { color: #5ee6a8; font-weight: 400; }
   @keyframes ld-in { to { opacity: 1; } }
-  .ld-track { height: 64px; }
+  .ld-track { height: 65px; margin-bottom: calc(-1 * var(--s-2) - 5px); } /* apoyado sobre la barra (5 px = contorno inferior del sprite) */
   .ld-run { width: 100%; animation: ld-run 1.6s steps(12) 0.1s both; }
-  .ld-run :global(.sprite) { display: block; width: 64px; height: auto; animation: idle 0.3s steps(2) infinite; }
-  @keyframes ld-run { from { transform: translateX(0); } to { transform: translateX(calc(100% - 64px)); } }
+  /* el pingüino de Linux avanza contoneándose sobre la barra */
+  .ld-run :global(.ld-penguin) { display: block; transform-origin: 50% 100%; animation: waddle 0.36s steps(1) infinite; }
+  .ld-run :global(.ld-penguin svg) { display: block; }
+  @keyframes waddle { 0% { transform: rotate(-8deg); } 50% { transform: rotate(8deg) translateY(-3px); } }
+  @keyframes ld-run { from { transform: translateX(0); } to { transform: translateX(calc(100% - 60px)); } }
   .ld-bar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; padding: 4px; border: 3px solid var(--c-white); }
   .ld-bar span { height: 14px; background: var(--amber); opacity: 0.12; animation: ld-in 0.01s steps(1) calc(0.1s + var(--k) * 0.133s) forwards; }
   .ld-skip { margin: var(--s-1) 0 0; font-size: var(--fs-chip); color: #8a90b8; text-align: center; }
