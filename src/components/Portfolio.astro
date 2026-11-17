@@ -259,34 +259,6 @@ const nav = [
           <h2>{t.projects}</h2>
         </div>
 
-        <article class="boss" id="proj-featured" data-reveal aria-labelledby="boss-title">
-          <header class="boss-bar">
-            <span class="boss-tag game-only"><PixelIcon name="star" size={12} /> {t.featured}</span>
-            <h3 class="boss-title" id="boss-title">{featured.name}</h3>
-            {featured.status && <span class="status"><PixelIcon name="hourglass" /> {featured.status}</span>}
-          </header>
-          <div class="boss-screen">
-            <video class="tv-video" data-autoplay muted loop playsinline preload="none" width="1280" height="720"
-              poster="/media/cosmic-mail-poster.webp" aria-label={t.videoLabel}>
-              <source src="/media/cosmic-mail.webm" type="video/webm" />
-              <source src="/media/cosmic-mail.mp4" type="video/mp4" />
-            </video>
-          </div>
-          <div class="boss-info">
-            <div>
-              <p class="cart-meta">{featured.context} · {featured.role} · {formatPeriod(featured.date)}</p>
-              <p class="boss-desc">{featured.description}</p>
-            </div>
-            <div>
-              <ul class="tags">{featured.tags.map((t) => <li class="tag">{t}</li>)}</ul>
-              <div class="actions">
-                {featured.links.demo && <a class="btn" href={featured.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}</a>}
-                {featured.links.repo && <a class="btn alt" href={featured.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}</a>}
-              </div>
-            </div>
-          </div>
-        </article>
-
         <article class="thesis" id="proj-thesis" data-reveal aria-labelledby="thesis-title">
           <header class="boss-bar thesis-bar">
             <span class="boss-tag thesis-badge"><PixelIcon name="cap" size={12} /> {t.thesis}</span>
@@ -316,6 +288,34 @@ const nav = [
               <ul class="tags">{thesis.tags.map((tg) => <li class="tag">{tg}</li>)}</ul>
               <div class="actions">
                 <a class="btn" href={thesis.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.viewRepo}</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="boss" id="proj-featured" data-reveal aria-labelledby="boss-title">
+          <header class="boss-bar">
+            <span class="boss-tag game-only"><PixelIcon name="star" size={12} /> {t.featured}</span>
+            <h3 class="boss-title" id="boss-title">{featured.name}</h3>
+            {featured.status && <span class="status"><PixelIcon name="hourglass" /> {featured.status}</span>}
+          </header>
+          <div class="boss-screen">
+            <video class="tv-video" data-autoplay muted loop playsinline preload="none" width="1280" height="720"
+              poster="/media/cosmic-mail-poster.webp" aria-label={t.videoLabel}>
+              <source src="/media/cosmic-mail.webm" type="video/webm" />
+              <source src="/media/cosmic-mail.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="boss-info">
+            <div>
+              <p class="cart-meta">{featured.context} · {featured.role} · {formatPeriod(featured.date)}</p>
+              <p class="boss-desc">{featured.description}</p>
+            </div>
+            <div>
+              <ul class="tags">{featured.tags.map((t) => <li class="tag">{t}</li>)}</ul>
+              <div class="actions">
+                {featured.links.demo && <a class="btn" href={featured.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}</a>}
+                {featured.links.repo && <a class="btn alt" href={featured.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}</a>}
               </div>
             </div>
           </div>
@@ -493,13 +493,7 @@ const nav = [
     if (!exp || !proj) return;
     if (root.dataset.theme === 'dark') exp.before(proj);
     else exp.after(proj);
-    // dentro de Proyectos: de día la tesis va primero; de noche, Cosmic Mail
-    const feat = document.getElementById('proj-featured');
-    const thesisEl = document.getElementById('proj-thesis');
-    if (feat && thesisEl) {
-      if (root.dataset.theme === 'dark') feat.after(thesisEl);
-      else feat.before(thesisEl);
-    }
+
     gameMain.querySelectorAll(':scope > section:not(.recruiter-view):not(.hero)').forEach((sec, i) => {
       sec.classList.toggle('band', i % 2 === 0);
       const k = sec.querySelector('.section-title .kicker');
