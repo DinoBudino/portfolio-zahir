@@ -599,7 +599,7 @@ const nav = [
   main > section > .container { position: relative; z-index: 1; }
   .has-floor { padding-bottom: calc(var(--s-7) + 64px); }
   /* el suelo del bioma ya cierra la sección: sin borde escalonado inferior encima */
-  .has-floor.band::after { display: none; }
+  .has-floor.band::after, .has-floor + .band::before { display: none; }
   :root[data-mode='recruiter'] :global(.biome) { display: none; }
 
   /* ============ HUD ============ */

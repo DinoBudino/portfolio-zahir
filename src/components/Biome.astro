@@ -12,6 +12,10 @@ import PixelSprite from './PixelSprite.astro';
 interface Props { name: 'clinic' | 'space' | 'workshop' | 'camp' }
 const { name } = Astro.props;
 
+// Ciclo de caminata de 2 cuadros: se alterna qué pie se levanta (filas 22-26 del sprite)
+const stepA = ['.....kpppppppppk....', '.....kppppkppppk....', '....kooook.kpppk....', '....kkkkkk.koooook..', '...........kkkkkkk..'];
+const stepB = ['.....kpppppppppk....', '.....kppppkppppk....', '.....kpppk.koooook..', '....kooook.kkkkkkk..', '....kkkkkk..........'];
+
 const planet = gridToPaths(
   [
     '.......kkkkk.......',
@@ -74,7 +78,13 @@ const flameB = gridToPaths(
         <rect width="100%" height="100%" fill="url(#hall-tile)" />
       </svg>
       <div class="floor floor-tiles"></div>
-      <div class="walker"><div class="walker-flip"><div class="walker-bob"><PixelSprite size={84} label="" /></div></div></div>
+      <div class="walker">
+        <div class="walker-flip">
+          <span class="shadow"></span>
+          <div class="step step-a"><PixelSprite size={84} label="" legs={stepA} /></div>
+          <div class="step step-b"><PixelSprite size={84} label="" legs={stepB} /></div>
+        </div>
+      </div>
     </>
   )}
 
@@ -128,7 +138,7 @@ const flameB = gridToPaths(
   .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 32px; }
 
   /* ---- Pasillo de clínica (experiencia) ---- */
-  .hall { position: absolute; left: 0; bottom: 32px; opacity: 0.55; }
+  .hall { position: absolute; left: 0; bottom: 48px; opacity: 0.55; }
   .h-wall { fill: color-mix(in srgb, var(--info) 8%, var(--bg)); }
   .h-wains { fill: color-mix(in srgb, var(--info) 18%, var(--bg)); }
   .h-rail { fill: color-mix(in srgb, var(--info) 45%, var(--bg)); }
@@ -140,12 +150,19 @@ const flameB = gridToPaths(
   .floor-tiles {
     background:
       repeating-linear-gradient(90deg, var(--surface) 0 32px, color-mix(in srgb, var(--info) 22%, var(--surface)) 32px 64px) 0 0 / 100% 16px no-repeat,
-      repeating-linear-gradient(90deg, color-mix(in srgb, var(--info) 22%, var(--surface)) 0 32px, var(--surface) 32px 64px) 0 16px / 100% 16px no-repeat;
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--info) 22%, var(--surface)) 0 32px, var(--surface) 32px 64px) 0 16px / 100% 16px no-repeat,
+      repeating-linear-gradient(90deg, var(--surface) 0 32px, color-mix(in srgb, var(--info) 22%, var(--surface)) 32px 64px) 0 32px / 100% 16px no-repeat;
     border-top: 4px solid var(--c-ink);
   }
-  .walker { position: absolute; right: 6%; bottom: 32px; animation: patrol 16s steps(48) infinite; }
-  .walker-flip { animation: face 16s steps(1) infinite; }
-  .walker-bob { animation: idle 0.6s steps(2) infinite; }
+  .biome-clinic .floor { height: 48px; }
+  /* Los pies pisan las baldosas (no el borde del suelo) y llevan sombra: así no parece que flota */
+  .walker { position: absolute; right: 6%; bottom: 14px; animation: patrol 16s steps(110) infinite; }
+  .walker-flip { position: relative; width: 63px; height: 84px; animation: face 16s steps(1) infinite; }
+  .step { position: absolute; inset: 0; }
+  .step-a { animation: step 0.36s steps(1) infinite; }
+  .step-b { opacity: 0; animation: step 0.36s steps(1) infinite reverse; }
+  @keyframes step { 0% { opacity: 1; } 50% { opacity: 0; } }
+  .shadow { position: absolute; left: 6px; right: 6px; bottom: -4px; height: 6px; background: color-mix(in srgb, var(--c-ink) 22%, transparent); }
   @keyframes patrol { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-220px); } }
   @keyframes face { 0% { transform: scaleX(-1); } 50% { transform: scaleX(1); } }
 
