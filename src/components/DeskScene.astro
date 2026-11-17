@@ -11,6 +11,14 @@ import sprite from '../data/sprite.json';
 import PixelProp from './PixelProp.astro';
 import { gridToPaths } from '../lib/pixels';
 
+interface Props {
+  /** cabaña (noche, proyectos personales) u oficina de la clínica (día, trabajo) */
+  variant?: 'cabin' | 'office';
+  /** globo de saludo sobre el personaje (solo oficina) */
+  bubble?: string;
+}
+const { variant = 'cabin', bubble } = Astro.props;
+const office = variant === 'office';
 
 // Las posiciones salen de sprite.meta (manos, ojos, boca...), así la escena se adapta si cambia el sprite
 const M = sprite.meta;
@@ -34,7 +42,14 @@ const PAL: Record<string, string> = {
   S: '#80808f', C: '#5b5b6b', E: '#a4a4b4', K: '#120c0a', // piedras de la chimenea, sombra, luz y hogar
   F: '#a57a4e', N: '#141a3a', w: '#e8eef5', P: '#8a3a2a', // marco de la ventana, cielo, estrellas/luna, cortinas
   u: '#ef7d57', y: '#ffcd75', g: '#38b764', b: '#3b5dc9', // lámpara y lomos de libros
+  // oficina de la clínica
+  a: '#dfe8ef', f: '#c9d6e0', i: '#5b8fb8', n: '#477aa0', // pared, juntas de paneles, zócalo azul y su borde
+  z: '#eef3f6', I: '#b8c6d1', M: '#9fd8f7', '1': '#7fa9c4', // fachada, columnas, cielo de día, edificios lejanos
+  '2': '#141a2a', '4': '#2a3142', '5': '#3a4256', // pantalla PACS, cuerpo y bandejas del rack
+  '8': '#d6dee6', '9': '#bcc7d1', // baldosas del piso
 };
+// en la oficina el escritorio es blanco y la silla azul
+const PAL_OFFICE: Record<string, string> = { ...PAL, D: '#e3e8ee', B: '#b4bfcb', A: '#2f4a8a' };
 
 type Grid = string[][];
 const blank = (): Grid => Array.from({ length: H }, () => Array(W).fill('.'));
@@ -198,38 +213,122 @@ function house(): Grid {
   g[FLOOR + 1][0] = 'k'; g[FLOOR + 1][HW - 1] = 'k'; g[FLOOR + 2][0] = 'k'; g[FLOOR + 2][HW - 1] = 'k';
   return g;
 }
+// ---- Oficina de la clínica en corte (día): techo plano con letrero, ventana a la ciudad, monitor PACS y rack ----
+const PX0 = 49, PX1 = 61, PY0 = 19, PY1 = 29; // pantalla del monitor PACS (placa de tórax)
+const RX0 = 66, RX1 = 76, RY0 = 24; // rack de servidores
+function clinic(): Grid {
+  const g: Grid = Array.from({ length: HH }, () => Array(HW).fill('.'));
+  // letrero con cruz verde sobre el techo y equipo de aire acondicionado
+  set(g, [[36, 8], [36, 7], [45, 8], [45, 7]], 'k');
+  rect(g, 31, 0, 50, 6, 'W');
+  rect(g, 38, 1, 43, 5, 'W', '');
+  set(g, row(39, 42, 3), 'g'); set(g, [[40, 2], [41, 2], [40, 4], [41, 4]], 'g'); set(g, [[38, 3], [43, 3]], 'g');
+  rect(g, 64, 3, 75, 8, 'I');
+  for (let x = 66; x <= 73; x += 2) for (let y = 4; y <= 7; y++) g[y][x] = 'f';
+  // remate de la fachada con franja azul
+  rect(g, 0, 9, HW - 1, 12, 'z');
+  set(g, row(1, HW - 2, 11), 'i');
+  // columnas laterales
+  for (const x0 of [0, HW - 4]) { rect(g, x0, 12, x0 + 3, FLOOR, 'I'); for (let y = 14; y < FLOOR; y += 6) set(g, row(x0 + 1, x0 + 2, y), 'f'); }
+  // pared interior con paneles y zócalo azul
+  for (let y = 13; y < FLOOR; y++)
+    for (let x = 4; x < HW - 4; x++) g[y][x] = y >= FLOOR - 8 ? 'i' : x % 10 === 0 ? 'f' : 'a';
+  set(g, row(4, HW - 5, FLOOR - 9), 'n');
+  // lámparas de techo
+  for (const x0 of [8, 52]) { set(g, row(x0, x0 + 8, 13), 'W'); g[13][x0] = 'k'; g[13][x0 + 8] = 'k'; }
+  // ventana: cielo de día, nubes y la ciudad a lo lejos
+  rect(g, 6, 17, 21, 34, 'M', 'k');
+  set(g, [[9, 20], [10, 20], [11, 20], [8, 21], [9, 21], [10, 21], [11, 21], [12, 21], [16, 23], [17, 23], [15, 24], [16, 24], [17, 24], [18, 24]], 'W');
+  for (const [x0, top] of [[7, 28], [10, 26], [13, 29], [16, 27], [19, 30]] as [number, number][])
+    for (let y = top; y <= 33; y++) for (let x = x0; x < x0 + 3 && x < 21; x++) g[y][x] = (y - top) % 2 === 1 && x === x0 + 1 ? 'M' : '1';
+  for (let y = 17; y <= 34; y++) g[y][13] = 'I';
+  set(g, row(6, 21, 25), 'I');
+  set(g, row(5, 22, 35), 'k'); set(g, row(6, 21, 35), 'I'); // alféizar
+  // reloj de pared
+  rect(g, 63, 15, 67, 19, 'W');
+  set(g, [[65, 16], [65, 17], [66, 17]], 'k');
+  // monitor PACS de pared con su brazo
+  rect(g, PX0 - 2, PY0 - 2, PX1 + 2, PY1 + 2, '4');
+  rect(g, PX0 - 1, PY0 - 1, PX1 + 1, PY1 + 1, '2', '');
+  for (let y = PY0 + 1; y <= PY1 - 1; y++) g[y][55] = 'f'; // columna vertebral
+  for (const y of [PY0 + 2, PY0 + 4, PY0 + 6, PY0 + 8]) { set(g, row(51, 53, y), 'w'); set(g, row(57, 59, y), 'w'); g[y + 1][50] = 'w'; g[y + 1][60] = 'w'; }
+  set(g, row(52, 54, PY0), 'f'); set(g, row(56, 58, PY0), 'f'); // clavículas
+  set(g, [[55, PY1 + 3], [55, PY1 + 4]], 'k');
+  // rack de servidores con cable al techo
+  for (let y = 13; y < RY0; y++) g[y][71] = 'k';
+  rect(g, RX0, RY0, RX1, FLOOR - 1, '4');
+  for (let y = RY0 + 2; y < FLOOR - 2; y += 4) { rect(g, RX0 + 1, y, RX1 - 1, y + 2, '5', 'k'); set(g, row(RX0 + 5, RX1 - 2, y + 1), '4'); }
+  // planta en maceta
+  rect(g, 58, FLOOR - 5, 63, FLOOR - 1, 'u');
+  set(g, row(58, 63, FLOOR - 5), 'k');
+  for (const [x, y] of [[60, 45], [61, 44], [59, 43], [62, 42], [60, 41], [58, 44], [63, 45], [61, 40], [59, 46], [62, 46], [60, 47], [61, 48]] as [number, number][]) { g[y][x] = 'g'; g[y + 1][x] = 'g'; }
+  for (let y = 44; y < FLOOR - 5; y++) g[y][61] = 'G';
+  // piso de baldosas
+  set(g, row(0, HW - 1, FLOOR), 'k');
+  for (let y = FLOOR + 1; y <= FLOOR + 2; y++) for (let x = 1; x < HW - 1; x++) g[y][x] = Math.floor(x / 4) % 2 === (y - FLOOR) % 2 ? '8' : '9';
+  set(g, row(0, HW - 1, FLOOR + 3), 'k');
+  g[FLOOR + 1][0] = 'k'; g[FLOOR + 1][HW - 1] = 'k'; g[FLOOR + 2][0] = 'k'; g[FLOOR + 2][HW - 1] = 'k';
+  return g;
+}
+// luces del rack: dos cuadros que se alternan (como el fuego de la cabaña)
+const leds = (on: boolean) => {
+  let d = '';
+  let k = 0;
+  for (let y = RY0 + 3; y < FLOOR - 2; y += 4)
+    for (const x of [RX0 + 2, RX0 + 3]) { if ((k++ % 3 === 0) === on) d += `M${x} ${y}h1v1h-1z`; }
+  return d;
+};
+const ledA = leds(true), ledB = leds(false);
+const lights = [8, 52].map((x0) => `M${x0 + 1} 14L${x0 - 3} ${FLOOR - 9}H${x0 + 12}L${x0 + 7} 14Z`).join('');
+
 const fireA = gridToPaths(['...R.....', '..RuR..R.', '.RuyuR.Ru', 'RuyyyuRuR', 'Ruyyyyuuu', '.uyyyyyu.', 'JJkJJJkJJ'], PAL);
 const fireB = gridToPaths(['.....R...', '.R..RuR..', 'uR.RuyuR.', 'RuRuyyyuR', 'uuuyyyyuR', '.uyyyyyu.', 'JJkJJJkJJ'], PAL);
 const fireAt = `translate(${CX0} ${FLOOR - 8})`;
 const lampLight = `M14 ${DY + 22}L10 ${DY + 27}H24L19 ${DY + 22}Z`;
 
 const steamY = HR - 7;
-const toPaths = (g: Grid) => gridToPaths(g.map((r) => r.join('')), PAL);
-const housePaths = toPaths(house());
+const pal = office ? PAL_OFFICE : PAL;
+const toPaths = (g: Grid) => gridToPaths(g.map((r) => r.join('')), pal);
+const housePaths = toPaths(office ? clinic() : house());
 const frames = { typeA: toPaths(compose('typeA')), typeB: toPaths(compose('typeB')), drink: toPaths(compose('drink')) };
 const vb = `0 0 ${HW} ${HH}`;
 const place = `translate(${DX} ${DY})`;
+const bubbleX = ((DX + OX + 12) / HW) * 100;
+const bubbleBottom = (1 - (DY - 1) / HH) * 100;
 ---
 
 <div class="desk">
-  <button class="desk-btn" type="button" data-quip aria-label={t.deskLabel}>
+  <button class="desk-btn" type="button" data-quip aria-label={office ? t.officeLabel : t.deskLabel}>
     <span class="frames" style={`aspect-ratio:${HW} / ${HH}`}>
       <svg class="f" viewBox={vb} shape-rendering="crispEdges">
         {housePaths.map((p) => <path d={p.d} fill={p.fill} />)}
-        <path class="lamp-light" d={lampLight} />
-        <path class="fire-glow" d={`M${CX0 - 6} ${FLOOR}H${CX1 + 6}V${FLOOR + 3}H${CX0 - 6}Z`} />
-        <g transform={fireAt}>
-          <g class="fire fire-a">{fireA.map((p) => <path d={p.d} fill={p.fill} />)}</g>
-          <g class="fire fire-b">{fireB.map((p) => <path d={p.d} fill={p.fill} />)}</g>
-        </g>
+        {office ? (
+          <>
+            <path class="ceiling-light" d={lights} />
+            <rect class="scan" x={PX0 - 1} y={PY0 - 1} width={PX1 - PX0 + 3} height="1" />
+            <path class="led led-a" d={ledA} />
+            <path class="led led-b" d={ledB} />
+          </>
+        ) : (
+          <>
+            <path class="lamp-light" d={lampLight} />
+            <path class="fire-glow" d={`M${CX0 - 6} ${FLOOR}H${CX1 + 6}V${FLOOR + 3}H${CX0 - 6}Z`} />
+            <g transform={fireAt}>
+              <g class="fire fire-a">{fireA.map((p) => <path d={p.d} fill={p.fill} />)}</g>
+              <g class="fire fire-b">{fireB.map((p) => <path d={p.d} fill={p.fill} />)}</g>
+            </g>
+          </>
+        )}
       </svg>
-      <svg class="smoke" style={`bottom:${((HH - CTOP) / HH) * 100}%`} viewBox={`0 0 ${HW} 16`} shape-rendering="crispEdges" aria-hidden="true">
-        <g transform={`translate(${CX0 + 2} 13)`}>
-          <path class="puff p1" d="M1 0h3v2h-3z" />
-          <path class="puff p2" d="M0 0h4v3h-4z" />
-          <path class="puff p3" d="M1 0h4v3h-4z" />
-        </g>
-      </svg>
+      {!office && (
+        <svg class="smoke" style={`bottom:${((HH - CTOP) / HH) * 100}%`} viewBox={`0 0 ${HW} 16`} shape-rendering="crispEdges" aria-hidden="true">
+          <g transform={`translate(${CX0 + 2} 13)`}>
+            <path class="puff p1" d="M1 0h3v2h-3z" />
+            <path class="puff p2" d="M0 0h4v3h-4z" />
+            <path class="puff p3" d="M1 0h4v3h-4z" />
+          </g>
+        </svg>
+      )}
       <span class="typing">
         <svg class="f f-a" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>{frames.typeA.map((p) => <path d={p.d} fill={p.fill} />)}</g></svg>
         <svg class="f f-b" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>{frames.typeB.map((p) => <path d={p.d} fill={p.fill} />)}</g></svg>
@@ -239,17 +338,34 @@ const place = `translate(${DX} ${DY})`;
         </g></svg>
       </span>
       <svg class="f drinking" viewBox={vb} shape-rendering="crispEdges"><g transform={place}>{frames.drink.map((p) => <path d={p.d} fill={p.fill} />)}</g></svg>
-      <PixelProp name="penguin" scale={4} class="desk-penguin" />
+      {!office && <PixelProp name="penguin" scale={4} class="desk-penguin" />}
     </span>
   </button>
+  {bubble && <p class="bubble" aria-hidden="true" style={`left:${bubbleX}%; bottom:${bubbleBottom}%`}>{bubble}</p>}
 </div>
 
 <style>
-  .desk { margin-top: clamp(40px, 6vw, 90px); position: relative; display: flex; flex-direction: column; align-items: center; }
+  .desk { margin-top: clamp(40px, 6vw, 90px); position: relative; width: fit-content; margin-inline: auto; display: flex; flex-direction: column; align-items: center; }
   .desk-btn { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; }
   .frames { position: relative; display: block; width: clamp(300px, 38vw, 540px); }
   .lamp-light { fill: #ffcd75; opacity: 0.16; }
   .fire-glow { fill: #ef7d57; opacity: 0.18; }
+  /* oficina: luz de las lámparas, línea de escaneo del PACS y luces del rack */
+  .ceiling-light { fill: #fff6d6; opacity: 0.22; }
+  .scan { fill: #9fd8f7; opacity: 0.55; animation: scan 3s steps(12) infinite; }
+  @keyframes scan { to { transform: translateY(12px); } }
+  .led-a { fill: #38b764; }
+  .led-b { fill: #ffcd75; }
+  .led-a { animation: key 1.1s steps(1) infinite; }
+  .led-b { animation: key 0.7s steps(1) infinite reverse; }
+  .bubble {
+    position: absolute; z-index: 1; transform: translateX(-50%); margin: 0 0 14px; padding: 0.6rem 0.9rem; white-space: nowrap; pointer-events: none;
+    font-family: var(--font-title); font-size: 0.6rem; color: var(--c-ink); line-height: 1.4;
+    background: var(--c-white); border: var(--px) solid var(--c-ink);
+    animation: bubble-in 0.4s steps(4) 0.8s both;
+  }
+  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 8px; height: 8px; background: var(--c-white); border: var(--px) solid var(--c-ink); border-top: 0; border-left: 0; transform: translateX(-50%) rotate(45deg); }
+  @keyframes bubble-in { from { opacity: 0; } }
   .fire-b { opacity: 0; }
   .fire-a { animation: key 0.5s steps(1) infinite; }
   .fire-b { animation: key 0.5s steps(1) infinite reverse; }
