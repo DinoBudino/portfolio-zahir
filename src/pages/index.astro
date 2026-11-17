@@ -437,7 +437,10 @@ const nav = [
   document.querySelectorAll('main > section, .footer').forEach((el) => pauseIO.observe(el));
   document.addEventListener('visibilitychange', () => {
     root.classList.toggle('tab-hidden', document.hidden);
-    if (document.hidden) document.querySelectorAll('video').forEach((v) => v.pause());
+    document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((v) => {
+      if (document.hidden) v.pause();
+      else if (v.dataset.inview === 'true' && !reduced) v.play().catch(() => {});
+    });
   });
 
   // ---- Aparición al hacer scroll ----
@@ -506,6 +509,7 @@ const nav = [
   document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((v) => {
     if (reduced) { v.controls = true; return; }
     new IntersectionObserver(([en]) => {
+      v.dataset.inview = String(en.isIntersecting);
       if (en.isIntersecting && !document.hidden) v.play().catch(() => { v.controls = true; });
       else v.pause();
     }, { threshold: 0.35 }).observe(v);
@@ -725,13 +729,12 @@ const nav = [
 
   .carts { display: grid; gap: 2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (max-width: 720px) { .carts { grid-template-columns: 1fr; } }
-  .cart { position: relative; display: flex; flex-direction: column; filter: drop-shadow(6px 6px 0 color-mix(in srgb, var(--border) 70%, transparent)); transition: transform 0.15s steps(3); }
+  .cart { position: relative; display: flex; flex-direction: column; transition: transform 0.15s steps(3); }
   .cart:hover { transform: translateY(-6px) rotate(-0.6deg); }
   .cart-top { display: flex; justify-content: center; gap: 10px; height: 16px; margin: 0 18%; background: #4a5070; border: var(--px) solid var(--c-ink); border-bottom: 0; }
   .cart-top span { width: 6px; background: #2c3048; }
-  .cart-body { flex: 1; background: var(--surface); border: var(--px) solid var(--border); border-top: 14px solid var(--cart); padding: 1.25rem; }
-  :root[data-mode='recruiter'] .cart { filter: none; }
-  :root[data-mode='recruiter'] .cart-body { border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-top: 4px solid var(--cart); border-radius: 10px; }
+  .cart-body { flex: 1; background: var(--surface); border: var(--px) solid var(--border); border-top: 14px solid var(--cart); padding: 1.25rem; box-shadow: 6px 6px 0 color-mix(in srgb, var(--border) 70%, transparent); }
+    :root[data-mode='recruiter'] .cart-body { border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-top: 4px solid var(--cart); border-radius: 10px; }
   .cart-label { display: flex; gap: 0.75rem; align-items: center; }
   .cart-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--cart); background: color-mix(in srgb, var(--cart) 18%, var(--surface)); border: 3px solid var(--border); }
 
