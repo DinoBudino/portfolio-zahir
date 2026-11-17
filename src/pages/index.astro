@@ -810,7 +810,7 @@ const nav = [
   /* Línea de tiempo vertical: un logro visible por rol y el detalle en un acordeón nativo (<details>) */
   .timeline { position: relative; list-style: none; margin: 0; padding: 0 0 0 48px; max-width: 960px; display: grid; gap: var(--s-4); }
   .timeline::before {
-    content: ''; position: absolute; top: 8px; bottom: 24px; left: 12px; width: 8px;
+    content: ''; position: absolute; top: 8px; bottom: 22px; left: 12px; width: 8px;
     background: repeating-linear-gradient(var(--accent) 0 12px, transparent 12px 24px);
   }
   .tl-item { position: relative; }
@@ -848,13 +848,19 @@ const nav = [
   .level-list { padding-left: 1.2rem; margin: var(--s-1) 0 var(--s-2); font-size: var(--fs-meta); line-height: 1.6; }
   .level-list li { margin-bottom: var(--s-1); }
   .level-list li::marker { content: '▸ '; color: var(--accent-2); }
-  .tl-start { font-family: var(--font-title); font-size: var(--fs-pixel-ui); margin-left: -48px; }
+  /* "Inicio": nodo final sobre la línea (la línea termina en su centro) y la etiqueta a la derecha */
+  .tl-start { display: flex; align-items: center; gap: var(--s-2); margin-left: -48px; font-family: var(--font-title); font-size: var(--fs-pixel-ui); }
+  .tl-start::before {
+    content: ''; position: relative; z-index: 1; flex: none; width: 32px; height: 32px;
+    background: var(--c-ink); border: var(--px) solid var(--c-lime); box-shadow: inset 6px 6px 0 color-mix(in srgb, var(--c-lime) 35%, transparent);
+  }
   .tl-start span { display: inline-block; background: var(--c-ink); color: var(--c-lime); padding: 0.5rem 0.75rem; border: var(--px) solid var(--c-lime); }
   @media (max-width: 560px) {
     .timeline { padding-left: 36px; }
     .timeline::before { left: 8px; }
     .tl-node { left: -36px; width: 24px; height: 24px; }
     .tl-start { margin-left: -36px; }
+    .tl-start::before { width: 24px; height: 24px; }
   }
 
   /* ============ PROYECTOS ============ */
