@@ -60,7 +60,7 @@ const nav = [
             {t.loaderLines.map((l, k) => <li style={`--t:${k + 1}`}>{l} <b>ok</b></li>)}
           </ol>
           <div class="ld-track"><div class="ld-run"><PixelProp name="penguin" scale={5} class="ld-penguin" /></div></div>
-          <div class="ld-bar">{Array.from({ length: 12 }, (_, k) => <span style={`--k:${k}`}></span>)}</div>
+          <div class="ld-bar"><i class="ld-lit"></i><i class="ld-cover"></i></div>
         </div>
       </div>
       <p class="ld-skip">{t.loaderSkip}</p>
@@ -864,15 +864,21 @@ const nav = [
   @keyframes ld-in { to { opacity: 1; } }
   .ld-track { height: 65px; margin-bottom: calc(-1 * var(--s-2) - 5px); } /* apoyado sobre la barra (5 px = contorno inferior del sprite) */
   .ld-run { width: 100%; }
-  .go .ld-run { animation: ld-run 3.1s steps(24) 0.1s both; }
+  .go .ld-run { animation: ld-run 3s steps(24) 0.2s both; }
   /* el pingüino de Linux avanza contoneándose sobre la barra */
   .ld-run :global(.ld-penguin) { display: block; transform-origin: 50% 100%; animation: waddle 0.36s steps(1) infinite; }
   .ld-run :global(.ld-penguin svg) { display: block; }
   @keyframes waddle { 0% { transform: rotate(-8deg); } 50% { transform: rotate(8deg) translateY(-3px); } }
   @keyframes ld-run { from { transform: translateX(0); } to { transform: translateX(calc(100% - 60px)); } }
-  .ld-bar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; padding: 4px; border: 3px solid var(--c-white); }
-  .ld-bar span { height: 14px; background: var(--amber); opacity: 0.12; }
-  .go .ld-bar span { animation: ld-in 0.01s steps(1) calc(0.2s + var(--k) * 0.25s) forwards; }
+  /* barra de 12 bloques: debajo, todos encendidos; encima, una tapa con los bloques apagados que se corre
+     exactamente un bloque por paso. Es una sola animación de transform (va en el compositor), así que
+     no se saltea bloques aunque la página esté ocupada, y avanza al mismo ritmo que el pingüino. */
+  .ld-bar { position: relative; height: 22px; border: 3px solid var(--c-white); overflow: hidden; background: #12152a; }
+  .ld-bar i { position: absolute; inset: 4px 0 4px 4px; --blk: repeating-linear-gradient(to right, var(--b) 0 calc(100% / 12 - 4px), transparent calc(100% / 12 - 4px) calc(100% / 12)); }
+  .ld-lit { --b: var(--amber); background: var(--blk); }
+  .ld-cover { --b: #2e2432; background: var(--blk), #12152a; }
+  .go .ld-cover { animation: ld-fill 3s steps(12) 0.2s both; }
+  @keyframes ld-fill { to { transform: translateX(100%); } }
   .ld-skip { margin: 0; font-size: var(--fs-chip); color: #8a90b8; text-align: center; }
   /* salida: el texto se apaga y las franjas se recogen alternando lados (persianas) */
   .loader.done { pointer-events: none; }
