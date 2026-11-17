@@ -218,8 +218,7 @@ const nav = [
         </div>
 
         <div class="rv-back">
-          <p>{t.backHint}</p>
-          <button class="btn" type="button" data-recruiter-off><PixelIcon name="star" /> {t.backToFull}</button>
+          <button class="btn rv-back-btn" type="button" data-recruiter-off><PixelIcon name="star" /> {t.backToFull}</button>
         </div>
       </div>
     </section>
@@ -1191,8 +1190,8 @@ const nav = [
   .rv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; font-size: 0.9rem; }
   .rv-list li { display: grid; gap: 0.1rem; }
   .rv-langs li { display: flex; justify-content: space-between; gap: 1rem; }
-  .rv-back { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2.75rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
-  .rv-back p { margin: 0; font-weight: 600; max-width: 52ch; }
+  .rv-back { display: flex; justify-content: center; margin-top: 2.75rem; }
+  :root[data-mode] .rv-back .rv-back-btn { font-size: 1.05rem; font-weight: 700; padding: 0.85rem 1.75rem; box-shadow: 0 6px 18px -8px var(--amber-strong); }
   @media (max-width: 900px) {
     .rv-grid { grid-template-columns: 1fr; gap: 0; }
     .rv-side { margin-top: 2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
