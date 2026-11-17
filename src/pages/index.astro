@@ -5,6 +5,7 @@ import HeroScene from '../components/HeroScene.astro';
 import PixelIcon from '../components/PixelIcon.astro';
 import HeroStage from '../components/HeroStage.astro';
 import ProjectArt from '../components/ProjectArt.astro';
+import Biome from '../components/Biome.astro';
 import fs from 'node:fs';
 import path from 'node:path';
 import cv from '../data/cv.json';
@@ -185,7 +186,8 @@ const nav = [
     </section>
 
     <!-- ============ EXPERIENCIA ============ -->
-    <section id="experiencia">
+    <section id="experiencia" class="has-floor">
+      <Biome name="clinic" />
       <div class="container">
         <div class="section-title" data-reveal>
           <span class="kicker game-only">02</span>
@@ -223,7 +225,8 @@ const nav = [
     </section>
 
     <!-- ============ PROYECTOS ============ -->
-    <section id="proyectos" class="band">
+    <section id="proyectos" class="band has-floor">
+      <Biome name="space" />
       <div class="container">
         <div class="section-title" data-reveal>
           <span class="kicker game-only">03</span>
@@ -302,7 +305,8 @@ const nav = [
     </section>
 
     <!-- ============ HABILIDADES ============ -->
-    <section id="habilidades" class="band">
+    <section id="habilidades" class="band has-floor">
+      <Biome name="workshop" />
       <div class="container">
         <div class="section-title" data-reveal>
           <span class="kicker game-only">05</span>
@@ -357,9 +361,9 @@ const nav = [
 
     <!-- ============ CONTACTO ============ -->
     <section id="contacto" class="contact-section">
+      <Biome name="camp" />
       <div class="container">
         <div class="contact pixel-box" data-reveal="pop">
-          <div class="contact-sprite game-only"><PixelSprite size={110} label="" /></div>
           <div>
             <h2><span class="game-only">¿Formamos party?</span><span class="recruiter-only">Contacto</span></h2>
             <p>Estoy abierto a nuevas oportunidades, proyectos y game jams.</p>
@@ -589,6 +593,14 @@ const nav = [
   :root[data-mode='recruiter'] main > section:not(.recruiter-view) { display: none; }
   /* TODO (punto 4, HUD): el menú de secciones se rehace luego; en modo reclutador no aplica */
   :root[data-mode='recruiter'] .hud nav { visibility: hidden; }
+
+  /* ============ BIOMAS ============ */
+  /* El contenido va sobre el bioma; las secciones con suelo reservan espacio para él */
+  main > section > .container { position: relative; z-index: 1; }
+  .has-floor { padding-bottom: calc(var(--s-7) + 64px); }
+  /* el suelo del bioma ya cierra la sección: sin borde escalonado inferior encima */
+  .has-floor.band::after { display: none; }
+  :root[data-mode='recruiter'] :global(.biome) { display: none; }
 
   /* ============ HUD ============ */
   .hud { position: sticky; top: 0; z-index: 50; background: var(--c-ink); color: var(--c-white); border-bottom: var(--px) solid #07080f; }
@@ -850,10 +862,10 @@ const nav = [
   .lang-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
 
   /* ============ CONTACTO ============ */
-  .contact-section { padding-bottom: 3rem; }
+  .contact-section { padding-bottom: 136px; }
+  :root[data-mode='recruiter'] .contact-section { padding-bottom: var(--s-6); }
   .contact { display: flex; gap: 2rem; align-items: center; justify-content: center; padding: 2.5rem; }
   .contact p { margin: 0.75rem 0 1.5rem; }
-  .contact-sprite { animation: idle 1.2s steps(2) infinite; flex-shrink: 0; }
   @media (max-width: 600px) { .contact { flex-direction: column; text-align: center; } .contact .actions { justify-content: center; } }
 
   .footer { position: relative; padding: 0 0 var(--s-3); text-align: center; color: var(--text-muted); font-size: var(--fs-meta); }
