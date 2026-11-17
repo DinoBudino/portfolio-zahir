@@ -69,7 +69,8 @@
         "SQL Server",
         "HL7",
         "Azure"
-      ]
+      ],
+      "health": true
     },
     {
       "company": "Intellicare Perú",
@@ -91,7 +92,8 @@
         "Bootstrap",
         "Azure SQL",
         "Azure DevOps"
-      ]
+      ],
+      "health": true
     },
     {
       "company": "Centro de terapias PLENAMENTE",
@@ -111,7 +113,8 @@
         "Angular",
         "Docker",
         "Redis"
-      ]
+      ],
+      "health": true
     }
   ],
   "projects": [
@@ -290,23 +293,32 @@
   ],
   "hero": {
     "day": {
-      "kicker": "Modo día · Healthcare IT",
-      "bubble": "¡Hola! Soy Zahir",
-      "points": [
-        "Team Leader en Intellicare Perú, a cargo de 3 ingenieros",
-        "Sistemas HIS y RIS con C#, ASP.NET MVC y Azure",
-        "Integraciones REST y HL7 con PACS: EDEN PACS e IMEXHS"
-      ]
+      "kicker": "Modo trabajo · Healthcare IT",
+      "bubble": "¡Hola! Soy Zahir"
     },
     "night": {
-      "kicker": "Modo noche · Indie dev",
-      "bubble": "¡Hora de jugar!",
-      "points": [
-        "Cosmic Mail: juego cozy 3D para NASA Space Apps 2026",
-        "Developer en Neuroagames, equipo de 4",
-        "React, Three.js, TypeScript y Blender"
-      ]
-    }
+      "kicker": "Modo juego · Indie dev",
+      "bubble": "¡Hora de jugar!"
+    },
+    "headline": "Lidero un equipo de 3 ingenieros que construye software clínico (HIS · PACS · HL7).",
+    "headlineNight": "De noche, hago juegos.",
+    "tiles": [
+      {
+        "id": "lead",
+        "value": "Team Leader",
+        "label": "Intellicare Perú · equipo de 3"
+      },
+      {
+        "id": "health",
+        "value": "+{healthYears} años",
+        "label": "en software de salud (HIS · RIS · PACS)"
+      },
+      {
+        "id": "nasa",
+        "value": "NASA Space Apps 2026",
+        "label": "Cosmic Mail · Developer"
+      }
+    ]
   },
   "recruiter": {
     "wins": [

@@ -11,6 +11,12 @@ import { formatRange, formatPeriod, duration } from '../lib/format';
 
 const { basics, work, projects, achievements, education, skillTrees, languages, hero, recruiter } = cv;
 const current = work[0];
+// Años en el sector salud: desde el primer rol marcado como health hasta hoy
+const healthStart = work.filter((w) => w.health).map((w) => w.start).sort()[0];
+const [hsY, hsM] = healthStart.split('-').map(Number);
+const now = new Date();
+const healthYears = Math.floor(((now.getFullYear() - hsY) * 12 + (now.getMonth() + 1 - hsM)) / 12);
+const heroTiles = hero.tiles.map((t) => ({ ...t, value: t.value.replace('{healthYears}', String(healthYears)) }));
 // El botón 'Descargar CV' solo aparece si el PDF existe en public/ (ver TODO en cv.json)
 const hasCv = fs.existsSync(path.join(process.cwd(), 'public', basics.cv));
 const featured = projects.find((p) => p.featured)!;
@@ -112,17 +118,21 @@ const nav = [
       <div class="container hero-inner">
         <div class="hero-card" data-reveal>
           <p class="hero-kicker">
-            <span class="when-day"><PixelIcon name="cross" /> {hero.day.kicker}</span>
+            <span class="when-day"><PixelIcon name="briefcase" /> {hero.day.kicker}</span>
             <span class="when-night"><PixelIcon name="gamepad" /> {hero.night.kicker}</span>
           </p>
-          <h1 class="hero-name" id="hero-title">{basics.fullName}</h1>
-          <p class="hero-label">{basics.label}</p>
-          <p class="hero-tagline">{basics.tagline}</p>
-          <ul class="hero-points when-day">{hero.day.points.map((p) => <li>{p}</li>)}</ul>
-          <ul class="hero-points when-night">{hero.night.points.map((p) => <li>{p}</li>)}</ul>
+          <p class="hero-name">{basics.fullName}</p>
+          <h1 class="hero-headline" id="hero-title" tabindex="-1">
+            {hero.headline} <span class="hero-headline-night">{hero.headlineNight}</span>
+          </h1>
+          <ul class="hero-tiles">
+            {heroTiles.map((t) => (
+              <li class={`tile tile-${t.id}`}><strong>{t.value}</strong><span>{t.label}</span></li>
+            ))}
+          </ul>
           <div class="actions">
             <a class="btn" href="#proyectos"><PixelIcon name="play" /> START</a>
-            <button class="btn info" type="button" data-recruiter-on><PixelIcon name="bolt" /> Resumen rápido (30 s)</button>
+            <button class="btn info" type="button" data-recruiter-on><PixelIcon name="bolt" /> Resumen rápido (30&nbsp;s)</button>
           </div>
           <div class="hero-links">
             {hasCv && <a class="btn alt small" href={basics.cv} download><PixelIcon name="download" /> Descargar CV</a>}
@@ -135,14 +145,14 @@ const nav = [
         </div>
 
         <div class="hero-right">
-          <button class="daynight" id="daynight" type="button" aria-pressed="false" aria-label="Cambiar a modo noche">
-            <span class="dn-track" aria-hidden="true">
-              <span class="dn-icon dn-sun"><PixelIcon name="sun" size={20} /></span>
-              <span class="dn-icon dn-moon"><PixelIcon name="moon" size={20} /></span>
-              <span class="dn-knob"></span>
-            </span>
-            <span class="dn-label" aria-hidden="true"><span class="when-day">Día</span><span class="when-night">Noche</span></span>
-          </button>
+          <div class="mode-switch" role="group" aria-label="Modo del portafolio: cambia la escena y el orden del contenido">
+            <button type="button" class="ms-opt" data-set-theme="light" aria-pressed="true">
+              <PixelIcon name="briefcase" size={18} /> TRABAJO
+            </button>
+            <button type="button" class="ms-opt" data-set-theme="dark" aria-pressed="false">
+              <PixelIcon name="gamepad" size={18} /> JUEGO
+            </button>
+          </div>
           <HeroStage bubbleDay={hero.day.bubble} bubbleNight={hero.night.bubble} />
         </div>
       </div>
@@ -369,17 +379,32 @@ const nav = [
   document.querySelectorAll('[data-recruiter-on]').forEach((b) => b.addEventListener('click', () => setMode('recruiter')));
   document.querySelectorAll('[data-recruiter-off]').forEach((b) => b.addEventListener('click', () => setMode('game')));
 
-  // ---- Día / noche (interruptor de la escena + botón del HUD en modo reclutador) ----
-  const dayNight = document.getElementById('daynight')!;
-  const syncTheme = () => {
-    const night = root.dataset.theme === 'dark';
-    dayNight.setAttribute('aria-pressed', String(night));
-    dayNight.setAttribute('aria-label', night ? 'Cambiar a modo día' : 'Cambiar a modo noche');
+  // ---- Modo TRABAJO (día) / JUEGO (noche): escena, textos y orden de secciones ----
+  const modeOpts = document.querySelectorAll<HTMLButtonElement>('[data-set-theme]');
+  const gameMain = document.getElementById('main')!;
+  // En modo juego, Proyectos (Cosmic Mail) va antes que Experiencia. Se mueve el DOM (no CSS order)
+  // para que el orden de lectura y de tabulación coincida con el visual.
+  const orderSections = () => {
+    const exp = document.getElementById('experiencia');
+    const proj = document.getElementById('proyectos');
+    if (!exp || !proj) return;
+    if (root.dataset.theme === 'dark') exp.before(proj);
+    else exp.after(proj);
+    gameMain.querySelectorAll(':scope > section:not(.recruiter-view):not(.hero)').forEach((sec, i) => {
+      sec.classList.toggle('band', i % 2 === 0);
+      const k = sec.querySelector('.section-title .kicker');
+      if (k) k.textContent = String(i + 1).padStart(2, '0');
+    });
   };
-  const toggleTheme = () => {
+  const syncTheme = () => {
+    modeOpts.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === root.dataset.theme)));
+    orderSections();
+  };
+  const setTheme = (next: string) => {
+    if (next === root.dataset.theme) return;
     const apply = () => {
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      save('theme', root.dataset.theme);
+      root.dataset.theme = next;
+      save('theme', next);
       syncTheme();
     };
     const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
@@ -387,8 +412,8 @@ const nav = [
     else apply();
   };
   syncTheme();
-  dayNight.addEventListener('click', toggleTheme);
-  document.getElementById('toggle-theme')!.addEventListener('click', toggleTheme);
+  modeOpts.forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.setTheme!)));
+  document.getElementById('toggle-theme')!.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
 
   // ---- CRT ----
   const crtBtn = document.getElementById('toggle-crt')!;
@@ -576,12 +601,23 @@ const nav = [
   }
   .hero-kicker { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; font-family: var(--font-title); font-size: var(--fs-pixel-ui); color: var(--info); }
   .hero-kicker > span { display: inline-flex; align-items: center; gap: 0.5rem; }
-  .hero-name { font-size: clamp(1.25rem, 2.6vw, 1.9rem); line-height: 1.45; color: var(--text); text-shadow: 3px 3px 0 color-mix(in srgb, var(--border) 22%, transparent); }
-  .hero-label { font-family: var(--font-title); font-size: 0.75rem; color: var(--accent-2); margin: 1rem 0 0.5rem; line-height: 1.6; }
-  .hero-tagline { margin: 0 0 1rem; font-size: 1.1rem; font-weight: 500; }
-  .hero-points { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: 0.35rem; color: var(--text-muted); }
-  .hero-points li { padding-left: 1.1rem; position: relative; }
-  .hero-points li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; background: var(--success); }
+  .hero-name { margin: 0 0 var(--s-2); font-family: var(--font-title); font-size: 0.8125rem; line-height: 1.5; color: var(--accent-2); }
+  .hero-headline {
+    font-family: var(--font-body); font-weight: 800; letter-spacing: -0.01em;
+    font-size: clamp(1.6rem, 2.9vw, 2.35rem); line-height: 1.2; color: var(--text); margin: 0 0 var(--s-3);
+  }
+  .hero-headline:focus { outline: none; }
+  .hero-headline-night { display: block; margin-top: var(--s-1); color: var(--info); }
+  .hero-tiles { list-style: none; margin: 0 0 var(--s-3); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
+  .tile { display: grid; gap: 4px; align-content: start; padding: 12px; background: var(--surface-2); border: 2px solid var(--border); box-shadow: 3px 3px 0 color-mix(in srgb, var(--border) 60%, transparent); }
+  .tile strong { font-family: var(--font-title); font-size: 0.75rem; line-height: 1.5; color: var(--text); }
+  .tile span { font-size: 0.875rem; line-height: 1.4; color: var(--text-muted); }
+  .tile-lead { border-top: 6px solid var(--success); }
+  .tile-health { border-top: 6px solid var(--info); }
+  .tile-nasa { border-top: 6px solid var(--amber-strong); }
+  /* en modo juego el logro gamer va primero (solo visual; los tiles no son interactivos) */
+  :root[data-theme='dark'] .tile-nasa { order: -1; }
+  @media (max-width: 560px) { .hero-tiles { grid-template-columns: 1fr; } }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1rem; }
   .btn.small { padding: 0.6rem 0.8rem; }
@@ -592,29 +628,25 @@ const nav = [
   .icon-link:hover { color: var(--accent); border-color: var(--accent); }
 
   .hero-right { position: relative; padding-top: 4.5rem; }
-  .daynight {
-    position: absolute; top: 0; right: 0; z-index: 2;
-    display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem; cursor: pointer;
-    background: color-mix(in srgb, var(--c-ink) 80%, transparent); border: var(--px) solid var(--c-ink);
-    box-shadow: var(--px) var(--px) 0 color-mix(in srgb, var(--c-ink) 50%, transparent);
+  .mode-switch {
+    position: absolute; top: 0; right: 0; z-index: 2; display: flex; padding: 4px; gap: 4px;
+    background: var(--c-ink); border: var(--px) solid var(--c-ink);
+    box-shadow: var(--px) var(--px) 0 color-mix(in srgb, var(--c-ink) 45%, transparent);
   }
-  .dn-track { position: relative; display: flex; justify-content: space-between; align-items: center; width: 88px; height: 40px; padding: 0 8px; background: #7cc4f2; border: 3px solid var(--c-ink); }
-  :root[data-theme='dark'] .dn-track { background: #13173a; }
-  .dn-icon { position: relative; z-index: 1; line-height: 0; }
-  .dn-sun { color: #f4a93b; }
-  .dn-moon { color: #f4f4f4; }
-  .dn-knob { position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; background: #fff3d6; border: 3px solid var(--c-ink); transition: transform 0.3s steps(4); }
-  :root[data-theme='dark'] .dn-knob { transform: translateX(46px); background: #566c86; }
-  :root[data-theme='dark'] .dn-track { border-color: #566c86; }
-  .dn-label { font-family: var(--font-title); font-size: var(--fs-pixel-ui); color: var(--c-white); padding-right: 0.4rem; min-width: 3.4rem; }
-  .daynight:hover .dn-knob { background: var(--amber); }
+  .ms-opt {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.9rem; cursor: pointer;
+    font-family: var(--font-title); font-size: var(--fs-pixel-ui); color: var(--c-white);
+    background: transparent; border: 2px solid transparent;
+  }
+  .ms-opt:hover { border-color: var(--c-slate); }
+  .ms-opt[aria-pressed='true'] { background: var(--amber); color: var(--c-ink); border-color: var(--c-ink); }
 
   @media (max-width: 860px) {
     .hero { min-height: 0; padding-top: 1.5rem; }
     .hero-inner { grid-template-columns: 1fr; gap: 0; }
     .hero-card { margin-bottom: 1.5rem; padding: 1.25rem; }
     .hero-right { padding-top: 4rem; }
-    .daynight { right: 50%; transform: translateX(50%); }
+    .mode-switch { right: 50%; transform: translateX(50%); }
     .actions .btn { flex: 1 1 auto; justify-content: center; text-align: center; }
   }
 
