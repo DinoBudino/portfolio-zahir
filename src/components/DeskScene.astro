@@ -1,0 +1,147 @@
+---
+/**
+ * Escena nocturna de la portada: el chibi sentado programando en su laptop.
+ * Bucle de 12 s: teclea (2 cuadros alternando las manos) → toma café (ojos cerrados) → vuelve a teclear.
+ * Se compone en build a partir de sprite.json (mismo diseño que el resto del sitio): 3 cuadros completos,
+ * cada uno como unos pocos <path> por color. Solo se anima opacity con steps().
+ */
+import sprite from '../data/sprite.json';
+import PixelProp from './PixelProp.astro';
+import { gridToPaths } from '../lib/pixels';
+
+interface Props { bubble: string; coffee?: string }
+const { bubble, coffee = 'Pausa para el café' } = Astro.props;
+
+const W = 44;
+const H = 36;
+const OX = 10; // posición del personaje dentro de la escena
+const PAL: Record<string, string> = {
+  ...(sprite.palette as Record<string, string>),
+  A: '#2e3247', // silla
+  D: '#6b4a3a', B: '#5a3d30', // escritorio
+  L: '#94b0c2', l: '#7a8ea3', x: '#d4dde6', // tapa de la laptop (vista por detrás) y su logo
+  W: '#f4f4f4', R: '#b13e53', // taza
+};
+
+type Grid = string[][];
+const blank = (): Grid => Array.from({ length: H }, () => Array(W).fill('.'));
+function rect(g: Grid, x0: number, y0: number, x1: number, y1: number, ch: string, border = 'k') {
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) g[y][x] = border && (x === x0 || x === x1 || y === y0 || y === y1) ? border : ch;
+}
+const set = (g: Grid, cells: [number, number][], ch: string) => cells.forEach(([x, y]) => (g[y][x] = ch));
+const row = (x0: number, x1: number, y: number) => Array.from({ length: x1 - x0 + 1 }, (_, i) => [x0 + i, y] as [number, number]);
+
+function compose(frame: 'typeA' | 'typeB' | 'drink'): Grid {
+  const g = blank();
+  rect(g, 7, 11, 36, 31, 'A'); // respaldo de la silla, detrás del personaje
+  // personaje desde la cabeza hasta las manos (fila 27); lo de abajo queda tras el escritorio
+  sprite.grid.slice(0, 28).forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') g[y][OX + x] = ch; }));
+
+  // manos sobre el escritorio (columnas 13-15 y 28-30, fila 27)
+  const left = row(13, 15, 27);
+  const right = row(28, 30, 27);
+  if (frame === 'typeA') { set(g, left, 'A'); set(g, row(13, 15, 26), 's'); }   // mano izquierda arriba
+  if (frame === 'typeB') { set(g, right, 'A'); set(g, row(28, 30, 26), 's'); }  // mano derecha arriba
+
+  // tapa de la laptop vista por detrás, con logo
+  rect(g, 16, 19, 27, 27, 'L');
+  set(g, row(17, 26, 26), 'l');
+  set(g, [[21, 22], [22, 22], [21, 23], [22, 23]], 'x');
+
+  if (frame === 'drink') {
+    // el brazo del lado de la taza la sube a la boca; ojos cerrados mientras bebe
+    set(g, right, 'A');
+    const arm: [number, number][] = [];
+    for (const [x, y] of [[28, 22], [27, 21], [26, 20], [25, 19], [24, 19]] as [number, number][])
+      arm.push([x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]);
+    const inArm = new Set(arm.map(([x, y]) => `${x},${y}`));
+    for (const [x, y] of arm)
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k = `${x + dx},${y + dy}`;
+        if (!inArm.has(k) && y + dy >= 18) g[y + dy][x + dx] = 'k';
+      }
+    set(g, arm, 't');
+    rect(g, 17, 15, 22, 20, 'W');                       // taza (más grande que la boca)
+    set(g, row(18, 21, 17), 'R');
+    set(g, [[23, 16], [24, 17], [23, 18]], 'k');        // asa
+    set(g, [[23, 17], [24, 18], [23, 19], [24, 19]], 's'); // mano sujetando el asa
+    for (const cx of [18, 25]) { g[13][cx] = 's'; set(g, row(cx - 1, cx + 1, 14), 'e'); }
+  } else {
+    // taza sobre el escritorio
+    rect(g, 33, 23, 36, 27, 'W');
+    set(g, [[34, 25], [35, 25]], 'R');
+    set(g, [[37, 24], [38, 25], [37, 26]], 'k');
+  }
+
+  // escritorio y patas; base de la silla
+  rect(g, 0, 28, 43, 31, 'D');
+  set(g, row(1, 42, 30), 'B');
+  rect(g, 2, 32, 5, 35, 'D');
+  rect(g, 38, 32, 41, 35, 'D');
+  rect(g, 20, 32, 23, 34, 'A');
+  set(g, row(16, 27, 35), 'k');
+  return g;
+}
+
+const toPaths = (g: Grid) => gridToPaths(g.map((r) => r.join('')), PAL);
+const frames = { typeA: toPaths(compose('typeA')), typeB: toPaths(compose('typeB')), drink: toPaths(compose('drink')) };
+const vb = `0 0 ${W} ${H}`;
+---
+
+<div class="desk">
+  <p class="bubble" aria-hidden="true">
+    <span class="say-code">{bubble}</span>
+    <span class="say-coffee">{coffee}</span>
+  </p>
+  <button class="desk-btn" type="button" data-quip aria-label="Zahir programando en su laptop (clic para una frase)">
+    <span class="frames">
+      <span class="typing">
+        <svg class="f f-a" viewBox={vb} shape-rendering="crispEdges">{frames.typeA.map((p) => <path d={p.d} fill={p.fill} />)}</svg>
+        <svg class="f f-b" viewBox={vb} shape-rendering="crispEdges">{frames.typeB.map((p) => <path d={p.d} fill={p.fill} />)}</svg>
+        <svg class="steam" viewBox={vb} shape-rendering="crispEdges">
+          <path class="s1" d="M34 20h1v1h-1zM35 21h1v1h-1zM34 22h1v1h-1z" />
+          <path class="s2" d="M35 20h1v1h-1zM34 21h1v1h-1zM35 22h1v1h-1z" />
+        </svg>
+      </span>
+      <svg class="f drinking" viewBox={vb} shape-rendering="crispEdges">{frames.drink.map((p) => <path d={p.d} fill={p.fill} />)}</svg>
+    </span>
+  </button>
+  <PixelProp name="penguin" scale={5} class="desk-penguin" />
+</div>
+
+<style>
+  .desk { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .desk-btn { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; }
+  .frames { position: relative; display: block; width: clamp(240px, 26vw, 330px); aspect-ratio: 44 / 36; }
+  .f, .steam, .typing { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .steam { fill: color-mix(in srgb, var(--text-muted) 80%, transparent); }
+
+  /* bucle de 12 s: teclea (0-68 %), toma café (68-92 %) y vuelve a teclear */
+  .typing { animation: phase-type 12s steps(1) infinite; }
+  .drinking { opacity: 0; animation: phase-drink 12s steps(1) infinite; }
+  @keyframes phase-type { 0% { opacity: 1; } 68% { opacity: 0; } 92% { opacity: 1; } }
+  @keyframes phase-drink { 0% { opacity: 0; } 68% { opacity: 1; } 92% { opacity: 0; } }
+  /* tecleo: alterna las manos */
+  .f-b { opacity: 0; }
+  .f-a { animation: key 0.32s steps(1) infinite; }
+  .f-b { animation: key 0.32s steps(1) infinite reverse; }
+  @keyframes key { 0% { opacity: 1; } 50% { opacity: 0; } }
+  .s2 { opacity: 0; }
+  .s1 { animation: key 0.8s steps(1) infinite; }
+  .s2 { animation: key 0.8s steps(1) infinite reverse; }
+
+  /* globo: cambia de texto según la fase */
+  .bubble {
+    position: relative; display: grid; margin: 0 0 0.75rem; padding: 0.6rem 0.9rem;
+    font-family: var(--font-title); font-size: 0.6875rem; color: var(--c-ink); line-height: 1.4;
+    background: var(--c-white); border: var(--px) solid var(--c-ink);
+  }
+  .bubble > span { grid-area: 1 / 1; text-align: center; }
+  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 8px; height: 8px; background: var(--c-white); border: var(--px) solid var(--c-ink); border-top: 0; border-left: 0; transform: translateX(-50%) rotate(45deg); }
+  .say-coffee { opacity: 0; animation: phase-drink 12s steps(1) infinite; }
+  .say-code { animation: phase-type 12s steps(1) infinite; }
+
+  .desk :global(.desk-penguin) { position: absolute; left: -56px; bottom: 0; animation: idle 1.8s steps(2) infinite; }
+  @media (max-width: 860px) { .desk :global(.desk-penguin) { display: none; } }
+</style>

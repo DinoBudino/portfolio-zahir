@@ -527,18 +527,19 @@ const nav = [
     'font: bold 14px monospace; color: #ffcd75; background: #1a1c2c; padding: 4px 8px;', 'font: 12px monospace;');
 
   // ---- Easter egg: el personaje salta y suelta una frase de programador ----
-  const player = document.getElementById('player');
-  const quips = ['Hello, World!', 'git push', '200 OK', '¡Compila!', 'sudo saltar', 'while (true)', 'console.log("hola")'];
-  let quip = 0;
-  player?.addEventListener('click', () => {
-    if (player.classList.contains('jump')) return;
-    player.classList.add('jump');
-    blip([523, 784, 1046]);
-    const pop = document.createElement('span');
-    pop.className = 'xp-pop';
-    pop.textContent = quips[quip++ % quips.length];
-    player.parentElement!.appendChild(pop);
-    setTimeout(() => { player.classList.remove('jump'); pop.remove(); }, 900);
+  // De día el personaje salta; de noche (sentado programando) solo suelta la frase
+  document.querySelectorAll<HTMLElement>('[data-quip]').forEach((el) => {
+    el.addEventListener('click', () => {
+      if (el.classList.contains('jump')) return;
+      const jumps = el.id === 'player';
+      if (jumps) el.classList.add('jump');
+      blip([523, 784, 1046]);
+      const pop = document.createElement('span');
+      pop.className = 'xp-pop';
+      pop.textContent = quips[quip++ % quips.length];
+      el.parentElement!.appendChild(pop);
+      setTimeout(() => { el.classList.remove('jump'); pop.remove(); }, 900);
+    });
   });
 
   // ---- Texto de diálogo que se escribe solo ----

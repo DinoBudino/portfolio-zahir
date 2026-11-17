@@ -2,11 +2,11 @@
 /**
  * Escenario de la portada: personaje + utilería que cambia con el modo.
  *  - Día: clínica con cruz de salud.
- *  - Noche: escritorio con laptop (código en pantalla) y taza.
+ *  - Noche: escena sentada programando en la laptop (ver DeskScene).
  * Todo dibujado desde cuadrículas de texto (1 carácter = 1 píxel).
  */
 import PixelSprite from './PixelSprite.astro';
-import PixelProp from './PixelProp.astro';
+import DeskScene from './DeskScene.astro';
 import { gridToPaths } from '../lib/pixels';
 
 interface Props {
@@ -47,53 +47,19 @@ const clinic = {
   ],
 };
 
-const room = {
-  pal: { k: '#1a1c2c', M: '#94b0c2', m: '#566c86', S: '#0c0e1f', s: '#73eff7', g: '#a7f070', D: '#6b4a3a', d: '#5a3d30', C: '#566c86', c: '#ef7d57', w: '#c9d4dc' } as Record<string, string>,
-  grid: [
-    '....................................',
-    '....................................',
-    '....................................',
-    '....................................',
-    '...........kkkkkkkkkkkkkk...........',
-    '...........kMMMMMMMMMMMMk...........',
-    '...........kMssSSSSSSSSMk...........',
-    '...........kMSggggSSSSSMk...........',
-    '...........kMSgcccSSSSSMk...........',
-    '....kkkk...kMSgSSSSSSSSMk...........',
-    '....kcckk.kkkkkkkkkkkkkkkk.........',
-    '....kcck..kMwMwMwMwMwMwMwk.........',
-    'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-    'kDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDk',
-    'kddddddddddddddddddddddddddddddddddk',
-    'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-    '.kDk............................kDk.',
-    '.kDk............................kDk.',
-    '.kDk............................kDk.',
-    '.kDk............................kDk.',
-    '.kDk............................kDk.',
-    '.kDk............................kDk.',
-    '.kkk............................kkk.',
-  ],
-};
 
 const clinicPaths = gridToPaths(clinic.grid, clinic.pal);
-const roomPaths = gridToPaths(room.grid, room.pal);
 ---
 
 <div class="stage">
   <svg class="prop prop-clinic when-day pixel" viewBox={`0 0 ${clinic.grid[0].length} ${clinic.grid.length}`} shape-rendering="crispEdges" aria-hidden="true">
     {clinicPaths.map((p) => <path d={p.d} fill={p.fill} />)}
   </svg>
-  <svg class="prop prop-room when-night pixel" viewBox={`0 0 ${room.grid[0].length} ${room.grid.length}`} shape-rendering="crispEdges" aria-hidden="true">
-    {roomPaths.map((p) => <path d={p.d} fill={p.fill} />)}
-    <rect class="screen-blink" x="18" y="8" width="1" height="1" fill="#ffcd75" />
-  </svg>
+  <div class="when-night"><DeskScene bubble={bubbleNight} /></div>
 
-  <div class="when-night hero-penguin"><PixelProp name="penguin" scale={5} /></div>
-
-  <div class="player">
-    <p class="bubble" aria-hidden="true"><span class="when-day">{bubbleDay}</span><span class="when-night">{bubbleNight}</span></p>
-    <button class="player-btn" id="player" type="button" aria-label="Hacer saltar al personaje">
+  <div class="player when-day">
+    <p class="bubble" aria-hidden="true">{bubbleDay}</p>
+    <button class="player-btn" id="player" type="button" data-quip aria-label="Hacer saltar al personaje">
       <PixelSprite size={216} />
     </button>
     <span class="shadow" aria-hidden="true"></span>
@@ -104,13 +70,8 @@ const roomPaths = gridToPaths(room.grid, room.pal);
   .stage { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 380px; }
   .prop { position: absolute; bottom: 0; height: auto; }
   .prop-clinic { width: clamp(190px, 24vw, 300px); left: 50%; transform: translateX(-112%); }
-  .prop-room { width: clamp(200px, 24vw, 288px); left: 50%; transform: translateX(-88%); bottom: 0; }
-  .screen-blink { animation: blink 1s steps(1) infinite; }
-  /* pingüino (Linux) junto al escritorio */
-  .hero-penguin { position: absolute; bottom: 0; left: calc(50% - clamp(200px, 24vw, 288px) * 0.88 - 72px); }
 
   .player { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
-  :global(:root[data-theme='dark']) .player { transform: translateX(34%); }
   .player-btn { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; animation: idle 1.2s steps(2) infinite; will-change: transform; }
   .player-btn :global(.sprite) { width: clamp(150px, 15vw, 216px); height: auto; }
   .player-btn:global(.jump) { animation: jump 0.6s steps(6); }
@@ -127,7 +88,7 @@ const roomPaths = gridToPaths(room.grid, room.pal);
   .bubble::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 8px; height: 8px; background: var(--c-white); border: var(--px) solid var(--c-ink); border-top: 0; border-left: 0; transform: translateX(-50%) rotate(45deg); }
   @keyframes bubble-in { from { opacity: 0; transform: scale(0.6); } }
   @keyframes bob { 50% { transform: translateY(-3px); } }
-  .player :global(.xp-pop) {
+  .stage :global(.xp-pop) {
     position: absolute; top: 2.5rem; font-family: var(--font-title); font-size: 0.7rem; color: var(--amber);
     text-shadow: 2px 2px 0 var(--c-ink); animation: pop-up 0.9s steps(9) forwards; pointer-events: none;
   }
@@ -135,8 +96,6 @@ const roomPaths = gridToPaths(room.grid, room.pal);
 
   @media (max-width: 860px) {
     .stage { min-height: 260px; }
-    .hero-penguin { display: none; }
-    .prop-clinic { width: 150px; transform: translateX(-100%); }
-    :global(:root[data-theme='dark']) .player { transform: translateX(30%); }
-  }
+      .prop-clinic { width: 150px; transform: translateX(-100%); }
+    }
 </style>
