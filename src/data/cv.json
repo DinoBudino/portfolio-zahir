@@ -2,11 +2,11 @@
   "basics": {
     "name": "Zahir Aredo",
     "fullName": "Zahir Mauricio Aredo Vejarano",
-    "label": "Team Leader · Ingeniero de Software",
-    "tagline": "Construyo software para el sector salud. Fuera del trabajo, hackatones y proyectos personales.",
+    "label": "Backend Developer · Team Leader",
+    "tagline": "Construyo backends con .NET y Java: APIs REST, integraciones entre sistemas y bases de datos SQL. Fuera del trabajo, hackatones y proyectos personales.",
     "location": "Trujillo, Perú",
     "email": "zaredov1@gmail.com",
-    "summary": "Egresado de Ingeniería de Computación y Sistemas con más de 3 años de experiencia práctica en desarrollo de software y más de 2 años de experiencia profesional. Me especializo en sistemas para el sector salud (HIS y RIS) e integraciones PACS mediante APIs REST y HL7. Hoy combino el liderazgo de un equipo de ingenieros con el desarrollo: programo módulos e integraciones, reviso código y diseño soluciones técnicas. Fuera del trabajo, participo en hackatones con mi equipo Neuroa.",
+    "summary": "Ingeniero de Software backend, egresado de Ingeniería de Computación y Sistemas, con más de 3 años de experiencia práctica en desarrollo y más de 2 años de experiencia profesional. Trabajo sobre todo con C#, ASP.NET y SQL Server en Azure, y antes con Java y Spring Boot. Diseño APIs REST, integro sistemas externos (HL7, PACS), optimizo consultas SQL y me encargo de despliegues en la nube. Hoy combino el liderazgo de un equipo de ingenieros con el desarrollo: programo módulos e integraciones, reviso código y diseño soluciones técnicas. Fuera del trabajo, participo en hackatones con mi equipo Neuroa.",
     "profiles": [
       {
         "network": "LinkedIn",
@@ -20,7 +20,7 @@
     "stats": [
       {
         "label": "Cargo",
-        "value": "Team Leader · Ingeniero de Software"
+        "value": "Backend Developer · Team Leader"
       },
       {
         "label": "Empresa",
@@ -28,7 +28,7 @@
       },
       {
         "label": "Especialidad",
-        "value": "Healthcare IT · HIS / RIS / HL7"
+        "value": "Backend · APIs REST · integraciones"
       },
       {
         "label": "Equipo de hackatón",
@@ -44,7 +44,29 @@
       }
     ],
     "cv": "/cv/CV-Zahir-Aredo.pdf",
-    "cvTodo": "TODO: copiar el PDF público del CV a public/cv/CV-Zahir-Aredo.pdf (el botón 'Descargar CV' se muestra solo cuando el archivo existe)."
+    "cvTodo": "TODO: copiar el PDF público del CV a public/cv/CV-Zahir-Aredo.pdf (el botón 'Descargar CV' se muestra solo cuando el archivo existe).",
+    "strengths": [
+      {
+        "icon": "sword",
+        "title": "Backend .NET y Java",
+        "text": "Módulos con C#, ASP.NET MVC y Entity Framework; antes, APIs con Java y Spring Boot."
+      },
+      {
+        "icon": "cross",
+        "title": "Integración de sistemas",
+        "text": "APIs REST y HL7 con plataformas externas como EDEN PACS e IMEXHS."
+      },
+      {
+        "icon": "chart",
+        "title": "Datos y rendimiento",
+        "text": "Consultas SQL optimizadas con proyecciones y paginación; caché con Redis."
+      },
+      {
+        "icon": "cloud",
+        "title": "Cloud y despliegue",
+        "text": "Azure App Service, Azure SQL, Blob Storage y Application Insights; Docker."
+      }
+    ]
   },
   "work": [
     {
@@ -55,10 +77,10 @@
       "location": "Trujillo, Perú",
       "levelUp": true,
       "highlights": [
-        "Desarrollo y mantengo funcionalidades y módulos para sistemas HIS y RIS con C#, ASP.NET MVC, Entity Framework, JavaScript y SQL Server.",
+        "Desarrollo el backend de módulos HIS y RIS con C#, ASP.NET MVC, Entity Framework y SQL Server, además de su capa web en JavaScript.",
         "Lidero un equipo de ingenieros de software: asignación de tareas, seguimiento de avances, Daily Scrum y revisión de código.",
         "Analizo requerimientos e incidencias y diseño soluciones técnicas para optimizar procesos, lógica de negocio y consultas SQL.",
-        "Coordino y desarrollo integraciones con sistemas externos mediante APIs REST y HL7, incluyendo plataformas PACS como EDEN PACS e IMEXHS, y actualmente con un hospital privado.",
+        "Diseño y desarrollo integraciones con sistemas externos mediante APIs REST y HL7, incluyendo plataformas PACS como EDEN PACS e IMEXHS, y actualmente con un hospital privado.",
         "Gestiono despliegues y operación en Microsoft Azure: App Service, Azure SQL Database, Blob Storage y Application Insights.",
         "Lideré la planificación de un proyecto de analítica para DPI del Perú, coordinando a un analista y un desarrollador en requerimientos, indicadores, arquitectura y análisis de datos."
       ],
@@ -70,10 +92,9 @@
         "HL7",
         "Azure"
       ],
-      "health": true,
       "win": {
         "metric": null,
-        "label": "Lidero el equipo y sigo desarrollando: módulos HIS/RIS, integraciones HL7 y revisión de código"
+        "label": "Lidero el equipo y sigo en el backend: APIs, integraciones HL7 y revisión de código"
       }
     },
     {
@@ -97,7 +118,6 @@
         "Azure SQL",
         "Azure DevOps"
       ],
-      "health": true,
       "win": {
         "metric": "15 meses",
         "label": "para pasar de Ingeniero Junior a Team Leader"
@@ -110,10 +130,10 @@
       "end": "2025-01",
       "location": "Trujillo, Perú",
       "highlights": [
-        "Formé parte de un equipo Scrum en el desarrollo del sistema de gestión terapéutico.",
-        "Contribuí en una API REST monolítica con Java y Spring Boot y en interfaces con Angular y TypeScript.",
+        "Desarrollé endpoints de una API REST monolítica con Java y Spring Boot e interfaces con Angular y TypeScript.",
+        "Colaboré en la implementación de una caché con Redis para mejorar el rendimiento de la API.",
         "Participé en la configuración de la infraestructura con Docker.",
-        "Colaboré en la implementación de una caché con Redis para mejorar el rendimiento."
+        "Formé parte de un equipo Scrum en el desarrollo del sistema de gestión terapéutico."
       ],
       "tags": [
         "Java",
@@ -122,7 +142,6 @@
         "Docker",
         "Redis"
       ],
-      "health": true,
       "win": {
         "metric": null,
         "label": "Caché con Redis para mejorar el rendimiento de la API del sistema terapéutico",
@@ -248,27 +267,46 @@
   ],
   "skillTrees": [
     {
-      "name": ".NET",
+      "name": "Backend .NET",
       "icon": "sword",
       "skills": [
         "C#",
         "ASP.NET MVC",
         "Entity Framework",
-        "Razor",
-        "jQuery",
-        "Bootstrap"
+        "APIs REST"
       ]
     },
     {
-      "name": "Healthcare IT",
+      "name": "Backend Java",
+      "icon": "shield",
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "JWT",
+        "JUnit",
+        "Microservicios"
+      ]
+    },
+    {
+      "name": "Bases de datos",
+      "icon": "chart",
+      "skills": [
+        "SQL Server",
+        "Azure SQL",
+        "MySQL",
+        "Redis"
+      ]
+    },
+    {
+      "name": "Integraciones",
       "icon": "cross",
       "skills": [
-        "HIS",
-        "RIS",
-        "PACS",
         "HL7",
+        "APIs REST",
+        "PACS",
         "EDEN PACS",
-        "IMEXHS"
+        "IMEXHS",
+        "HIS / RIS"
       ]
     },
     {
@@ -280,34 +318,29 @@
         "Blob Storage",
         "Application Insights",
         "Azure DevOps",
+        "GitHub Actions",
         "Docker",
+        "Terraform",
         "Git"
       ]
     },
     {
-      "name": "Datos",
-      "icon": "chart",
+      "name": "Python y datos",
+      "icon": "bolt",
       "skills": [
-        "SQL Server",
-        "Azure SQL",
         "Python",
-        "Machine Learning",
-        "REST APIs"
-      ]
-    },
-    {
-      "name": "Java",
-      "icon": "shield",
-      "skills": [
-        "Java",
-        "Spring Boot",
-        "Redis"
+        "FastAPI",
+        "PyTorch",
+        "Machine Learning"
       ]
     },
     {
       "name": "Frontend",
       "icon": "code",
       "skills": [
+        "JavaScript",
+        "jQuery",
+        "Razor",
         "Angular",
         "TypeScript",
         "React",
@@ -327,13 +360,13 @@
   ],
   "hero": {
     "day": {
-      "kicker": "Software para el sector salud",
+      "kicker": "Backend Developer · .NET y Java",
       "bubble": "¡Hola! Soy Zahir"
     },
     "night": {
       "kicker": "Proyectos personales"
     },
-    "headline": "Construyo software que conecta hospitales, clínicas y sistemas de imágenes médicas.",
+    "headline": "Construyo backends que conectan sistemas: APIs REST, integraciones HL7 y datos en SQL Server y Azure.",
     "tiles": [
       {
         "id": "lead",
@@ -341,9 +374,9 @@
         "label": "Intellicare Perú · liderazgo y desarrollo"
       },
       {
-        "id": "health",
-        "value": "+{healthYears} años",
-        "label": "en software de salud (HIS · RIS · PACS)"
+        "id": "backend",
+        "value": "+{years} años",
+        "label": "de experiencia profesional en backend (.NET y Java)"
       },
       {
         "id": "nasa",
@@ -363,7 +396,7 @@
     "wins": [
       {
         "metric": "Team Leader",
-        "label": "en Intellicare Perú, sin dejar de desarrollar: módulos HIS/RIS, integraciones y revisión de código"
+        "label": "en Intellicare Perú, sin dejar el backend: APIs, integraciones HL7 y revisión de código"
       },
       {
         "metric": "15 meses",
@@ -380,14 +413,14 @@
       "ASP.NET MVC",
       "Entity Framework",
       "SQL Server",
-      "Azure",
-      "HL7",
       "REST APIs",
-      "JavaScript",
+      "HL7",
+      "Azure",
       "Java",
       "Spring Boot",
-      "Angular",
-      "Docker"
+      "Redis",
+      "Docker",
+      "JavaScript"
     ]
   },
   "mainSkills": {
@@ -403,7 +436,7 @@
         "name": "C# · ASP.NET MVC",
         "icon": "sword",
         "level": 3,
-        "evidence": "Módulos HIS y RIS en producción en Intellicare (desde feb 2025)"
+        "evidence": "Backend de módulos HIS y RIS en producción en Intellicare (desde feb 2025)"
       },
       {
         "name": "SQL Server · Azure SQL",
@@ -412,10 +445,10 @@
         "evidence": "Optimización de consultas, proyecciones y paginación con altos volúmenes"
       },
       {
-        "name": "Integraciones HL7 / PACS",
+        "name": "Integraciones REST / HL7",
         "icon": "cross",
         "level": 2,
-        "evidence": "APIs REST y HL7 con EDEN PACS e IMEXHS"
+        "evidence": "APIs REST y HL7 con PACS como EDEN PACS e IMEXHS"
       },
       {
         "name": "Microsoft Azure",

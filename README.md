@@ -1,6 +1,6 @@
 # Portafolio de Zahir Aredo
 
-Portafolio personal en pixel art de Zahir Mauricio Aredo Vejarano, Team Leader e Ingeniero de Software en el sector salud (Trujillo, Perú). Está disponible en español (`/`) y en inglés (`/en/`).
+Portafolio personal en pixel art de Zahir Mauricio Aredo Vejarano, Backend Developer (.NET y Java) y Team Leader (Trujillo, Perú). Está disponible en español (`/`) y en inglés (`/en/`).
 
 Es un sitio estático hecho con [Astro](https://astro.build). No usa frameworks de interfaz ni librerías de animación: todas las ilustraciones son SVG generados a partir de cuadrículas de texto, y las animaciones usan solo CSS.
 
