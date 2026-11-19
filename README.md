@@ -7,6 +7,7 @@ Es un sitio estático hecho con [Astro](https://astro.build). No usa frameworks 
 ## Características
 
 - **Modo TRABAJO / PROYECTOS:** el interruptor de la portada cambia entre día y noche y cambia la escena. De día, el chibi está frente a la clínica; de noche, programa en una cabaña con chimenea. También reordena las secciones: de noche, Proyectos va antes que Experiencia. Por defecto se abre de noche, más cómoda para la vista; si el visitante cambia de modo, se recuerda.
+- **Páginas de proyecto:** cada proyecto tiene su página completa en `/proyectos/<slug>/` (y `/en/proyectos/<slug>/`): resumen, qué se construyó, resultados, galería con visor de imágenes, tecnologías y enlaces a los demás proyectos. Incluye un caso profesional del backend en Intellicare con un esquema del stack.
 - **Vista resumida:** un resumen de 30 segundos para reclutadores, con diseño sobrio y sin escenas.
 - **Bilingüe:** el selector ES | EN abre la otra versión en la sección que se está viendo.
 - **Escenas por sección ("biomas"):** el pasillo de clínica con el chibi caminando a Radiología, el espacio, el taller y el campamento.
@@ -47,9 +48,11 @@ Cada push a `main` se despliega automáticamente.
 src/
 ├── pages/
 │   ├── index.astro          # versión en español (/)
-│   └── en/index.astro       # versión en inglés (/en/)
+│   ├── proyectos/[slug].astro  # páginas de proyecto en español
+│   └── en/                  # versión en inglés (/en/ y /en/proyectos/<slug>/)
 ├── components/
 │   ├── Portfolio.astro      # la página completa; recibe el idioma de Astro.currentLocale
+│   ├── ProjectPage.astro    # página completa de un proyecto (datos en cv.json → cases)
 │   ├── HeroScene.astro      # paisaje de la portada (cielo, montañas, ciudad, estrellas)
 │   ├── HeroStage.astro      # escena de día: clínica + chibi
 │   ├── DeskScene.astro      # escena de noche: cabaña con el chibi programando
@@ -71,7 +74,7 @@ src/
 └── styles/global.css        # tokens de color (día/noche), tipografía y componentes base
 public/
 ├── certs/                   # certificados (WebP)
-└── media/                   # video de Cosmic Mail y fotos
+└── media/                   # video de Cosmic Mail, fotos y projects/<slug>/ (galerías)
 ```
 
 ## Editar el contenido
@@ -80,6 +83,7 @@ public/
 - **Textos de la interfaz:** botones, títulos de sección, etiquetas para lectores de pantalla y nombres de meses están en `src/i18n/ui.ts`.
 - **El chibi:** se dibuja desde `src/data/sprite.json`, donde cada carácter es un píxel y la paleta define los colores. Las escenas toman de `meta` las posiciones de manos, ojos y hombros, así que se adaptan si cambia el sprite.
 - **Colores:** los tokens están en `src/styles/global.css`, con un bloque para el día y otro para la noche. El color de acción (coral) es `--amber`.
+- **Páginas de proyecto:** el contenido está en `cases` dentro de los JSON. Las imágenes de la galería van en `public/media/projects/<slug>/` (WebP, 1280 px de ancho) y se listan en `gallery`.
 - **Certificados e imágenes:** van en `public/certs/` o `public/media/`, en WebP, y se enlazan desde `achievements[].image` en los JSON.
 
 ## Pendientes
@@ -89,7 +93,10 @@ Los datos que faltan están marcados con `TODO` en `src/data/cv.json`:
 - [ ] Copiar el CV en PDF a `public/cv/CV-Zahir-Aredo.pdf`. El botón "Descargar CV" aparece solo cuando el archivo existe.
 - [ ] Confirmar los niveles de las habilidades principales.
 - [ ] Añadir métricas de Intellicare y de PLENAMENTE.
-- [ ] Reemplazar las ilustraciones de los proyectos de startup por capturas reales.
+- [ ] Reemplazar las ilustraciones de los proyectos de startup por capturas reales (también para sus páginas de proyecto).
+- [ ] Añadir capturas de la interfaz web de ITEL.
+- [ ] Detallar qué partes de Cosmic Mail desarrollaste dentro del equipo.
+- [ ] Añadir una foto personal, si quieres mostrarla.
 
 ## Créditos
 

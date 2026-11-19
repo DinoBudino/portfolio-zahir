@@ -1,0 +1,336 @@
+---
+/**
+ * Página completa de un proyecto (/proyectos/<slug>/ y /en/proyectos/<slug>/).
+ * El contenido sale de cv.json → cases (es) y cv.en.json → cases (en).
+ * Los campos *Todo de cada caso son pendientes para completar: no se muestran en la página.
+ */
+import Layout from '../layouts/Layout.astro';
+import PixelIcon from './PixelIcon.astro';
+import ProjectArt from './ProjectArt.astro';
+import { getLang, getCv, useT, homePath } from '../i18n/ui';
+
+interface Props { slug: string }
+
+interface Case {
+  slug: string; icon: string; color: string; kind: string; title: string; subtitle: string;
+  info: [string, string][]; cover: 'video' | 'flow' | 'arch' | 'art'; art?: string;
+  flow?: string[]; arch?: { layer: string; items: string[] }[]; flowCaption?: string;
+  intro: string[]; featuresTitle: string; features: string[];
+  metrics?: [string, string][]; note?: string;
+  gallery?: { src: string; caption: string; w: number; h: number; paper?: boolean }[]; galleryNote?: string;
+  tags: string[]; links: { demo?: string; repo?: string };
+}
+
+const lang = getLang(Astro.currentLocale);
+const t = useT(lang);
+const cv = getCv(lang);
+const cases = cv.cases as unknown as Case[];
+const c = cases.find((x) => x.slug === Astro.props.slug)!;
+const others = cases.filter((x) => x.slug !== c.slug);
+const caseUrl = (l: 'es' | 'en', slug: string) => `${homePath(l)}proyectos/${slug}/`;
+const home = homePath(lang);
+---
+
+<Layout
+  title={`${c.title} · ${cv.basics.name}`}
+  description={c.subtitle}
+  lang={lang}
+  alternates={{ es: caseUrl('es', c.slug), en: caseUrl('en', c.slug) }}
+>
+  <header class="cs-top">
+    <div class="container cs-top-inner">
+      <a class="cs-back" href={`${home}#proyectos`}><span aria-hidden="true">◀</span> {t.backToPortfolio}</a>
+      <a class="cs-logo" href={home} aria-label={`${cv.basics.name}, ${t.goHome}`}>
+        <span class="cs-badge" aria-hidden="true">ZA</span>
+        <span class="cs-name" aria-hidden="true">{cv.basics.name}</span>
+      </a>
+      <div class="cs-controls">
+        <div class="cs-lang" role="group" aria-label={t.langLabel}>
+          {(['es', 'en'] as const).map((l) =>
+            l === lang ? (
+              <span aria-current="page" lang={l}>{l.toUpperCase()}</span>
+            ) : (
+              <a href={caseUrl(l, c.slug)} hreflang={l} lang={l} aria-label={l === 'en' ? 'Read in English' : 'Ver en español'}>{l.toUpperCase()}</a>
+            ),
+          )}
+        </div>
+        <button class="cs-theme" type="button" id="cs-theme" aria-label={t.themeToggle} title={t.themeToggle}>
+          <span class="when-night"><PixelIcon name="moon" size={18} /></span>
+          <span class="when-day"><PixelIcon name="sun" size={18} /></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" style={`--case:${c.color}`}>
+    <!-- ============ CABECERA ============ -->
+    <section class="cs-hero">
+      <div class="container cs-hero-grid">
+        <div class="cs-intro">
+          <p class="cs-kind"><PixelIcon name={c.icon} size={16} /> {c.kind}</p>
+          <h1>{c.title}</h1>
+          <p class="cs-sub">{c.subtitle}</p>
+          <dl class="cs-info">
+            {c.info.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+          {(c.links.demo || c.links.repo) && (
+            <div class="cs-actions">
+              {c.links.demo && <a class="btn" href={c.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}<span class="sr-only"> {t.newTab}</span></a>}
+              {c.links.repo && <a class="btn alt" href={c.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}<span class="sr-only"> {t.newTab}</span></a>}
+            </div>
+          )}
+        </div>
+
+        <div class="cs-cover">
+          {c.cover === 'video' && (
+            <div class="cs-screen">
+              <video id="cs-video" muted loop playsinline preload="metadata" width="1280" height="720"
+                poster="/media/cosmic-mail-poster.webp" aria-label={t.videoLabel}>
+                <source src="/media/cosmic-mail.webm" type="video/webm" />
+                <source src="/media/cosmic-mail.mp4" type="video/mp4" />
+              </video>
+            </div>
+          )}
+          {c.cover === 'flow' && c.flow && (
+            <figure class="cs-diagram">
+              <p class="cs-diagram-title">{t.caseHowItWorks}</p>
+              <ol class="cs-flow">{c.flow.map((s, k) => <li style={`--k:${k}`}>{s}</li>)}</ol>
+              {c.flowCaption && <figcaption>{c.flowCaption}</figcaption>}
+            </figure>
+          )}
+          {c.cover === 'arch' && c.arch && (
+            <figure class="cs-diagram">
+              <p class="cs-diagram-title">{t.caseHowItWorks}</p>
+              <ol class="cs-arch">
+                {c.arch.map((row, k) => (
+                  <li style={`--k:${k}`}>
+                    <span class="cs-layer">{row.layer}</span>
+                    <ul>{row.items.map((it) => <li>{it}</li>)}</ul>
+                  </li>
+                ))}
+              </ol>
+              {c.flowCaption && <figcaption>{c.flowCaption} {c.galleryNote}</figcaption>}
+            </figure>
+          )}
+          {c.cover === 'art' && (
+            <div class="cs-art" aria-hidden="true">
+              <div class="cs-art-bar"><span></span><span></span><span></span><em>{c.title}</em></div>
+              <div class="cs-art-body">{c.art && <ProjectArt name={c.art} />}</div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SOBRE EL PROYECTO ============ -->
+    <section class="cs-block band">
+      <div class="container cs-cols">
+        <div>
+          <h2 class="cs-h2">{t.caseAbout}</h2>
+          {c.intro.map((p) => <p class="cs-p">{p}</p>)}
+        </div>
+        <div>
+          <h2 class="cs-h2">{c.featuresTitle}</h2>
+          <ul class="cs-features">{c.features.map((f) => <li>{f}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    {c.metrics && (
+      <section class="cs-block">
+        <div class="container">
+          <h2 class="cs-h2">{t.caseResults}</h2>
+          <ul class="cs-metrics">{c.metrics.map(([v, l]) => <li><strong>{v}</strong><span>{l}</span></li>)}</ul>
+          {c.note && <p class="cs-note">{c.note}</p>}
+        </div>
+      </section>
+    )}
+
+    {/* sin capturas (p. ej., por confidencialidad) la nota va bajo el diagrama y no hay galería */}
+    {c.gallery?.length && (
+      <section class="cs-block">
+        <div class="container">
+          <h2 class="cs-h2">{t.caseGallery}</h2>
+          {c.gallery?.length ? (
+            <ul class:list={['cs-gallery', { single: c.gallery.length === 1 }]}>
+              {c.gallery.map((g) => (
+                <li>
+                  <figure>
+                    <button type="button" class:list={['cs-shot', { paper: g.paper }]} data-full={g.src} data-cap={g.caption} aria-label={`${t.openImage}: ${g.caption}`}>
+                      <img src={g.src} alt={g.caption} width={g.w} height={g.h} loading="lazy" decoding="async" />
+                    </button>
+                    <figcaption>{g.caption}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </section>
+    )}
+
+    <section class="cs-block">
+      <div class="container">
+        <h2 class="cs-h2">{t.caseStack}</h2>
+        <ul class="tags">{c.tags.map((tg) => <li class="tag">{tg}</li>)}</ul>
+      </div>
+    </section>
+
+    <!-- ============ MÁS PROYECTOS ============ -->
+    <section class="cs-block band">
+      <div class="container">
+        <h2 class="cs-h2">{t.caseMore}</h2>
+        <ul class="cs-more">
+          {others.map((o) => (
+            <li style={`--case:${o.color}`}>
+              <a href={caseUrl(lang, o.slug)}>
+                <span class="cs-more-icon"><PixelIcon name={o.icon} size={20} /></span>
+                <span class="cs-more-kind">{o.kind}</span>
+                <strong>{o.title}</strong>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="cs-bottom"><a class="btn alt" href={`${home}#proyectos`}><span aria-hidden="true">◀</span> {t.backToPortfolio}</a></p>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="cs-lightbox" id="cs-lightbox">
+    <form method="dialog"><button class="cs-close" aria-label={t.close}>✕</button></form>
+    <img alt="" />
+    <p></p>
+  </dialog>
+</Layout>
+
+<script>
+  const root = document.documentElement;
+  // Día / noche, con la misma preferencia guardada que la portada
+  document.getElementById('cs-theme')?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme-v2', next); } catch {}
+  });
+
+  // El video solo se reproduce si no se pidió reducir el movimiento
+  const video = document.getElementById('cs-video') as HTMLVideoElement | null;
+  if (video && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    video.play().catch(() => { video.controls = true; });
+  } else if (video) video.controls = true;
+
+  // Visor de imágenes
+  const box = document.getElementById('cs-lightbox') as HTMLDialogElement;
+  const img = box.querySelector('img')!;
+  const cap = box.querySelector('p')!;
+  document.querySelectorAll<HTMLButtonElement>('[data-full]').forEach((b) =>
+    b.addEventListener('click', () => {
+      img.src = b.dataset.full!;
+      img.alt = b.dataset.cap!;
+      cap.textContent = b.dataset.cap!;
+      box.classList.toggle('paper', b.classList.contains('paper'));
+      box.showModal();
+    }),
+  );
+  box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+</script>
+
+<style>
+  /* ============ BARRA SUPERIOR ============ */
+  .cs-top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: var(--px) solid var(--border); }
+  .cs-top-inner { display: flex; align-items: center; gap: var(--s-2); min-height: 60px; }
+  .cs-back { font-weight: 700; color: var(--text); text-decoration: none; font-size: var(--fs-meta); }
+  .cs-back:hover { color: var(--accent); }
+  .cs-logo { display: inline-flex; align-items: center; gap: 8px; margin-inline: auto; text-decoration: none; }
+  .cs-badge { font-family: var(--font-title); font-size: 0.625rem; padding: 5px 4px; background: var(--amber); color: var(--c-ink); border: 2px solid var(--c-ink); }
+  .cs-name { font-family: var(--font-title); font-size: 0.75rem; color: var(--accent-2); }
+  .cs-controls { display: flex; align-items: center; gap: 8px; }
+  .cs-lang { display: inline-flex; border: 2px solid var(--border); }
+  .cs-lang > * { font-family: var(--font-title); font-size: 0.625rem; padding: 7px 8px; color: var(--text); text-decoration: none; }
+  .cs-lang [aria-current] { background: var(--amber); color: var(--c-ink); }
+  .cs-lang a:hover { background: var(--surface-2); }
+  .cs-theme { display: inline-grid; place-items: center; width: 36px; height: 32px; background: var(--surface-2); color: var(--text); border: 2px solid var(--border); cursor: pointer; }
+  @media (max-width: 640px) { .cs-logo { display: none; } .cs-controls { margin-left: auto; } }
+
+  /* ============ CABECERA ============ */
+  .cs-hero { padding-block: var(--s-6) var(--s-7); }
+  .cs-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s-5); align-items: center; }
+  .cs-kind { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 var(--s-2); padding: 6px 10px; font-family: var(--font-title); font-size: var(--fs-pixel-ui); line-height: 1.4; color: var(--c-ink); background: var(--case); border: 2px solid var(--c-ink); }
+  h1 { margin: 0 0 var(--s-2); font-family: var(--font-title); font-weight: 400; font-size: clamp(1.25rem, 3vw, 2rem); line-height: 1.35; color: var(--text); }
+  .cs-sub { margin: 0 0 var(--s-3); font-size: 1.125rem; line-height: 1.6; color: var(--text-muted); }
+  .cs-info { margin: 0 0 var(--s-3); display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--s-1); }
+  .cs-info div { padding: 10px 12px; background: var(--surface); border: 2px solid var(--border); border-top: 5px solid var(--case); }
+  .cs-info dt { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+  .cs-info dd { margin: 2px 0 0; font-weight: 700; }
+  .cs-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  @media (max-width: 900px) { .cs-hero-grid { grid-template-columns: 1fr; } }
+
+  /* portada: video, diagrama o ilustración, siempre en un marco pixel */
+  .cs-screen, .cs-diagram, .cs-art { margin: 0; border: var(--px) solid var(--c-ink); box-shadow: 8px 8px 0 color-mix(in srgb, var(--c-ink) 55%, transparent); }
+  .cs-screen video { display: block; width: 100%; height: auto; background: #000; }
+  .cs-diagram { position: relative; padding: var(--s-4) var(--s-3) var(--s-3); background: #0c0e1f; color: #e6ebf7; overflow: hidden; }
+  .cs-diagram::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.18) 2px 3px); pointer-events: none; }
+  .cs-diagram-title { margin: 0 0 var(--s-3); font-family: var(--font-title); font-size: var(--fs-pixel-ui); color: var(--amber); }
+  .cs-diagram figcaption { margin-top: var(--s-3); font-size: var(--fs-meta); color: #aab3cf; }
+  .cs-flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+  .cs-flow li {
+    position: relative; padding: 10px 14px; background: #1e2340; border: 2px solid #3a4270; font-weight: 700;
+    animation: cs-lit 3.6s steps(1) calc(var(--k) * 0.6s) infinite;
+  }
+  .cs-flow li:not(:last-child)::after { content: '▼'; position: absolute; left: 50%; bottom: -21px; transform: translateX(-50%); font-size: 0.75rem; color: var(--amber); }
+  .cs-flow li:last-child { background: var(--case); color: var(--c-ink); border-color: var(--c-ink); }
+  @keyframes cs-lit { 0%, 16% { border-color: var(--amber); } 17%, 100% { border-color: #3a4270; } }
+  .cs-arch { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+  .cs-arch > li { display: grid; grid-template-columns: 120px 1fr; gap: var(--s-2); align-items: center; padding: 10px 12px; background: #1e2340; border: 2px solid #3a4270; border-left: 6px solid var(--case); }
+  .cs-layer { font-family: var(--font-title); font-size: 0.625rem; line-height: 1.5; color: var(--amber); }
+  .cs-arch ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .cs-arch ul li { padding: 3px 8px; font-size: var(--fs-chip); background: #0c0e1f; border: 2px solid #3a4270; }
+  @media (max-width: 520px) { .cs-arch > li { grid-template-columns: 1fr; } }
+  .cs-art { background: var(--surface); }
+  .cs-art-bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--surface-2); border-bottom: 2px solid var(--border); }
+  .cs-art-bar span { width: 10px; height: 10px; background: var(--border); }
+  .cs-art-bar em { margin-left: 8px; font-style: normal; font-size: var(--fs-chip); color: var(--text-muted); }
+  .cs-art-body { display: grid; place-items: center; aspect-ratio: 16 / 9; background: color-mix(in srgb, var(--case) 22%, var(--surface)); }
+  .cs-art-body :global(svg) { width: min(40%, 220px); height: auto; }
+
+  /* ============ BLOQUES ============ */
+  .cs-block { padding-block: var(--s-6); }
+  .cs-h2 { display: inline-block; margin: 0 0 var(--s-3); padding: 0.45rem 0.6rem; font-family: var(--font-title); font-weight: 400; font-size: var(--fs-pixel-ui); color: var(--c-ink); background: var(--accent-2); box-shadow: var(--px) var(--px) 0 var(--border); }
+  .cs-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-5); }
+  @media (max-width: 900px) { .cs-cols { grid-template-columns: 1fr; } }
+  .cs-p { margin: 0 0 var(--s-2); font-size: 1.0625rem; line-height: 1.75; max-width: 65ch; }
+  .cs-features { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .cs-features li { position: relative; padding: 10px 12px 10px 38px; background: var(--surface); border: 2px solid var(--border); line-height: 1.55; }
+  .cs-features li::before { content: ''; position: absolute; left: 13px; top: 17px; width: 10px; height: 10px; background: var(--case); box-shadow: 0 0 0 2px var(--c-ink); }
+  .cs-metrics { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--s-2); }
+  .cs-metrics li { display: grid; gap: 6px; padding: var(--s-3); background: var(--surface); border: 3px solid var(--border); box-shadow: 4px 4px 0 color-mix(in srgb, var(--border) 60%, transparent); }
+  .cs-metrics strong { font-family: var(--font-title); font-weight: 400; font-size: 1.25rem; color: var(--accent); }
+  .cs-metrics span { color: var(--text-muted); font-size: var(--fs-meta); }
+  .cs-note { margin: var(--s-2) 0 0; color: var(--text-muted); font-size: var(--fs-meta); }
+
+  /* ============ GALERÍA ============ */
+  .cs-gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s-3); }
+  .cs-gallery.single { grid-template-columns: minmax(0, 420px); }
+  .cs-gallery figure { margin: 0; }
+  .cs-shot { display: block; width: 100%; padding: 0; background: var(--surface-2); border: var(--px) solid var(--c-ink); cursor: zoom-in; box-shadow: 5px 5px 0 color-mix(in srgb, var(--c-ink) 45%, transparent); }
+  .cs-shot.paper { padding: var(--s-2); background: #fff; }
+  .cs-shot img { display: block; width: 100%; height: auto; }
+  @media (hover: hover) { .cs-shot:hover { transform: translateY(-3px); } }
+  .cs-gallery figcaption { margin-top: 10px; font-size: var(--fs-meta); color: var(--text-muted); }
+
+  .cs-lightbox { max-width: min(1200px, 94vw); max-height: 92vh; padding: var(--s-2); background: var(--surface); color: var(--text); border: var(--px) solid var(--c-ink); }
+  .cs-lightbox::backdrop { background: rgba(7, 8, 15, 0.82); }
+  .cs-lightbox img { display: block; max-width: 100%; max-height: 78vh; margin-inline: auto; }
+  .cs-lightbox.paper img { background: #fff; padding: 8px; }
+  .cs-lightbox p { margin: 10px 0 0; text-align: center; color: var(--text-muted); }
+  .cs-lightbox form { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  .cs-close { width: 36px; height: 32px; background: var(--amber); color: var(--c-ink); border: 2px solid var(--c-ink); cursor: pointer; font-weight: 700; }
+
+  /* ============ MÁS PROYECTOS ============ */
+  .cs-more { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s-2); }
+  .cs-more a { display: grid; gap: 6px; height: 100%; padding: var(--s-3); text-decoration: none; color: var(--text); background: var(--surface); border: 3px solid var(--border); border-top: 6px solid var(--case); }
+  @media (hover: hover) { .cs-more a:hover { transform: translateY(-3px); border-color: var(--case); } }
+  .cs-more-icon { color: var(--case); }
+  .cs-more-kind { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+  .cs-more strong { font-size: 1.0625rem; line-height: 1.35; }
+  .cs-bottom { margin: var(--s-4) 0 0; text-align: center; }
+</style>

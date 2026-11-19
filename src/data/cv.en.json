@@ -94,7 +94,8 @@
       "win": {
         "metric": null,
         "label": "I lead the team and stay on the backend: APIs, HL7 integrations and code review"
-      }
+      },
+      "case": "intellicare"
     },
     {
       "company": "Intellicare Perú",
@@ -170,7 +171,8 @@
         "repo": "https://github.com/DinoBudino/Cosmic-Mail"
       },
       "icon": "rocket",
-      "color": "#3b5dc9"
+      "color": "#3b5dc9",
+      "case": "cosmic-mail"
     },
     {
       "name": "Pet care system",
@@ -195,7 +197,8 @@
         "Microservices",
         "CI/CD with GitHub Actions",
         "Infrastructure as code"
-      ]
+      ],
+      "case": "cuidado-de-mascotas"
     },
     {
       "name": "Recycling platform",
@@ -219,7 +222,8 @@
       "highlights": [
         "MVP in 4 months",
         "+30% reliability"
-      ]
+      ],
+      "case": "reciclaje"
     }
   ],
   "achievements": [
@@ -490,6 +494,376 @@
       "HuBERT",
       "BiLSTM + attention",
       "Per-subject prediction"
-    ]
-  }
+    ],
+    "case": "itel"
+  },
+  "cases": [
+    {
+      "slug": "itel",
+      "icon": "cap",
+      "color": "#41a6f6",
+      "kind": "Thesis project",
+      "title": "ITEL · identifying SLI from voice",
+      "subtitle": "A deep learning model served through a FastAPI API, with a web interface and Docker deployment.",
+      "info": [
+        [
+          "Status",
+          "2026 thesis"
+        ],
+        [
+          "Type",
+          "Research and ML backend"
+        ],
+        [
+          "University",
+          "UPAO"
+        ]
+      ],
+      "cover": "flow",
+      "flow": [
+        "Subject WAVs",
+        "RMS profile",
+        "HuBERT",
+        "Model",
+        "Subject aggregation",
+        "JSON"
+      ],
+      "flowCaption": "Inference flow: the API takes one or more recordings of a subject and returns a single prediction.",
+      "intro": [
+        "ITEL analyzes children’s voice recordings to estimate whether they show Specific Language Impairment (SLI) or typical development. It extracts representations with HuBERT, classifies them with a BiLSTM network with attention and returns a prediction per subject.",
+        "The repository separates research from product: applications (API and web), reusable packages, a model registry and research material. Research, evaluation and serving are separate stages, and only promoted models can be deployed."
+      ],
+      "featuresTitle": "The backend",
+      "features": [
+        "FastAPI API with GET /live, GET /ready, GET /v1/models and POST /v1/predictions/subject.",
+        "Real prediction progress through a streaming endpoint (POST /v1/predictions/subject/stream).",
+        "A shared preprocessing and HuBERT package so research and serving produce the same result.",
+        "Model registry with versioned manifests: artifacts and checksums are validated before serving.",
+        "On-disk cache of HuBERT representations and an in-memory LRU cache for new recordings.",
+        "Docker Compose for development and a production stack with Nginx as a proxy.",
+        "Privacy: datasets are never copied into the images and the sample library is off by default.",
+        "Experiment tracking with MLflow."
+      ],
+      "metrics": [
+        [
+          "0.97",
+          "subject-level AUC (LANNA, Czech)"
+        ],
+        [
+          "100%",
+          "subject-level sensitivity"
+        ],
+        [
+          "146",
+          "subjects evaluated (Czech and English)"
+        ],
+        [
+          "0.93",
+          "English AUC of the multilingual model"
+        ]
+      ],
+      "note": "A research support tool: it does not replace a clinical diagnosis.",
+      "gallery": [
+        {
+          "src": "/media/projects/itel/arquitectura.webp",
+          "caption": "Multilingual model flow, from recordings to a per-participant prediction (thesis figure).",
+          "w": 900,
+          "h": 1262,
+          "paper": true
+        }
+      ],
+      "galleryTodo": "TODO: añadir capturas de la interfaz web (Inicio, Predicción y Cómo funciona) en public/media/projects/itel/.",
+      "tags": [
+        "Python",
+        "FastAPI",
+        "PyTorch",
+        "HuBERT",
+        "scikit-learn",
+        "MLflow",
+        "Docker",
+        "Nginx",
+        "React"
+      ],
+      "links": {
+        "repo": "https://github.com/DinoBudino/ITEL/tree/dl-reset-lightweight"
+      }
+    },
+    {
+      "slug": "cosmic-mail",
+      "icon": "rocket",
+      "color": "#3b5dc9",
+      "kind": "Hackathon · NASA Space Apps Challenge 2026",
+      "title": "Cosmic Mail",
+      "subtitle": "A browser-based 3D exploration game about the stories of NASA’s historic explorers.",
+      "info": [
+        [
+          "Status",
+          "Awaiting results"
+        ],
+        [
+          "Team",
+          "Neuroa (4 people)"
+        ],
+        [
+          "Role",
+          "Developer"
+        ],
+        [
+          "Year",
+          "2026"
+        ]
+      ],
+      "cover": "video",
+      "intro": [
+        "Cosmic Mail is a 3D exploration game built as a team for the NASA Space Apps Challenge 2026. You travel to the Moon and Mars, scan real spacecraft (Surveyor 3, Apollo 11, Viking, Spirit and Opportunity) and deliver their lost memories back to Earth.",
+        "It runs in the browser with nothing to install. We built it with React, Three.js (React Three Fiber), TypeScript, Vite and Zustand."
+      ],
+      "featuresTitle": "What it includes",
+      "features": [
+        "3D exploration of the Moon and Mars with keyboard controls (WASD, run, interact and scanner).",
+        "A scanner for real spacecraft with data and images from NASA missions.",
+        "Stories for each explorer, edited by the team from NASA material.",
+        "Astronaut, PIP robot, spacecraft and cabin modelled by the team in Blender.",
+        "Robot sounds and chords synthesized by the team; PIP’s voice generated with text to speech.",
+        "Global state with Zustand and automated tests (npm test)."
+      ],
+      "contributionTodo": "TODO: detallar qué partes desarrollaste tú dentro del equipo.",
+      "gallery": [
+        {
+          "src": "/media/projects/cosmic-mail/1.webp",
+          "caption": "Main menu",
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "src": "/media/projects/cosmic-mail/2.webp",
+          "caption": "Cabin with PIP, the robot companion",
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "src": "/media/projects/cosmic-mail/3.webp",
+          "caption": "Lift-off to Mars",
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "src": "/media/projects/cosmic-mail/4.webp",
+          "caption": "Arriving at Gusev crater",
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "src": "/media/projects/cosmic-mail/5.webp",
+          "caption": "Scanning the Spirit rover",
+          "w": 1280,
+          "h": 720
+        }
+      ],
+      "tags": [
+        "React",
+        "Three.js",
+        "React Three Fiber",
+        "TypeScript",
+        "Vite",
+        "Zustand",
+        "Blender",
+        "Python"
+      ],
+      "links": {
+        "demo": "https://cosmicmail.neuroa.health",
+        "repo": "https://github.com/DinoBudino/Cosmic-Mail"
+      }
+    },
+    {
+      "slug": "intellicare",
+      "icon": "cross",
+      "color": "#38b764",
+      "kind": "Professional case",
+      "title": "Backend for HIS and RIS systems",
+      "subtitle": "Intellicare Perú · modules, integrations and Azure operations for clinical and radiology information systems.",
+      "info": [
+        [
+          "Status",
+          "Current"
+        ],
+        [
+          "Period",
+          "Feb 2025 – now"
+        ],
+        [
+          "Role",
+          "Junior → Team Leader"
+        ],
+        [
+          "Type",
+          "Backend and integrations"
+        ]
+      ],
+      "cover": "arch",
+      "arch": [
+        {
+          "layer": "Application",
+          "items": [
+            "ASP.NET MVC",
+            "C#",
+            "JavaScript"
+          ]
+        },
+        {
+          "layer": "Data",
+          "items": [
+            "Entity Framework",
+            "SQL Server",
+            "Azure SQL"
+          ]
+        },
+        {
+          "layer": "Integrations",
+          "items": [
+            "REST APIs",
+            "HL7",
+            "EDEN PACS",
+            "IMEXHS"
+          ]
+        },
+        {
+          "layer": "Cloud",
+          "items": [
+            "App Service",
+            "Blob Storage",
+            "Application Insights",
+            "Azure DevOps"
+          ]
+        }
+      ],
+      "flowCaption": "Simplified view of the stack, with no confidential client details.",
+      "intro": [
+        "At Intellicare Perú I build and maintain HIS (hospital information) and RIS (radiology) systems for clients such as DPI del Perú and Clínica Ricardo Palma. I joined as a Junior Software Engineer in February 2025 and have been Team Leader since May 2026, while still coding.",
+        "The work is mostly backend: business logic in C#, data access with Entity Framework and SQL Server, and integrations with external systems through REST APIs and HL7."
+      ],
+      "featuresTitle": "What I do",
+      "features": [
+        "I build HIS and RIS modules with C#, ASP.NET MVC, Entity Framework and SQL Server.",
+        "I design and build integrations through REST APIs and HL7 with PACS platforms such as EDEN PACS and IMEXHS, and currently with a private hospital.",
+        "Optimized queries and data access with projections and pagination for features handling large volumes of data.",
+        "Helped design JavaScript asset versioning and cache management to prevent inconsistencies after deployments.",
+        "I manage deployments and operations on Azure: App Service, Azure SQL Database, Blob Storage and Application Insights.",
+        "I lead a team of engineers: task assignment, Daily Scrum and code review."
+      ],
+      "metricsTodo": "TODO: añadir métricas (p. ej., % de mejora en consultas o nº de integraciones en producción).",
+      "galleryNote": "Screenshots of the system are not shown to protect client confidentiality.",
+      "tags": [
+        "C#",
+        "ASP.NET MVC",
+        "Entity Framework",
+        "SQL Server",
+        "HL7",
+        "REST APIs",
+        "Azure",
+        "Azure DevOps"
+      ],
+      "links": {}
+    },
+    {
+      "slug": "cuidado-de-mascotas",
+      "icon": "paw",
+      "color": "#ef7d57",
+      "kind": "University startup · UPAO",
+      "art": "paw",
+      "title": "Pet care system",
+      "subtitle": "Microservice architecture with Java and Spring Boot, CI/CD and infrastructure as code.",
+      "info": [
+        [
+          "Period",
+          "Apr – Aug 2024"
+        ],
+        [
+          "Role",
+          "Software Architect"
+        ],
+        [
+          "Type",
+          "University startup"
+        ]
+      ],
+      "cover": "art",
+      "intro": [
+        "As Software Architect I designed the microservice architecture with Java, Spring Boot and serverless patterns, the CI/CD pipelines with GitHub Actions and Docker, and the infrastructure as code with Terraform."
+      ],
+      "featuresTitle": "What I did",
+      "features": [
+        "Microservice architecture with Java and Spring Boot.",
+        "Serverless patterns.",
+        "CI/CD pipelines with GitHub Actions and Docker.",
+        "Infrastructure as code with Terraform."
+      ],
+      "galleryTodo": "TODO: añadir capturas reales del proyecto (WebP, ancho 1280px) en public/media/projects/cuidado-de-mascotas/.",
+      "tags": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "GitHub Actions",
+        "Docker",
+        "Terraform",
+        "Angular"
+      ],
+      "links": {}
+    },
+    {
+      "slug": "reciclaje",
+      "icon": "leaf",
+      "color": "#38b764",
+      "kind": "University startup · UPAO",
+      "art": "bin",
+      "title": "Recycling platform",
+      "subtitle": "A modular web platform for waste management, with point transactions and rewards.",
+      "info": [
+        [
+          "Period",
+          "Aug – Dec 2023"
+        ],
+        [
+          "Role",
+          "Full Stack Developer"
+        ],
+        [
+          "Type",
+          "University startup"
+        ]
+      ],
+      "cover": "art",
+      "intro": [
+        "A modular web platform for waste management, with point transactions and rewards. We delivered the MVP in 4 months using Scrum."
+      ],
+      "featuresTitle": "What I did",
+      "features": [
+        "API with Java and Spring Boot, JWT authentication and a MySQL database.",
+        "Point transactions and rewards.",
+        "Angular interface, designed in Figma.",
+        "Testing with JUnit."
+      ],
+      "metrics": [
+        [
+          "4 months",
+          "to deliver the MVP"
+        ],
+        [
+          "+30%",
+          "reliability with JUnit testing"
+        ]
+      ],
+      "galleryTodo": "TODO: añadir capturas reales del proyecto (WebP, ancho 1280px) en public/media/projects/reciclaje/.",
+      "tags": [
+        "Java",
+        "Spring Boot",
+        "JWT",
+        "MySQL",
+        "Angular",
+        "JUnit",
+        "Figma"
+      ],
+      "links": {}
+    }
+  ]
 }

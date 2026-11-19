@@ -33,6 +33,13 @@ const heroTiles = hero.tiles.map((t) => ({ ...t, value: t.value.replace('{years}
 const hasCv = fs.existsSync(path.join(process.cwd(), 'public', basics.cv));
 const featured = projects.find((p) => p.featured)!;
 const others = projects.filter((p) => !p.featured);
+// Nombre de la portada en dos líneas (nombres / apellidos); cada letra lleva su índice para la ola
+const nameWords = basics.fullName.split(' ');
+const half = Math.ceil(nameWords.length / 2);
+let chIndex = 0;
+const nameLines = [nameWords.slice(0, half), nameWords.slice(half)].map((ws) => [...ws.join('\u00a0')].map((ch) => [ch, chIndex++] as const));
+// Página completa de cada proyecto
+const caseHref = (slug: string) => `${homePath(lang)}proyectos/${slug}/`;
 const nav = [
   { href: '#sobre-mi', label: t.nav.about },
   { href: '#experiencia', label: t.nav.experience },
@@ -47,6 +54,7 @@ const nav = [
   title={`${basics.name} · ${t.portfolio}`}
   description={`${basics.fullName}: ${basics.label}. ${t.description}`}
   lang={lang}
+  boot
 >
   <!-- ============ PANTALLA DE CARGA (una vez por sesión) ============ -->
   <div class="loader" id="loader" aria-hidden="true">
@@ -236,12 +244,13 @@ const nav = [
             <span class="when-day"><PixelIcon name="briefcase" /> {hero.day.kicker}</span>
             <span class="when-night"><PixelIcon name="rocket" /> {hero.night.kicker}</span>
           </p>
-          <p class="hero-name" aria-label={basics.fullName}>
-            {[...basics.fullName].map((ch, i) => <span class="hn-ch" aria-hidden="true" style={`--i:${i}`}>{ch === ' ' ? '\u00a0' : ch}</span>)}
-          </p>
-          <h1 class="hero-headline" id="hero-title" tabindex="-1">
-            {hero.headline}
+          {/* el nombre es el título principal: dos líneas (nombres / apellidos) con la ola letra por letra */}
+          <h1 class="hero-name" id="hero-title" tabindex="-1" aria-label={basics.fullName}>
+            {nameLines.map((line) => (
+              <span class="hn-line" aria-hidden="true">{line.map(([ch, i]) => <span class="hn-ch" style={`--i:${i}`}>{ch}</span>)}</span>
+            ))}
           </h1>
+          <p class="hero-headline">{hero.headline}</p>
           <ul class="hero-tiles">
             {heroTiles.map((t) => (
               <li class:list={['tile', `tile-${t.id}`, t.mode === 'day' && 'when-day', t.mode === 'night' && 'when-night']}><strong>{t.value}</strong><span>{t.label}</span></li>
@@ -342,6 +351,7 @@ const nav = [
                   <ul class="level-list">{job.highlights.map((h) => <li>{h}</li>)}</ul>
                   <ul class="tags">{job.tags.map((t) => <li class="tag">{t}</li>)}</ul>
                 </details>
+                {job.case && <a class="btn small level-case" href={caseHref(job.case)}><PixelIcon name="doc" /> {t.viewCase}</a>}
               </article>
             </li>
           ))}
@@ -387,7 +397,8 @@ const nav = [
               <p class="thesis-note">{thesis.note}</p>
               <ul class="tags">{thesis.tags.map((tg) => <li class="tag">{tg}</li>)}</ul>
               <div class="actions">
-                <a class="btn" href={thesis.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.viewRepo}</a>
+                <a class="btn" href={caseHref(thesis.case)}><PixelIcon name="doc" /> {t.viewCase}</a>
+                <a class="btn alt" href={thesis.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.viewRepo}</a>
               </div>
             </div>
           </div>
@@ -414,7 +425,8 @@ const nav = [
             <div>
               <ul class="tags">{featured.tags.map((t) => <li class="tag">{t}</li>)}</ul>
               <div class="actions">
-                {featured.links.demo && <a class="btn" href={featured.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}</a>}
+                <a class="btn" href={caseHref(featured.case)}><PixelIcon name="doc" /> {t.viewCase}</a>
+                {featured.links.demo && <a class="btn alt" href={featured.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}</a>}
                 {featured.links.repo && <a class="btn alt" href={featured.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}</a>}
               </div>
             </div>
@@ -447,6 +459,7 @@ const nav = [
                 {p.highlights && <ul class="startup-wins">{p.highlights.map((h) => <li>{h}</li>)}</ul>}
                 <p>{p.description}</p>
                 <ul class="tags">{p.tags.map((tg) => <li class="tag">{tg}</li>)}</ul>
+                <a class="btn small startup-more" href={caseHref(p.case)}><PixelIcon name="doc" /> {t.viewCase}</a>
               </div>
             </article>
           ))}
@@ -1117,7 +1130,13 @@ const nav = [
   }
   .hero-kicker { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; font-family: var(--font-title); font-size: var(--fs-pixel-ui); color: var(--info); }
   .hero-kicker > span { display: inline-flex; align-items: center; gap: 0.5rem; }
-  .hero-name { margin: 0 0 var(--s-2); font-family: var(--font-title); font-size: 0.8125rem; line-height: 1.5; color: var(--accent-2); text-shadow: 2px 2px 0 color-mix(in srgb, var(--accent-2) 30%, transparent); }
+  .hero-name {
+    margin: 0 0 var(--s-3); font-family: var(--font-title); font-weight: 400;
+    font-size: clamp(1.15rem, 3.1vw, 2.15rem); line-height: 1.35; color: var(--accent-2);
+    text-shadow: 3px 3px 0 color-mix(in srgb, var(--accent-2) 30%, transparent);
+  }
+  .hero-name:focus { outline: none; }
+  .hn-line { display: block; white-space: nowrap; }
   /* el nombre hace una ola letra por letra al cargar y cada vez que se pasa el mouse */
   .hn-ch { display: inline-block; animation: hn-wave 0.6s steps(3) calc(0.6s + var(--i) * 0.04s) both; }
   @media (hover: hover) { .hero-card:hover .hn-ch { animation-name: hn-wave2; animation-delay: calc(var(--i) * 0.03s); } }
@@ -1134,10 +1153,9 @@ const nav = [
   @keyframes cta-nudge { 50% { transform: translateX(3px); } }
   :root[data-mode='recruiter'] .btn-cta::after { display: none; }
   .hero-headline {
-    font-family: var(--font-body); font-weight: 800; letter-spacing: -0.01em;
-    font-size: clamp(1.6rem, 2.9vw, 2.35rem); line-height: 1.2; color: var(--text); margin: 0 0 var(--s-3);
+    font-family: var(--font-body); font-weight: 700;
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.45; color: var(--text); margin: 0 0 var(--s-3);
   }
-  .hero-headline:focus { outline: none; }
   .hero-tiles { list-style: none; margin: 0 0 var(--s-3); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
   .tile { display: grid; gap: 4px; align-content: start; padding: 12px; background: var(--surface-2); border: 2px solid var(--border); box-shadow: 3px 3px 0 color-mix(in srgb, var(--border) 60%, transparent); }
   .tile strong { font-family: var(--font-title); font-size: 0.75rem; line-height: 1.5; color: var(--text); }
@@ -1348,6 +1366,7 @@ const nav = [
   }
   .level-win strong { font-family: var(--font-title); font-size: 1rem; color: var(--success); }
   .level-more { margin-top: var(--s-2); }
+  .level-case { margin-top: var(--s-2); }
   .level-more summary {
     cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; list-style: none;
     font-weight: 600; color: var(--accent);
@@ -1455,6 +1474,7 @@ const nav = [
   .ss-cards i:nth-child(3) { width: 60%; }
   .startup-body { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-3); }
   .startup-body p { margin: 0; }
+  .startup-more { justify-self: start; }
   .startup-body h3 { margin: 0; }
   .startup-body .cart-meta { margin-top: 4px; }
   .startup-wins { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }

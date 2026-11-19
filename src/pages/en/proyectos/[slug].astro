@@ -1,0 +1,10 @@
+---
+import ProjectPage from '../../../components/ProjectPage.astro';
+import cv from '../../../data/cv.en.json';
+
+export function getStaticPaths() {
+  return cv.cases.map((c) => ({ params: { slug: c.slug } }));
+}
+---
+
+<ProjectPage slug={Astro.params.slug!} />
