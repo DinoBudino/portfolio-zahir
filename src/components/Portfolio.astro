@@ -19,7 +19,7 @@ const formatRange = (a: string, b: string | null) => fRange(a, b, lang);
 const formatPeriod = (v: string) => fPeriod(v, lang);
 const duration = (a: string, b: string | null) => fDuration(a, b, lang);
 
-const { basics, work, projects, achievements, education, skillsCompact, languages, hero, recruiter, thesis } = cv;
+const { basics, work, projects, achievements, education, skillsCompact, languages, hero, recruiter, thesis, star } = cv;
 const current = work[0];
 // Años de experiencia profesional: desde el primer empleo hasta hoy
 const firstJob = work.map((w) => w.start).sort()[0];
@@ -184,6 +184,7 @@ const nav = [
             <h2 class="rv-h2"><PixelIcon name="rocket" /> {t.featuredProjects}</h2>
             <div class="rv-projects">
               {[
+                { kicker: `${t.starSection} · ${star.status.split(' · ')[0]}`, case: star.case, name: star.name, sub: star.title, tags: star.tags, links: [{ href: star.links.releases, icon: 'download', label: t.downloads }] },
                 { kicker: `${t.thesis} · ${formatPeriod(thesis.date)}`, case: thesis.case, name: thesis.name, sub: thesis.title, tags: thesis.tags, links: [thesis.links?.repo && { href: thesis.links.repo, icon: 'github', label: t.repo }] },
                 ...hackathons.map((h) => ({ kicker: `${t.hackathon} · ${formatPeriod(h.date)}`, case: h.case, name: h.name, sub: h.context, tags: h.tags, links: [h.links.demo && { href: h.links.demo, icon: 'play', label: t.demo }, h.links.repo && { href: h.links.repo, icon: 'github', label: t.repo }] })),
               ].map((pr) => (
@@ -244,9 +245,6 @@ const nav = [
       <HeroPlants />
       <div class="container hero-inner">
         <div class="hero-card" data-reveal>
-          <div class="hero-head">
-            {hasPhoto && <img class="hero-photo" src="/media/zahir.webp" alt="" width="92" height="108" />}
-            <div>
           <p class="hero-kicker">
             <span class="when-day"><PixelIcon name="briefcase" /> {hero.day.kicker}</span>
             <span class="when-night"><PixelIcon name="rocket" /> {hero.night.kicker}</span>
@@ -257,8 +255,6 @@ const nav = [
               <span class="hn-line" aria-hidden="true">{line.map(([ch, i]) => <span class="hn-ch" style={`--i:${i}`}>{ch}</span>)}</span>
             ))}
           </h1>
-            </div>
-          </div>
           <p class="hero-headline">{hero.headline}</p>
           <ul class="hero-tiles">
             {heroTiles.map((t) => (
@@ -340,6 +336,41 @@ const nav = [
     </section>
 
     <!-- ============ HACKATONES ============ -->
+    <!-- ============ PROYECTO ESTRELLA ============ -->
+    <section id="ryumon">
+      <div class="container">
+        <div class="section-title" data-reveal>
+          <span class="kicker game-only">02</span>
+          <h2>{t.starSection}</h2>
+        </div>
+        <article class="pcard pcard-wide" data-reveal aria-labelledby="pc-star">
+          <header class="pcard-bar">
+            <h3 id="pc-star"><PixelIcon name="star" /> {star.name}</h3>
+            <span class="pcard-year">{star.status}</span>
+          </header>
+          <div class="pcard-split">
+            <div class="pcard-media">
+              <video data-autoplay muted loop playsinline preload="none" width="960" height="540" poster={star.video.poster} aria-label={star.video.label}>
+                <source src={star.video.webm} type="video/webm" />
+                <source src={star.video.mp4} type="video/mp4" />
+              </video>
+            </div>
+            <div class="pcard-body">
+              <p class="pcard-meta">{star.context}</p>
+              <p class="pcard-desc">{caseOf(star.case).subtitle}</p>
+              <ul class="thesis-metrics">
+                {star.metrics.map((m) => <li><strong>{m.value}</strong><span>{m.label}</span></li>)}
+              </ul>
+              <div class="pcard-actions">
+                <button class="btn small" type="button" data-case-open={star.case}><PixelIcon name="doc" /> {t.viewCaseShort}</button>
+                <a class="btn small alt" href={star.links.releases} target="_blank" rel="noopener"><PixelIcon name="download" /> {t.downloads}<span class="sr-only"> {t.newTab}</span></a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section id="hackatones" class="band">
       <div class="container">
         <div class="section-title" data-reveal>
@@ -1139,10 +1170,6 @@ const nav = [
   }
   .hero-name:focus { outline: none; }
   .hn-line { display: block; white-space: nowrap; }
-  .hero-head { display: flex; align-items: center; gap: var(--s-3); }
-  .hero-head > div { min-width: 0; }
-  .hero-photo { flex-shrink: 0; width: 92px; height: 108px; object-fit: cover; object-position: center 20%; border: 4px solid var(--c-ink); box-shadow: 4px 4px 0 color-mix(in srgb, var(--c-ink) 55%, transparent); background: var(--surface-2); }
-  @media (max-width: 560px) { .hero-photo { width: 68px; height: 80px; } .hero-head { gap: var(--s-2); } }
   /* el nombre hace una ola letra por letra al cargar y cada vez que se pasa el mouse */
   .hn-ch { display: inline-block; animation: hn-wave 0.6s steps(3) calc(0.6s + var(--i) * 0.04s) both; }
   @media (hover: hover) { .hero-card:hover .hn-ch { animation-name: hn-wave2; animation-delay: calc(var(--i) * 0.03s); }}
@@ -1455,6 +1482,8 @@ const nav = [
   .pcard-wide .pcard-media { aspect-ratio: 16 / 9; border-right: var(--px) solid var(--c-ink); }
   .pcard-wide .pcard-body { justify-content: center; padding: var(--s-3); }
   .pcard-wide .pcard-body > .btn { margin-top: var(--s-1); }
+  .pcard-actions { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
+  .pcard-bar h3 { display: inline-flex; align-items: center; gap: 0.6rem; }
   .thesis-metrics { list-style: none; margin: 4px 0 var(--s-1); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
   .thesis-metrics li { display: grid; gap: 2px; padding: 6px 10px; background: var(--surface-2); border-top: 4px solid var(--success); }
   .thesis-metrics strong { font-family: var(--font-title); font-size: 0.875rem; color: var(--success); white-space: nowrap; }

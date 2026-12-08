@@ -21,7 +21,7 @@ const images: Slide[] = (c.gallery ?? []).map((g: any) => ({ kind: 'image', capt
 // El flujo simple siempre va; el esquema técnico de arquitectura solo si no hay video (para ir directo a lo importante)
 const diagram: Slide | null = c.flow ? { kind: 'flow', caption: t.caseHowItWorks } : c.arch && !video ? { kind: 'arch', caption: t.caseStack } : null;
 const firstSentence = (x: string) => x.split(/(?<=[.!?])\s/)[0];
-const hasLinks = !!(c.links.demo || c.links.repo || c.youtube);
+const hasLinks = !!(c.links.demo || c.links.repo || c.links.releases || c.youtube);
 const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []), ...(video ? [] : diagram ? [diagram] : []), ...images, ...(video && diagram ? [diagram] : [])];
 ---
 <dialog class="case-modal" id={`case-${c.slug}`} aria-labelledby={`case-title-${c.slug}`} style={`--case:${c.color}`}>
@@ -92,6 +92,7 @@ const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []
           <div class="cm-actions">
             {c.links.demo && <a class="btn small" href={c.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}<span class="sr-only"> {t.newTab}</span></a>}
             {c.links.repo && <a class="btn small alt" href={c.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}<span class="sr-only"> {t.newTab}</span></a>}
+          {c.links.releases && <a class="btn small alt" href={c.links.releases} target="_blank" rel="noopener"><PixelIcon name="download" /> {t.downloads}<span class="sr-only"> {t.newTab}</span></a>}
           {c.youtube && <a class="btn small alt" href={c.youtube.url} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.watchYoutube}<span class="sr-only"> {t.newTab}</span></a>}
           </div>
         )}
@@ -120,6 +121,7 @@ const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []
         <div class="cm-actions">
           {c.links.demo && <a class="btn small" href={c.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}<span class="sr-only"> {t.newTab}</span></a>}
           {c.links.repo && <a class="btn small alt" href={c.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}<span class="sr-only"> {t.newTab}</span></a>}
+          {c.links.releases && <a class="btn small alt" href={c.links.releases} target="_blank" rel="noopener"><PixelIcon name="download" /> {t.downloads}<span class="sr-only"> {t.newTab}</span></a>}
           {c.youtube && <a class="btn small alt" href={c.youtube.url} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.watchYoutube}<span class="sr-only"> {t.newTab}</span></a>}
         </div>
       )}

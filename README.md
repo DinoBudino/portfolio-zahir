@@ -6,10 +6,11 @@ Es un sitio estático hecho con [Astro](https://astro.build), sin frameworks de 
 
 ## Estructura del sitio
 
-- **Página única (`/` y `/en/`):** diseño pixel art con día/noche, música, escenas y pantalla de carga. Secciones: portada, sobre mí, experiencia, hackatones, tesis, startups universitarias y habilidades y logros. Hay una "Vista resumida" para reclutadores. Componente: `src/components/Portfolio.astro`.
+- **Página única (`/` y `/en/`):** diseño pixel art con día/noche, música, escenas y pantalla de carga. Secciones: portada, sobre mí, experiencia, proyecto estrella, hackatones, tesis, startups universitarias y habilidades y logros. Hay una "Vista resumida" para reclutadores. Componente: `src/components/Portfolio.astro`.
 - **Proyectos en ventanas (modales):** el botón "Ver detalle" de cada tarjeta abre un `<dialog>` con una galería tipo tienda (el video primero, luego las capturas y los diagramas; se elige con las miniaturas, las flechas o el teclado), métricas, tecnologías y enlaces. No hay páginas aparte. Un proyecto se puede enlazar con `/#caso-<slug>` (por ejemplo `/#caso-nawi`). Componente: `src/components/CaseModal.astro`.
 - **Contenido:** todo sale de `src/data/cv.json` (español) y `src/data/cv.en.json` (inglés). Los campos `*Todo` son pendientes y no se muestran.
 - **Video:** un proyecto o caso con `video: { webm, mp4, poster, label }` muestra un video en bucle (se reproduce al entrar en pantalla). Los proyectos con `hackathon: true` van en Hackatones; el resto, en Startups.
+- **Proyecto estrella (Ryumon):** va en su propia sección, justo después de Experiencia, con el mismo formato que la tesis. Sus datos están en `star` (tarjeta) y en `cases` con `slug: "ryumon"` (modal) dentro de los JSON. El código del proyecto es privado, así que no hay botón de repositorio: el enlace `links.releases` lleva a las versiones publicadas en GitHub (botón "Descargas").
 - **Video de YouTube:** un caso con `youtube: { id, url, poster, label }` añade el video como segunda opción de la galería (justo después del video propio). Se muestra una miniatura local (`poster`) y el reproductor de YouTube (`youtube-nocookie.com`) se carga solo al hacer clic, así que no se descarga nada de YouTube antes. Cosmic Mail usa el video promocional del equipo.
 - **Foto:** guarda tu foto como `public/media/zahir.webp` (459×539 px aprox.). Si existe, aparece en "Sobre mí" y en la vista resumida; si no, se usa el chibi.
 - **Imagen al compartir el enlace:** `public/og-image.jpg` (1200×630). La dirección pública del sitio está en `astro.config.mjs` (`site`); si compras un dominio propio, cámbiala ahí para que la imagen siga funcionando.
@@ -92,6 +93,7 @@ Los datos que faltan están marcados con `TODO` en `src/data/cv.json`:
 - [ ] Añadir métricas de Intellicare y de PLENAMENTE.
 - [ ] Añadir capturas reales a los proyectos de startup.
 - [ ] Detallar qué partes de Cosmic Mail desarrollaste dentro del equipo.
+- [ ] Ryumon: indicar con qué tecnologías está hecho (las etiquetas hoy son solo plataformas y funciones, porque el repositorio público no lo muestra).
 
 ## Créditos
 

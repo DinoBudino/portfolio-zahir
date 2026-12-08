@@ -935,6 +935,86 @@
         "Figma"
       ],
       "links": {}
+    },
+    {
+      "slug": "ryumon",
+      "icon": "code",
+      "color": "#ef7d57",
+      "kind": "Featured project · in development",
+      "title": "Ryumon · your dev environment on your phone",
+      "subtitle": "An app that lets you run your PC's projects from your phone: files, git, terminal and AI assistants, with no accounts and no cloud.",
+      "info": [
+        [
+          "Status",
+          "In development · version 0.5 · private code"
+        ],
+        [
+          "Year",
+          "2026"
+        ],
+        [
+          "Role",
+          "Creator and project owner"
+        ],
+        [
+          "Type",
+          "Android app + Windows and Linux program"
+        ]
+      ],
+      "cover": "video",
+      "featuresTitle": "What it offers",
+      "features": [
+        "Finds the projects on your PC and opens them with one tap.",
+        "Git on your phone: branches, fetch, pull, push and history.",
+        "A real terminal of your PC, from your phone.",
+        "Runs AI assistants that code for you (like Claude Code or OpenCode)."
+      ],
+      "metrics": [
+        [
+          "3",
+          "platforms: Android, Windows and Linux"
+        ],
+        [
+          "0",
+          "accounts or servers in between"
+        ],
+        [
+          "Encrypted",
+          "direct connection between your phone and your PC"
+        ]
+      ],
+      "note": "No accounts, no cloud: your phone talks only to your PC, over your network or with Tailscale. Still in development and the code is private; versions can be downloaded on GitHub.",
+      "gallery": [
+        {
+          "src": "/media/projects/ryumon/1.webp",
+          "caption": "Panel on the PC: projects and paired phones",
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "src": "/media/projects/ryumon/2.webp",
+          "caption": "AI assistant, git and terminal from your phone",
+          "w": 1280,
+          "h": 720
+        }
+      ],
+      "tags": [
+        "Android",
+        "Windows",
+        "Linux",
+        "Git",
+        "Terminal",
+        "Tailscale"
+      ],
+      "links": {
+        "releases": "https://github.com/DinoBudino/Ryumon/releases"
+      },
+      "video": {
+        "webm": "/media/ryumon.webm",
+        "mp4": "/media/ryumon.mp4",
+        "poster": "/media/ryumon-poster.webp",
+        "label": "App walkthrough: welcome, projects, git and terminal"
+      }
     }
   ],
   "skillsCompact": [
@@ -984,5 +1064,44 @@
         "PACS"
       ]
     }
-  ]
+  ],
+  "star": {
+    "name": "Ryumon",
+    "context": "Personal project · Android, Windows and Linux",
+    "status": "In development · v0.5",
+    "date": "2026",
+    "title": "Your dev environment, in your pocket",
+    "tags": [
+      "Android",
+      "Windows",
+      "Linux",
+      "Git",
+      "Terminal",
+      "Tailscale"
+    ],
+    "metrics": [
+      {
+        "value": "3",
+        "label": "platforms: Android, Windows and Linux"
+      },
+      {
+        "value": "0",
+        "label": "accounts or servers in between"
+      },
+      {
+        "value": "Encrypted",
+        "label": "direct connection between your phone and your PC"
+      }
+    ],
+    "links": {
+      "releases": "https://github.com/DinoBudino/Ryumon/releases"
+    },
+    "case": "ryumon",
+    "video": {
+      "webm": "/media/ryumon.webm",
+      "mp4": "/media/ryumon.mp4",
+      "poster": "/media/ryumon-poster.webp",
+      "label": "App walkthrough: welcome, projects, git and terminal"
+    }
+  }
 }
