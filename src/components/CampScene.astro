@@ -1,0 +1,84 @@
+---
+/**
+ * Escena final de la página: de noche, con estrellas y un planeta, el chibi junto a la fogata,
+ * con su café y el pingüino. Apoya sobre el suelo del pie de página.
+ * Todo es SVG/CSS ligero; solo se anima transform/opacity con steps().
+ */
+import { gridToPaths } from '../lib/pixels';
+import PixelSprite from './PixelSprite.astro';
+import PixelProp from './PixelProp.astro';
+
+const planet = gridToPaths(
+  [
+    '.......kkkkk.......',
+    '.....kkPPPPPkk.....',
+    '....kPPPPPPpppk....',
+    '...kPPPPPPPPpppk...',
+    'RRRRRRRRRRRRRRRRRRR',
+    '..kPPPPPPPPPPPppk..',
+    '..kPpppPPPPPPPPpk..',
+    'RRRRRRRRRRRRRRRRRRR',
+    '...kPPPPPPPPPppk...',
+    '....kPPPPPPPppk....',
+    '.....kkPPPPPkk.....',
+    '.......kkkkk.......',
+  ],
+  { k: '#1a1c2c', P: '#b13e53', p: '#ef7d57', R: '#ffcd75' },
+);
+const fireLogs = gridToPaths(
+  ['..kkkkkkkkkkkk..', '.kLLLLLLLLLLLLk.', 'kkkkkkkkkkkkkkkk', '.kLLLk....kLLLk.', '..kkk......kkk..'],
+  { k: '#1a1c2c', L: '#6b4a3a' },
+);
+const flameA = gridToPaths(
+  ['.....r....', '....rr..r.', '...rryr.r.', '..rryyrrr.', '.rryyyyrr.', '.ryyyyyyr.', 'rryyWWyyrr', 'ryyWWWWyyr'],
+  { r: '#ef7d57', y: '#ffcd75', W: '#fff3d6' },
+);
+const flameB = gridToPaths(
+  ['...r......', '.r.rr.....', '.r.ryrr...', '.rrryyrr..', '.rryyyyrr.', '.ryyyyyyr.', 'rryyWWyyrr', 'ryyWWWWyyr'],
+  { r: '#ef7d57', y: '#ffcd75', W: '#fff3d6' },
+);
+---
+
+<div class="camp-scene game-only" aria-hidden="true">
+  <svg class="stars" width="100%" height="100%" shape-rendering="crispEdges">
+    <defs>
+      <pattern id="camp-stars" width="173" height="149" patternUnits="userSpaceOnUse">
+        <path d="M12 18h2v2h-2zM61 7h2v2h-2zM140 33h4v4h-4zM97 60h2v2h-2zM30 92h2v2h-2zM160 110h2v2h-2zM75 128h4v4h-4zM118 95h2v2h-2zM5 140h2v2h-2z" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#camp-stars)" />
+  </svg>
+  <svg class="planet" viewBox="0 0 19 12" width="114" height="72" shape-rendering="crispEdges">
+    {planet.map((p) => <path d={p.d} fill={p.fill} />)}
+  </svg>
+  <div class="camp">
+    <PixelProp name="coffee" class="camp-coffee" />
+    <div class="camp-sprite"><PixelSprite size={96} label="" /></div>
+    <div class="fire">
+      <svg class="flame fa" viewBox="0 0 10 8" width="60" height="48" shape-rendering="crispEdges">{flameA.map((p) => <path d={p.d} fill={p.fill} />)}</svg>
+      <svg class="flame fb" viewBox="0 0 10 8" width="60" height="48" shape-rendering="crispEdges">{flameB.map((p) => <path d={p.d} fill={p.fill} />)}</svg>
+      <svg viewBox="0 0 16 5" width="96" height="30" shape-rendering="crispEdges">{fireLogs.map((p) => <path d={p.d} fill={p.fill} />)}</svg>
+    </div>
+    <PixelProp name="penguin" class="camp-penguin" />
+  </div>
+</div>
+
+<style>
+  .camp-scene {
+    position: relative; height: 200px; overflow: hidden; contain: layout paint;
+    background: linear-gradient(#0a0c1a, #1d2140);
+    border-top: 4px solid var(--c-ink);
+  }
+  .stars { position: absolute; inset: 0; fill: #f4f4f4; opacity: 0.6; }
+  .planet { position: absolute; top: 28px; right: 10%; opacity: 0.9; animation: bob 3s steps(2) infinite; }
+  .camp { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 16px; }
+  .camp-sprite { animation: idle 1.4s steps(2) infinite; }
+  .camp-penguin { animation: idle 1.8s steps(2) infinite; }
+  .fire { position: relative; display: grid; justify-items: center; }
+  .flame { position: absolute; bottom: 22px; }
+  .fb { opacity: 0; }
+  .fa { animation: flick 0.5s steps(1) infinite; }
+  .fb { animation: flick 0.5s steps(1) infinite reverse; }
+  @keyframes flick { 0% { opacity: 1; } 50% { opacity: 0; } }
+  @media (max-width: 600px) { .planet { right: 4%; top: 20px; width: 84px; height: auto; } }
+</style>

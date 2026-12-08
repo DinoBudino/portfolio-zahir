@@ -6,9 +6,8 @@ import HeroScene from './HeroScene.astro';
 import HeroPlants from './HeroPlants.astro';
 import PixelIcon from './PixelIcon.astro';
 import PixelProp from './PixelProp.astro';
+import CampScene from './CampScene.astro';
 import HeroStage from './HeroStage.astro';
-import fs from 'node:fs';
-import path from 'node:path';
 import { getLang, getCv, useT, homePath } from '../i18n/ui';
 import { formatRange as fRange, formatPeriod as fPeriod, duration as fDuration } from '../lib/format';
 
@@ -29,9 +28,9 @@ const now = new Date();
 const proYears = Math.floor(((now.getFullYear() - hsY) * 12 + (now.getMonth() + 1 - hsM)) / 12);
 const heroTiles = hero.tiles.map((t) => ({ ...t, value: t.value.replace('{years}', String(proYears)) }));
 // El botón 'Descargar CV' solo aparece si el PDF existe en public/ (ver TODO en cv.json)
-const hasCv = fs.existsSync(path.join(process.cwd(), 'public', basics.cv));
+const hasCv = __HAS_CV__;
 // Foto personal: solo se muestra si existe public/media/zahir.webp
-const hasPhoto = fs.existsSync(path.join(process.cwd(), 'public', 'media', 'zahir.webp'));
+const hasPhoto = __HAS_PHOTO__;
 // Hackatones (con su propia área) y startups universitarias
 const hackathons = projects.filter((p) => p.hackathon);
 const startups = projects.filter((p) => !p.hackathon);
@@ -489,6 +488,7 @@ const nav = [
   </main>
 
   <footer class="footer">
+    <CampScene />
     <div class="footer-ground game-only" aria-hidden="true"></div>
     <div class="container">
       <p class="prompt game-only" aria-hidden="true"><span class="prompt-user">zahir@trujillo</span>:<span class="prompt-path">~</span>$ echo "{t.footerEcho}"<span class="cursor"></span></p>
@@ -1419,7 +1419,7 @@ const nav = [
   /* Habilidades y logros */
 
   /* Contacto */
-  #habilidades { padding-bottom: 110px; } /* espacio sobre el suelo del pie de página */
+  #habilidades { padding-bottom: var(--s-5); }
 
   @media (max-width: 860px) {
     .hero { padding-top: 1rem; }
