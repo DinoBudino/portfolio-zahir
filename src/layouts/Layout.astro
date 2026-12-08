@@ -2,6 +2,7 @@
 import '../styles/global.css';
 // Fuente crítica del título: se precarga para evitar el salto de texto en la portada
 import titleFont from '@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2?url';
+import displayFont from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
 import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
 import { ui, type Lang } from '../i18n/ui';
@@ -43,7 +44,7 @@ const canonical = abs(lang === 'en' ? alternates.en : alternates.es);
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={abs('/og-image.jpg')} />
-    <meta name="theme-color" content="#151425" />
+    <meta name="theme-color" content="#14121c" />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="es" href={abs(alternates.es)} />
     <link rel="alternate" hreflang="en" href={abs(alternates.en)} />
@@ -51,6 +52,7 @@ const canonical = abs(lang === 'en' ? alternates.en : alternates.es);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={titleFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
     <script is:inline define:vars={{ boot }}>
       // Aplica preferencias guardadas antes de pintar (evita parpadeo)
@@ -58,17 +60,14 @@ const canonical = abs(lang === 'en' ? alternates.en : alternates.es);
         var root = document.documentElement;
         root.classList.add('js');
         function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-        // Día/noche: preferencia guardada o, si no hay, noche (más cómoda para la vista)
-        var theme = get('theme-v2'); // v2: las preferencias guardadas antes del cambio a noche por defecto ya no aplican
-        root.dataset.mode = get('mode') === 'recruiter' ? 'recruiter' : 'game';
-        // El juego es siempre de noche (modo "Proyectos"); la preferencia clara/oscura solo vale en la vista resumida
-        root.dataset.theme = root.dataset.mode === 'recruiter' && theme === 'light' ? 'light' : 'dark';
+        // Sitio siempre de noche (la vista resumida y el tema claro ya no existen)
+        root.dataset.theme = 'dark';
         root.dataset.crt = get('crt') === 'on' ? 'on' : 'off';
         // Pantalla de carga: solo la primera vez en la sesión y si no se pidió reducir el movimiento
         var seen = !boot;
         if (boot) try { seen = sessionStorage.getItem('booted'); sessionStorage.setItem('booted', '1'); } catch (e) {}
         var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        root.dataset.loader = !seen && !still && root.dataset.mode !== 'recruiter' ? 'on' : 'off';
+        root.dataset.loader = !seen && !still ? 'on' : 'off';
       })();
     </script>
   </head>

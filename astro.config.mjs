@@ -21,6 +21,7 @@ export default defineConfig({
     define: {
       __HAS_PHOTO__: JSON.stringify(existe('./public/media/zahir.webp')),
       __HAS_CV__: JSON.stringify(existe('./public/cv/CV-Zahir-Aredo.pdf')),
+      __HAS_CV_EN__: JSON.stringify(existe('./public/cv/CV-Zahir-Aredo-EN.pdf')),
     },
   },
 });
