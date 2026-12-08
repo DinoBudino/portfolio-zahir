@@ -273,11 +273,13 @@
   "languages": [
     {
       "language": "Spanish",
-      "fluency": "Native"
+      "fluency": "Native",
+      "level": 5
     },
     {
       "language": "English",
-      "fluency": "Intermediate"
+      "fluency": "Intermediate",
+      "level": 3
     }
   ],
   "hero": {

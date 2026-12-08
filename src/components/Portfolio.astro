@@ -453,17 +453,37 @@ const nav = [
                   <div>
                     <strong>{a.title}</strong>
                     <span class="ach-meta">{a.issuer} · {formatPeriod(a.date)}</span>
+                    {a.image && <button class="btn small alt cert-btn" type="button" data-cert={a.image} data-cert-alt={a.imageAlt}><PixelIcon name="eye" size={14} /> {a.imageLabel}</button>}
                   </div>
-                  {a.image && <button class="link-btn" type="button" data-cert={a.image} data-cert-alt={a.imageAlt}>{a.imageLabel}</button>}
                 </li>
               ))}
             </ul>
           </div>
         </div>
-        <ul class="sk-foot pixel-box" data-reveal>
-          {education.map((e) => <li><PixelIcon name="cap" /> <span><strong>{e.institution}</strong> · {e.status}</span></li>)}
-          <li><PixelIcon name="chat" /> <span>{languages.map((l) => `${l.language}: ${l.fluency}`).join(' · ')}</span></li>
-        </ul>
+        <div class="sk-foot" data-reveal>
+          {education.map((e) => (
+            <div class="pixel-box sk-info">
+              <span class="ach-icon"><PixelIcon name="cap" size={22} /></span>
+              <div>
+                <p class="sk-label">{t.educationShort}</p>
+                <strong>{e.institution}</strong>
+                <span class="sk-sub">{e.area}</span>
+                <ul class="tags sk-chips">{e.status.split(' · ').map((x: string) => <li class="tag">{x}</li>)}</ul>
+              </div>
+            </div>
+          ))}
+          <div class="pixel-box sk-info">
+            <span class="ach-icon"><PixelIcon name="chat" size={22} /></span>
+            <div>
+              <p class="sk-label">{t.languages}</p>
+              <ul class="lang-list">
+                {languages.map((l) => (
+                  <li><span class="lang-name">{l.language}</span><span class="lang-pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i class:list={[n <= l.level && 'on']}></i>)}</span><span class="lang-level">{l.fluency}</span></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -1303,8 +1323,6 @@ const nav = [
   /* ============ LOGROS ============ */
   @keyframes shine { to { transform: translateX(1100%) skewX(-20deg); }}
   .ach-unlocked { font-family: var(--font-title); font-size: 0.625rem; color: var(--good); margin: 0 0 0.6rem; }
-  .link-btn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-  .link-btn:hover { color: var(--accent-2); }
 
   /* ============ INVENTARIO ============ */
   .sub-h { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 var(--s-2); }
@@ -1445,8 +1463,7 @@ const nav = [
   @media (max-width: 960px) { .xp-act { grid-column: 1 / -1; justify-content: flex-start; min-width: 0; } .xp-act:empty { display: none; } }
 
   /* Logros: el enlace al certificado va debajo, alineado con el texto */
-  .ach li { grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: var(--s-2); }
-  .ach .link-btn { font-size: var(--fs-chip); font-weight: 700; white-space: nowrap; }
+  .ach li { grid-template-columns: 46px minmax(0, 1fr); align-items: start; gap: var(--s-2); }
 
   /* Menos ruido: sin brillo animado en el botón principal */
   .btn-cta::after { display: none; }
@@ -1471,9 +1488,22 @@ const nav = [
   .ach li:first-child { border-top: 0; padding-top: 0; }
   .ach li:last-child { padding-bottom: 0; }
   .ach-icon { width: 46px; height: 46px; }
+  .cert-btn { margin-top: 10px; padding: 0.45rem 0.65rem; font-size: 0.625rem; gap: 0.45rem; }
+  /* Formación e idiomas: dos tarjetas que siguen las columnas de arriba */
+  .sk-foot { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--s-4); margin: var(--s-4) 0 0; }
+  .sk-info { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: var(--s-2); align-items: start; padding: var(--s-3) var(--s-4); }
+  .sk-label { margin: 0 0 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+  .sk-info strong { display: block; font-size: 1.0625rem; line-height: 1.3; }
+  .sk-sub { display: block; margin-top: 2px; color: var(--text-muted); font-size: 0.9375rem; }
+  .sk-chips { margin: 12px 0 0; gap: 8px; }
+  .lang-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .lang-list li { display: grid; grid-template-columns: 76px auto minmax(0, 1fr); align-items: center; gap: var(--s-2); }
+  .lang-name { font-weight: 700; }
+  .lang-pips { display: inline-flex; gap: 4px; }
+  .lang-pips i { width: 14px; height: 14px; background: #0c0e1f; border: 2px solid var(--border); }
+  .lang-pips i.on { background: var(--accent); border-color: var(--accent); }
+  .lang-level { color: var(--text-muted); font-size: 0.9375rem; }
+  @media (max-width: 900px) { .sk-grid, .sk-foot { grid-template-columns: 1fr; } }
   .ach strong { font-size: 1rem; }
   .ach-meta { margin-top: 4px; font-size: 0.875rem; }
-  .sk-foot { list-style: none; margin: var(--s-4) 0 0; padding: var(--s-3) var(--s-4); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1) var(--s-3); font-size: var(--fs-meta); }
-  .sk-foot li { display: flex; align-items: center; gap: 0.5rem; }
-  @media (max-width: 760px) { .sk-foot { grid-template-columns: 1fr; } }
 </style>
