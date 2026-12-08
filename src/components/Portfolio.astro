@@ -244,6 +244,9 @@ const nav = [
       <HeroPlants />
       <div class="container hero-inner">
         <div class="hero-card" data-reveal>
+          <div class="hero-head">
+            {hasPhoto && <img class="hero-photo" src="/media/zahir.webp" alt="" width="92" height="108" />}
+            <div>
           <p class="hero-kicker">
             <span class="when-day"><PixelIcon name="briefcase" /> {hero.day.kicker}</span>
             <span class="when-night"><PixelIcon name="rocket" /> {hero.night.kicker}</span>
@@ -254,6 +257,8 @@ const nav = [
               <span class="hn-line" aria-hidden="true">{line.map(([ch, i]) => <span class="hn-ch" style={`--i:${i}`}>{ch}</span>)}</span>
             ))}
           </h1>
+            </div>
+          </div>
           <p class="hero-headline">{hero.headline}</p>
           <ul class="hero-tiles">
             {heroTiles.map((t) => (
@@ -1134,6 +1139,10 @@ const nav = [
   }
   .hero-name:focus { outline: none; }
   .hn-line { display: block; white-space: nowrap; }
+  .hero-head { display: flex; align-items: center; gap: var(--s-3); }
+  .hero-head > div { min-width: 0; }
+  .hero-photo { flex-shrink: 0; width: 92px; height: 108px; object-fit: cover; object-position: center 20%; border: 4px solid var(--c-ink); box-shadow: 4px 4px 0 color-mix(in srgb, var(--c-ink) 55%, transparent); background: var(--surface-2); }
+  @media (max-width: 560px) { .hero-photo { width: 68px; height: 80px; } .hero-head { gap: var(--s-2); } }
   /* el nombre hace una ola letra por letra al cargar y cada vez que se pasa el mouse */
   .hn-ch { display: inline-block; animation: hn-wave 0.6s steps(3) calc(0.6s + var(--i) * 0.04s) both; }
   @media (hover: hover) { .hero-card:hover .hn-ch { animation-name: hn-wave2; animation-delay: calc(var(--i) * 0.03s); }}

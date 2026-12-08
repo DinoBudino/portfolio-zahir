@@ -13,7 +13,7 @@ export const homePath = (lang: Lang) => (lang === 'en' ? '/en/' : '/');
 export const ui = {
   es: {
     portfolio: 'Portafolio',
-    description: 'Backend developer: APIs REST, integraciones HL7, .NET, Java y Azure.',
+    description: 'Backend en .NET, Java y Python, interfaces en React y Angular, APIs REST e integraciones HL7 sobre Azure.',
     strengths: 'Lo que hago en el backend',
     viewCase: 'Ver proyecto completo',
     backToPortfolio: 'Volver al portafolio',
@@ -112,7 +112,7 @@ export const ui = {
   },
   en: {
     portfolio: 'Portfolio',
-    description: 'Backend developer: REST APIs, HL7 integrations, .NET, Java and Azure.',
+    description: 'Backend in .NET, Java and Python, interfaces in React and Angular, REST APIs and HL7 integrations on Azure.',
     strengths: 'What I do on the backend',
     viewCase: 'View full project',
     backToPortfolio: 'Back to the portfolio',

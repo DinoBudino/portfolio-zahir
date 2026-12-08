@@ -12,6 +12,7 @@ Es un sitio estático hecho con [Astro](https://astro.build), sin frameworks de 
 - **Video:** un proyecto o caso con `video: { webm, mp4, poster, label }` muestra un video en bucle (se reproduce al entrar en pantalla). Los proyectos con `hackathon: true` van en Hackatones; el resto, en Startups.
 - **Video de YouTube:** un caso con `youtube: { id, url, poster, label }` añade el video como segunda opción de la galería (justo después del video propio). Se muestra una miniatura local (`poster`) y el reproductor de YouTube (`youtube-nocookie.com`) se carga solo al hacer clic, así que no se descarga nada de YouTube antes. Cosmic Mail usa el video promocional del equipo.
 - **Foto:** guarda tu foto como `public/media/zahir.webp` (459×539 px aprox.). Si existe, aparece en "Sobre mí" y en la vista resumida; si no, se usa el chibi.
+- **Imagen al compartir el enlace:** `public/og-image.jpg` (1200×630). La dirección pública del sitio está en `astro.config.mjs` (`site`); si compras un dominio propio, cámbiala ahí para que la imagen siga funcionando.
 - **Contacto:** no hay sección aparte. El botón "Escríbeme" de la portada abre WhatsApp con un mensaje inicial, junto a íconos de correo, LinkedIn y GitHub; el pie repite WhatsApp y el correo. El número sale de `basics.whatsapp` (solo dígitos, con código de país) y `basics.phone` (formato visible) en los JSON; el mensaje está en `waMessage` de `src/i18n/ui.ts`.
 - **Portada:** solo muestra el rol (`hero.day.kicker`/`hero.night.kicker`) y dos datos (`hero.tiles`). El botón de CRT está en el pie.
 - **CV:** el botón "Descargar CV" aparece solo si existe `public/cv/CV-Zahir-Aredo.pdf`. Que existan la foto y el CV se comprueba en `astro.config.mjs` (constantes `__HAS_PHOTO__` y `__HAS_CV__`), no dentro de las páginas: en Cloudflare, comprobarlo con `fs` al generar el HTML daba "no existe" y se mostraba el chibi en vez de la foto.
@@ -91,7 +92,6 @@ Los datos que faltan están marcados con `TODO` en `src/data/cv.json`:
 - [ ] Añadir métricas de Intellicare y de PLENAMENTE.
 - [ ] Añadir capturas reales a los proyectos de startup.
 - [ ] Detallar qué partes de Cosmic Mail desarrollaste dentro del equipo.
-- [ ] Guardar tu foto en `public/media/zahir.webp`.
 
 ## Créditos
 
