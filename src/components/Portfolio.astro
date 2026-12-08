@@ -1,19 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PixelSprite from './PixelSprite.astro';
 import CaseModal from './CaseModal.astro';
-import CardArt from './CardArt.astro';
-import KoiPond from './KoiPond.astro';
-import ServiceGrid from './ServiceGrid.astro';
-import ServiceLaptop from './ServiceLaptop.astro';
-import MetaChips from './MetaChips.astro';
-import { splitPh } from '../lib/placeholders';
-import HeroScene from './HeroScene.astro';
-import HeroPlants from './HeroPlants.astro';
+import Px16 from './Px16.astro';
+import { gridToPaths } from '../lib/pixels';
+import HeroArt from './HeroArt.astro';
 import PixelIcon from './PixelIcon.astro';
 import PixelProp from './PixelProp.astro';
-import CampScene from './CampScene.astro';
-import HeroStage from './HeroStage.astro';
+import ContactArt from './ContactArt.astro';
+import moonImg from '../assets/hero/layers/moon.png';
 import { getLang, getCv, useT, homePath } from '../i18n/ui';
 import { formatRange as fRange, formatPeriod as fPeriod, duration as fDuration } from '../lib/format';
 
@@ -25,15 +19,18 @@ const formatRange = (a: string, b: string | null) => fRange(a, b, lang);
 const formatPeriod = (v: string) => fPeriod(v, lang);
 const duration = (a: string, b: string | null) => fDuration(a, b, lang);
 
-const { basics, work, projects, achievements, education, skillsCompact, languages, hero, recruiter, thesis, star, services } = cv;
+const { basics, work, projects, achievements, education, languages, hero, thesis, star, capabilities } = cv as any;
 const current = work[0];
 // Años de experiencia profesional: desde el primer empleo hasta hoy
-const firstJob = work.map((w) => w.start).sort()[0];
-const [hsY, hsM] = firstJob.split('-').map(Number);
 const now = new Date();
-const proYears = Math.floor(((now.getFullYear() - hsY) * 12 + (now.getMonth() + 1 - hsM)) / 12);
-const credIcons = ['hourglass', 'briefcase', 'medal'];
-const creds = hero.credentials.map((text: string, i: number) => ({ icon: credIcons[i] ?? 'star', text: text.replace('{years}', String(proYears)) }));
+const creds: string[] = hero.credentials;
+// Experiencia: puestos agrupados por empresa (del más reciente al más antiguo)
+const companies: { company: string; location: string; jobs: typeof work }[] = [];
+for (const job of work) {
+  const last = companies.at(-1);
+  if (last && last.company === job.company) last.jobs.push(job);
+  else companies.push({ company: job.company, location: job.location, jobs: [job] });
+}
 // El botón 'Descargar CV' solo aparece si el PDF existe en public/ (ver TODO en cv.json)
 const skillsMain: string[] = (cv as any).skillsMain ?? [];
 const siteUrl = (Astro.site ?? new URL('http://localhost')).href.replace(/\/$/, '');
@@ -52,36 +49,46 @@ const jsonld = {
   knowsLanguage: languages.map((l) => l.language),
   knowsAbout: skillsMain,
 };
+// Lunita de la barra de avance: luna de 6×6 celdas de 2 px = 12 px, con el lado claro a la izquierda y el resto en sombra (se lee como luna, no como punto)
+const moonPaths = gridToPaths(['.wwwd.', 'wwdddd', 'wwdddd', 'wwdddd', 'wwdddd', '.wwwd.'], { w: '#eeeaf4', d: '#4b4768' });
 const hasCv = __HAS_CV__;
+const hasCvEn = __HAS_CV_EN__;
+// "Sobre mí": años en salud digital desde el primer empleo y empresa del puesto actual
+const firstStart = work.map((w: any) => w.start).sort()[0];
+const [fsY, fsM] = firstStart.split('-').map(Number);
+const healthYears = Math.max(1, Math.floor(((now.getFullYear() - fsY) * 12 + (now.getMonth() + 1 - fsM)) / 12));
+const aboutFacts: string[] = [`${t.factRole} ${current.company.replace(/\s+Per[uú]$/, '')}`, t.factSoftware, basics.location];
+const courses = achievements.filter((a: any) => a.kind === 'course');
+const awards = achievements.filter((a: any) => a.kind !== 'course');
 // Foto personal: solo se muestra si existe public/media/zahir.webp
 const hasPhoto = __HAS_PHOTO__;
 // Hackatones (con su propia área) y startups universitarias
+const capOrder = ['cross', 'bolt', 'chart', 'cloud', 'code'];
+const capSprite: Record<string, string> = { code: 'server' };
+const bento = [...capabilities].sort((a: any, b: any) => capOrder.indexOf(a.icon) - capOrder.indexOf(b.icon));
+const edu0 = education[0];
+const mlCourse = courses[0];
+const route = [
+  { icon: 'cap', year: edu0.start.slice(0, 4), label: t.routeStart },
+  { icon: 'chip', year: mlCourse ? [...new Set<string>(mlCourse.date.match(/\d{4}/g) ?? [])].join('–') : '', label: t.routeMl },
+  { icon: 'doc', year: String(thesis.date), label: t.routeThesis },
+  { icon: 'check', year: edu0.end.slice(0, 4), label: t.routeGrad },
+];
+const langCode = (n: string) => (/^(espa|span)/i.test(n) ? 'ES' : /^(ingl|engl)/i.test(n) ? 'EN' : n.slice(0, 2).toUpperCase());
 const hackathons = projects.filter((p) => p.hackathon);
 const startups = projects.filter((p) => !p.hackathon);
+// Investigación: los 5 pasos de ITEL en dos columnas (1–3 y 4–5)
+const flow = thesis.flow;
 const caseOf = (slug: string) => cv.cases.find((c) => c.slug === slug) as any;
-// Nombre de la portada en dos líneas (nombres / apellidos); cada letra lleva su índice para la ola
-const nameWords = basics.fullName.split(' ');
-const half = Math.ceil(nameWords.length / 2);
-let chIndex = 0;
-const nameLines = [nameWords.slice(0, half), nameWords.slice(half)].map((ws) => [...ws.join('\u00a0')].map((ch) => [ch, chIndex++] as const));
-// Página completa de cada proyecto
-const _unusedCaseHref = (slug: string) => `${homePath(lang)}proyectos/${slug}/`;
-// Personalidad de cada proyecto (ver CardArt): koi, espacio, hexágonos, ondas de audio, huellas y hojas
-const artOf: Record<string, { kind: 'koi' | 'space' | 'hex' | 'wave' | 'paw' | 'leaf' }> = {
-  ryumon: { kind: 'koi' },
-  'cosmic-mail': { kind: 'space' },
-  nawi: { kind: 'hex' },
-  itel: { kind: 'wave' },
-  'cuidado-de-mascotas': { kind: 'paw' },
-  reciclaje: { kind: 'leaf' },
-};
+// Relevantes: Cosmic Mail primero (el reconocimiento más fuerte: nominado global) y luego Ñawi
+const relevant = ['cosmic-mail', 'nawi'].map((slug) => hackathons.find((h) => h.case === slug)!).filter(Boolean);
+const starCase = caseOf(star.case);
 const waHref = `https://wa.me/${basics.whatsapp}?text=${encodeURIComponent(t.waMessage)}`;
-const waServicesHref = `https://wa.me/${basics.whatsapp}?text=${encodeURIComponent(t.waServicesMessage)}`;
 const nav = [
-  { href: '#sobre-mi', label: t.nav.about, ids: ['sobre-mi'] },
   { href: '#experiencia', label: t.nav.experience, ids: ['experiencia'] },
-  { href: '#ryumon', label: t.nav.projects, ids: ['ryumon', 'hackatones', 'startups'] },
-  { href: '#tesis', label: t.nav.thesis, ids: ['tesis'] },
+  { href: '#proyectos', label: t.nav.projects, ids: ['proyectos'] },
+  { href: '#investigacion', label: t.nav.research, ids: ['investigacion'] },
+  { href: '#capacidades', label: t.nav.capabilities, ids: ['capacidades', 'formacion'] },
   { href: '#contacto', label: t.nav.contact, ids: ['contacto'] },
 ];
 ---
@@ -140,13 +147,7 @@ const nav = [
             ),
           )}
         </div>
-        <button class="toggle" id="toggle-mode" type="button" aria-pressed="false">
-          <span class="game-only"><PixelIcon name="doc" /> <span class="tx">{t.quickView}</span></span>
-          <span class="recruiter-only"><PixelIcon name="star" /> <span class="tx">{t.fullView}</span></span>
-        </button>
-        <button class="toggle recruiter-only" id="toggle-theme" type="button" aria-label={t.themeToggle}>
-          <span class="theme-day"><PixelIcon name="sun" /></span><span class="theme-night"><PixelIcon name="moon" /></span>
-        </button>
+        {hasCv && <a class="toggle cv-btn" href={basics.cv} download><PixelIcon name="doc" /> <span class="tx">{t.cvShort}</span></a>}
         <button class="toggle music-btn" id="toggle-music" type="button" aria-pressed="false" aria-label={t.musicOn} title={t.music} data-on={t.musicOff} data-off={t.musicOn}>
           <svg class="note" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h5v2h-4v4h-1zM1 5h3v3h-3zM6 2h1v3h-1zM5 4h2v2h-2z" fill="currentColor" /></svg>
           <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -157,441 +158,384 @@ const nav = [
         </button>
       </div>
     </div>
-    <div class="xp-bar game-only" aria-hidden="true"><span id="xp-fill"></span></div>
+    <div class="xp-bar" aria-hidden="true"><span id="xp-fill"></span><svg class="xp-moon" id="xp-moon" viewBox="0 0 6 6" width="12" height="12" shape-rendering="crispEdges">{moonPaths.map((p) => <path d={p.d} fill={p.fill} />)}</svg></div>
   </header>
 
   <main id="main">
-    <!-- ============ VISTA RECLUTADOR (resumen de 30 s) ============ -->
-    <section id="resumen" class="recruiter-view recruiter-only" aria-labelledby="resumen-title">
-      <div class="container rv">
-        <header class="rv-head">
-          <div class="rv-top">
-            <div class="rv-avatar" aria-hidden="true">{hasPhoto ? <img src="/media/zahir.webp" alt="" width="132" height="155" /> : <PixelSprite size={96} label="" />}</div>
-            <div class="rv-id">
-              <p class="rv-eyebrow">{t.quickSummary} · {t.readTime}</p>
-              <h1 id="resumen-title" tabindex="-1">{basics.fullName}</h1>
-              <p class="rv-role">{current.position} · {current.company}</p>
-            </div>
-            <p class="rv-available"><i aria-hidden="true"></i>{t.available}</p>
-          </div>
-          <div class="rv-bottom">
-            <p class="rv-meta">
-              <span>{basics.location}</span>
-              <span aria-hidden="true">·</span>
-              <a href={`mailto:${basics.email}`}>{basics.email}</a>
-              <span aria-hidden="true">·</span>
-              <a href={waHref} target="_blank" rel="noopener">{basics.phone}</a>
-            </p>
-            <div class="rv-actions">
-              {hasCv && <a class="btn alt" href={basics.cv} download><PixelIcon name="download" /> {t.downloadCv}</a>}
-              <a class="btn" href={waHref} target="_blank" rel="noopener"><PixelIcon name="whatsapp" /> {t.contactBtn}<span class="sr-only"> WhatsApp {t.newTab}</span></a>
-              {basics.profiles.map((p) => (
-                <a class="icon-link" href={p.url} target="_blank" rel="noopener" title={p.network} aria-label={`${p.network} ${t.newTab}`}>
-                  <PixelIcon name={p.network.toLowerCase()} size={20} />
-                </a>
-              ))}
-            </div>
-          </div>
-        </header>
-
-        <p class="rv-summary">{basics.summary}</p>
-
-        <h2 class="rv-h2"><PixelIcon name="star" /> {t.keyWins}</h2>
-        <ul class="rv-wins">
-          {recruiter.wins.map((w, k) => (
-            <li><span class="rv-n">0{k + 1}</span><strong>{w.metric}</strong><span>{w.label}</span></li>
-          ))}
-        </ul>
-
-        <div class="rv-grid">
-          <div class="rv-main">
-            <h2 class="rv-h2"><PixelIcon name="briefcase" /> {t.experience}</h2>
-            <ol class="rv-timeline">
-              {work.map((job, k) => (
-                <li class:list={[k === 0 && 'is-current']}>
-                  <div class="rv-job-head">
-                    <strong>{job.position}</strong>
-                    {k === 0 && <span class="rv-badge">{t.current}</span>}
-                  </div>
-                  <p class="rv-job-meta">{job.company} · {formatRange(job.start, job.end)} · {duration(job.start, job.end)}</p>
-                  <ul class="rv-bullets">{job.highlights.slice(0, 2).map((h) => <li>{h}</li>)}</ul>
-                </li>
-              ))}
-            </ol>
-
-            <h2 class="rv-h2"><PixelIcon name="rocket" /> {t.featuredProjects}</h2>
-            <div class="rv-projects">
-              {[
-                { kicker: `${t.starSection} · ${star.status}`, case: star.case, name: star.name, sub: star.title, tags: star.tags, links: [{ href: star.links.releases, icon: 'download', label: t.downloads }] },
-                { kicker: `${t.thesis} · ${formatPeriod(thesis.date)}`, case: thesis.case, name: thesis.name, sub: thesis.title, tags: thesis.tags, links: [thesis.links?.repo && { href: thesis.links.repo, icon: 'github', label: t.repo }] },
-                ...hackathons.map((h) => ({ kicker: `${t.hackathon} · ${formatPeriod(h.date)}`, case: h.case, name: h.name, sub: h.context, tags: h.tags, links: [h.links.demo && { href: h.links.demo, icon: 'play', label: t.demo }, h.links.repo && { href: h.links.repo, icon: 'github', label: t.repo }] })),
-              ].map((pr) => (
-                <article class="rv-proj">
-                  <p class="rv-proj-kicker">{pr.kicker}</p>
-                  <h3>{pr.name}</h3>
-                  <p class="rv-proj-sub">{pr.sub}</p>
-                  <ul class="rv-chips">{pr.tags.slice(0, 4).map((x) => <li>{x}</li>)}</ul>
-                  <p class="rv-links">
-                    <button class="rv-link" type="button" data-case-open={pr.case}><PixelIcon name="doc" /> {t.viewCaseShort}</button>
-                    {pr.links.filter(Boolean).map((l) => <a class="rv-link" href={l.href} target="_blank" rel="noopener"><PixelIcon name={l.icon} /> {l.label}</a>)}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
-
-          <aside class="rv-side">
-            <section class="rv-box">
-              <h2 class="rv-h3"><PixelIcon name="code" /> {t.coreStack}</h2>
-              <ul class="rv-chips">{recruiter.stack.map((x) => <li>{x}</li>)}</ul>
-            </section>
-            <section class="rv-box">
-              <h2 class="rv-h3"><PixelIcon name="cap" /> {t.education}</h2>
-              {education.map((e) => (
-                <div class="rv-edu">
-                  <strong>{e.area}</strong>
-                  <span>{e.institution}</span>
-                  <span class="rv-soft">{e.status}</span>
-                  {e.thesis && <span class="rv-soft">{e.thesis}</span>}
-                </div>
-              ))}
-            </section>
-            <section class="rv-box">
-              <h2 class="rv-h3"><PixelIcon name="medal" /> {t.achievements}</h2>
-              <ul class="rv-list">
-                {achievements.map((a) => <li><strong>{a.title}</strong><span class="rv-soft">{a.issuer} · {formatPeriod(a.date)}</span></li>)}
-              </ul>
-            </section>
-            <section class="rv-box">
-              <h2 class="rv-h3"><PixelIcon name="chat" /> {t.languages}</h2>
-              <ul class="rv-list rv-langs">
-                {languages.map((l) => <li><strong>{l.language}</strong><span class="rv-soft">{l.fluency}</span></li>)}
-              </ul>
-            </section>
-          </aside>
-        </div>
-
-        <div class="rv-back">
-          <button class="btn rv-back-btn" type="button" data-recruiter-off><PixelIcon name="star" /> {t.backToFull}</button>
-        </div>
-      </div>
-    </section>
 
     <!-- ============ PORTADA ============ -->
-    <section id="inicio" class="hero game-only" aria-labelledby="hero-title">
-      <HeroScene />
-      <HeroPlants />
+    <section id="inicio" class="hero" aria-labelledby="hero-title">
       <div class="container hero-inner">
-        <div class="hero-card" data-reveal>
-          {/* el nombre es el título principal: dos líneas (nombres / apellidos) con la ola letra por letra */}
-          <h1 class="hero-name" id="hero-title" tabindex="-1" aria-label={basics.fullName}>
-            {nameLines.map((line) => (
-              <span class="hn-line" aria-hidden="true">{line.map(([ch, i]) => <span class="hn-ch" style={`--i:${i}`}>{ch}</span>)}</span>
-            ))}
-          </h1>
+        <div class="hero-text">
+          <p class="hero-open"><i class="hero-dot" aria-hidden="true"></i>{t.available}</p>
+          <h1 class="hero-name" id="hero-title" tabindex="-1" aria-label={basics.fullName}><span aria-hidden="true">{basics.name}</span></h1>
+          <div class="seps hero-meta"><p class="row"><span>{basics.fullName}</span><span>{basics.location}</span></p></div>
+          <p class="hero-role">{hero.role}</p>
           <p class="hero-headline">{hero.headline}</p>
           <ul class="hero-creds">
-            {creds.map((c) => <li><PixelIcon name={c.icon} size={16} /> {c.text}</li>)}
+            {creds.map((c) => <li>{c}</li>)}
           </ul>
           <div class="actions">
-            <a class="btn btn-cta" href="#ryumon"><span class="cta-arrow"><PixelIcon name="play" /></span> {t.seeProjects}</a>
-            <a class="btn info" href={waHref} target="_blank" rel="noopener"><PixelIcon name="whatsapp" size={18} /> {t.contactBtn}<span class="sr-only"> WhatsApp {t.newTab}</span></a>
+            <a class="btn-px" href="#proyectos"><span class="face">{t.seeProjects}</span></a>
           </div>
-          <div class="hero-links">
-            {hasCv && <a class="btn alt small" href={basics.cv} download><PixelIcon name="download" /> {t.downloadCv}</a>}
-            <a class="icon-link" href={`mailto:${basics.email}`} data-tip={t.emailShort} aria-label={`${t.emailShort}: ${basics.email}`}><PixelIcon name="mail" size={20} /></a>
+          <ul class="hero-links">
+            <li><a class="hero-link" href={waHref} target="_blank" rel="noopener"><PixelIcon name="whatsapp" size={16} /> {t.contactBtn}<span class="sr-only"> WhatsApp {t.newTab}</span></a></li>
+            {hasCv && <li><a class="hero-link" href={basics.cv} download><PixelIcon name="download" size={16} /> {t.downloadCv}</a></li>}
+            <li><a class="hero-link" href={`mailto:${basics.email}`}><PixelIcon name="mail" size={16} /> {t.emailShort}</a></li>
             {basics.profiles.map((p) => (
-              <a class="icon-link" href={p.url} target="_blank" rel="noopener" data-tip={p.network} aria-label={`${p.network} ${t.newTab}`}>
-                <PixelIcon name={p.network.toLowerCase()} size={20} />
-              </a>
+              <li><a class="hero-link" href={p.url} target="_blank" rel="noopener"><PixelIcon name={p.network.toLowerCase()} size={16} /> {p.network}<span class="sr-only"> {t.newTab}</span></a></li>
             ))}
-          </div>
+          </ul>
         </div>
-
-        <div class="hero-right">
-          <HeroStage />
+        <div class="hero-win">
+          <HeroArt />
         </div>
       </div>
     </section>
 
     <!-- ============ SOBRE MÍ ============ -->
-    <section id="sobre-mi" class="band">
+    <section id="sobre-mi" class="band about" aria-labelledby="about-title">
       <div class="container">
-        <div class="section-title" data-reveal>
-          <span class="sec-ic game-only" aria-hidden="true"><PixelIcon name="chat" size={24} /></span>
-          <h2>{t.about}</h2>
+        <div class="section-title">
+          <h2 id="about-title">{t.nav.about}</h2>
         </div>
-        <div class="about" data-reveal>
-          <figure class="about-photo">
-            {hasPhoto ? <img class="me-photo" src="/media/zahir.webp" alt={basics.fullName} width="459" height="539" /> : <PixelSprite size={160} label={basics.fullName} />}
-          </figure>
-          <div class="about-body">
-            <p class="about-p">{basics.about.p1}</p>
-            <p class:list={['about-p', { 'is-ph': basics.about.p2.includes('[[') }]}>{basics.about.p2}</p>
-            <dl class="about-facts">
-              {basics.about.facts.map(([k, v]: string[]) => <div><dt>{k}</dt><dd class:list={[{ 'is-ph': v.includes('[[') }]}>{v}</dd></div>)}
-            </dl>
+        <div class="about-grid">
+          {hasPhoto && (
+            <figure class="polaroid">
+              <span class="tape" aria-hidden="true"></span>
+              <div class="polaroid-frame"><img src="/media/zahir.webp" alt={t.aboutPhotoAlt} width="208" height="260" loading="lazy" decoding="async" /><figcaption>{t.photoCaption}</figcaption></div>
+            </figure>
+          )}
+          <div class:list={['about-text', { 'no-photo': !hasPhoto }]}>
+            <p>{basics.about.p1}</p>
+            <p>{basics.about.p2}</p>
+            <ul class="about-facts">
+              {aboutFacts.map((f) => <li>{f}</li>)}
+            </ul>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ============ SERVICIOS ============ -->
-    <section id="servicios">
-      <div class="container">
-        <div class="section-title" data-reveal>
-          <span class="sec-ic game-only" aria-hidden="true"><PixelIcon name="code" size={24} /></span>
-          <h2>{t.servicesSection}</h2>
-        </div>
-        <p class="svc-intro" data-reveal>{services.intro}</p>
-        <div class="svc-lap" data-reveal><ServiceLaptop items={services.items} lang={lang} /></div>
-        <div class="svc-cards" data-reveal><ServiceGrid items={services.items} /></div>
-        <p class="svc-cta" data-reveal><a class="btn" href={waServicesHref} target="_blank" rel="noopener"><PixelIcon name="whatsapp" size={18} /> {t.servicesCta}<span class="sr-only"> WhatsApp {t.newTab}</span></a></p>
       </div>
     </section>
 
     <!-- ============ EXPERIENCIA ============ -->
     <section id="experiencia">
       <div class="container">
-        <div class="section-title" data-reveal>
-          <span class="sec-ic game-only" aria-hidden="true"><PixelIcon name="briefcase" size={24} /></span>
+        <div class="section-title">
           <h2>{t.experience}</h2>
         </div>
         <ol class="xp">
-          {work.map((job) => (
-            <li class:list={['xp-row', 'pixel-box', { 'is-now': !job.end }]} data-reveal="left">
-              <p class="xp-when">
-                {formatRange(job.start, job.end)}
-                <span>{duration(job.start, job.end)}</span>
-              </p>
-              <div class="xp-role">
-                <h3>{job.position}</h3>
-                <p>{job.company}</p>
+          {companies.map((co) => {
+            const coCase = co.jobs.find((j: any) => j.case)?.case ?? (co.company.startsWith('Intellicare') ? 'intellicare' : null);
+            return (
+            <li class="xp-co">
+              <div class:list={['xp-co-h', { 'has-case': !!coCase }]}>
+                {coCase ? (
+                  <h3><button class="stretch" type="button" data-case-open={coCase} aria-label={t.openCase(co.company)}>{co.company}</button></h3>
+                ) : <h3>{co.company}</h3>}
+                <p>{co.location}</p>
+                {coCase && <span class="open-badge" aria-hidden="true"><Px16 name="expand" size={16} /></span>}
               </div>
-              <p class="xp-win">{job.win.label}</p>
-              <span class="xp-act">{job.case && <button class="btn small" type="button" data-case-open={job.case}><PixelIcon name="doc" /> {t.viewCaseShort}</button>}</span>
+              <ol class="xp-roles">
+                {co.jobs.map((job, ji) => (
+                  <li class:list={['xp-role', { 'is-now': !job.end }]}>
+                    {job.end ? <i class="xp-dot" aria-hidden="true"></i> : <Px16 name="fire" size={16} class="xp-node" />}
+                    <div class="xp-top">
+                      <h4>{job.position}</h4>
+                      {!job.end && <span class="xp-badge">{t.current}</span>}
+                      {ji < co.jobs.length - 1 && <span class="xp-badge up">↑ {t.promotion}</span>}
+                    </div>
+                    <div class="seps xp-when"><p class="row"><span>{formatRange(job.start, job.end)}</span><span>{duration(job.start, job.end)}</span></p></div>
+                    <p class="xp-sum">{job.win.label}</p>
+                    <details class="xp-more">
+                      <summary><span class="m-open">{t.seeMore}</span><span class="m-close">{t.seeLess}</span><span class="sr-only"> {job.position}</span></summary>
+                      <div class="xp-detail">
+                        <ul>{job.highlights.slice(0, 3).map((h: string) => <li>{h}</li>)}</ul>
+                        <p class="xp-stack">{job.tags.join(', ')}</p>
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ol>
             </li>
-          ))}
+            );
+          })}
         </ol>
       </div>
     </section>
 
-    <!-- ============ HACKATONES ============ -->
-    <!-- ============ PROYECTO ESTRELLA ============ -->
-    <section id="ryumon">
+    <!-- ============ PROYECTOS ============ -->
+    <section id="proyectos">
       <div class="container">
-        <div class="section-title" data-reveal>
-          <span class="sec-ic game-only" aria-hidden="true"><PixelIcon name="star" size={24} /></span>
-          <h2>{t.starSection}</h2>
+        <div class="section-title">
+          <h2>{t.projectsSection}</h2>
         </div>
-        <article class="pcard pcard-wide pcard-star" style="--theme: var(--amber)" data-reveal aria-labelledby="pc-star">
-          <header class="pcard-bar">
-            <h3 id="pc-star"><PixelIcon name="star" /> {star.name}</h3>
-            <span class="pcard-year">{star.status}</span>
-          </header>
-          <div class="pcard-split">
-            <div class="pcard-media">
-              <video data-autoplay muted loop playsinline preload="none" width="960" height="540" poster={star.video.poster} aria-label={star.video.label}>
+      </div>
+
+      {/* Destacado: banda a lo ancho con fondo --noche-2; imagen en 7 columnas y texto en 5. La tarjeta entera abre el caso desde el nombre */}
+      <div class="feat-band"><div class="container">
+        <article class="feat" aria-labelledby="pc-star">
+          <div class="feat-media">
+            <div class="feat-shot">
+              <img class="vposter" src={star.video.poster} alt="" width="960" height="540" decoding="async" />
+              <video class="vfade" data-autoplay muted loop playsinline preload="none" width="960" height="540" poster={star.video.poster} aria-label={star.video.label}>
                 <source src={star.video.webm} type="video/webm" />
                 <source src={star.video.mp4} type="video/mp4" />
               </video>
-            </div>
-            <div class="pcard-body">
-              <p class="pcard-meta"><MetaChips items={star.context.split(' · ')} /></p>
-              <p class="pcard-desc">{caseOf(star.case).subtitle}</p>
-              <ul class="thesis-metrics">
-                {star.metrics.map((m) => <li><strong>{m.value}</strong><span>{m.label}</span></li>)}
-              </ul>
-              <div class="pcard-actions">
-                <button class="btn small" type="button" data-case-open={star.case}><PixelIcon name="doc" /> {t.viewCaseShort}</button>
-                <a class="btn small alt" href={star.links.releases} target="_blank" rel="noopener"><PixelIcon name="download" /> {t.downloadsFull}<span class="sr-only"> {t.newTab}</span></a>
-              </div>
+              <span class="open-badge" aria-hidden="true"><Px16 name="play" size={16} /></span>
             </div>
           </div>
-          <KoiPond />
+          <div class="feat-body">
+            <div class="feat-head">
+              <PixelIcon name={starCase.icon} size={20} class="card-ic" />
+              <h3 class="pname pname-lg" id="pc-star"><button class="stretch" type="button" data-case-open={star.case} aria-label={t.openCase(star.name)}>{star.name}</button></h3>
+            </div>
+            <ul class="chips">{star.chips.map((c: string) => <li>{c}</li>)}</ul>
+            <p class="feat-lead">{starCase.subtitle}</p>
+            <ul class="figs">
+              {star.metrics.map((m) => <li><strong>{m.value}</strong><span>{m.label}</span></li>)}
+            </ul>
+            <div class="actions">
+              <a class="tlink main" href={star.links.releases} target="_blank" rel="noopener"><PixelIcon name="download" size={18} /> {t.downloadsFull}<span class="sr-only"> {t.newTab}</span></a>
+            </div>
+          </div>
         </article>
-      </div>
-    </section>
+      </div></div>
 
-    <section id="hackatones" class="band">
       <div class="container">
-        <div class="section-title" data-reveal>
-          <span class="sec-ic game-only" aria-hidden="true"><PixelIcon name="rocket" size={24} /></span>
-          <h2>{t.hackathons}</h2>
+        {/* Relevantes: dos tarjetas a la misma altura, imagen 16:9; el resto va en el modal */}
+        <div class="rel-grid">
+          {relevant.map((h) => {
+            const c = caseOf(h.case);
+            return (
+              <article class="rel" aria-labelledby={`pc-${h.case}`}>
+                <div class="rel-media">
+                  {h.status && <span class="badge-px"><PixelIcon name="medal" size={18} /> {h.status}</span>}
+                  {h.video ? (
+                    <>
+                    <img class="vposter" src={h.video.poster} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+                    <video class="vfade" data-autoplay muted loop playsinline preload="none" width="1280" height="720" poster={h.video.poster} aria-label={h.video.label}>
+                      <source src={h.video.webm} type="video/webm" />
+                      <source src={h.video.mp4} type="video/mp4" />
+                    </video>
+                    </>
+                  ) : (
+                    <img src={h.image.src} alt={h.image.alt} width={h.image.w} height={h.image.h} loading="lazy" decoding="async" />
+                  )}
+                  <span class="open-badge" aria-hidden="true"><Px16 name={h.video ? 'play' : 'expand'} size={16} /></span>
+                </div>
+                <div class="rel-body">
+                  <p class="rel-ctx">{c.context}</p>
+                  <h3 class="pname" id={`pc-${h.case}`}><button class="stretch" type="button" data-case-open={h.case} aria-label={t.openCase(c.shortName ?? h.name)}>{c.shortName ?? h.name}</button></h3>
+                  <p class="rel-line">{c.tagline ?? c.subtitle}</p>
+                  <p class="rel-line rel-role"><strong>{t.caseRole}</strong> {c.roleShort ?? c.role}</p>
+                  {(c.result ?? c.keyResult) && <p class="res-badge"><PixelIcon name="star" size={16} /> <span>{c.result ?? c.keyResult}</span></p>}
+                </div>
+              </article>
+            );
+          })}
         </div>
-        <div class="pgrid">
-          {hackathons.map((h) => (
-            <article class="pcard" data-reveal aria-labelledby={`pc-${h.case}`}>
-              {artOf[h.case] && <CardArt kind={artOf[h.case].kind} uid={h.case} />}
-              <header class="pcard-bar">
-                <h3 id={`pc-${h.case}`}>{h.name}</h3>
-              </header>
-              <div class="pcard-media">
-                {h.status && <span class="pcard-badge"><PixelIcon name="medal" size={18} /> {h.status}</span>}
-                {h.video ? (
-                  <video data-autoplay muted loop playsinline preload="none" width="1280" height="720" poster={h.video.poster} aria-label={h.video.label}>
-                    <source src={h.video.webm} type="video/webm" />
-                    <source src={h.video.mp4} type="video/mp4" />
-                  </video>
-                ) : (
-                  <img src={h.image.src} alt={h.image.alt} width={h.image.w} height={h.image.h} loading="lazy" decoding="async" />
-                )}
-              </div>
-              <div class="pcard-body">
-                <p class="pcard-meta"><MetaChips items={[...h.context.split(' · '), formatPeriod(h.date)]} /></p>
-                <p class="pcard-desc">{caseOf(h.case).subtitle}</p>
-                <ul class="tags">{h.tags.slice(0, 4).map((tg: string) => <li class="tag">{tg}</li>)}</ul>
-                <button class="btn small" type="button" data-case-open={h.case}><PixelIcon name="doc" /> {t.viewCaseShort}</button>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
 
-    <!-- ============ STARTUPS UNIVERSITARIAS ============ -->
-    <section id="startups" class="band">
-      <div class="container">
-        <div class="section-title" data-reveal>
-          <span class="sec-ic game-only" aria-hidden="true"><PixelIcon name="bolt" size={24} /></span>
-          <h2>{t.startups}</h2>
-        </div>
-        <div class="pgrid">
+        {/* Compactos: startups universitarias */}
+        <h3 class="sub-h">{t.startups}</h3>
+        <ul class="compact">
           {startups.map((p) => (
-            <article class="pcard pcard-sm" data-reveal aria-labelledby={`pc-${p.case}`}>
-              {artOf[p.case] && <CardArt kind={artOf[p.case].kind} uid={p.case} />}
-              <header class="pcard-bar">
-                <h3 id={`pc-${p.case}`}><PixelIcon name={p.icon} size={18} /> {p.name}</h3>
-              </header>
-              <div class="pcard-body">
-                <p class="pcard-meta"><MetaChips items={[p.role, formatPeriod(p.date)]} /></p>
-                <p class="pcard-desc">{caseOf(p.case).subtitle}</p>
-                <ul class="tags">{p.tags.slice(0, 4).map((tg: string) => <li class="tag">{tg}</li>)}</ul>
-                <button class="btn small" type="button" data-case-open={p.case}><PixelIcon name="doc" /> {t.viewCaseShort}</button>
+            <li class="crow">
+              <p class="crow-when"><PixelIcon name={p.icon} size={18} class="card-ic" /> <span>{formatPeriod(p.date)}</span></p>
+              <div class="crow-what">
+                <h4 id={`pc-${p.case}`}><button class="stretch" type="button" data-case-open={p.case} aria-label={t.openCase(p.name)}>{p.name}</button></h4>
+                <p>{caseOf(p.case).subtitle}</p>
               </div>
-            </article>
+              <p class="crow-role">{p.role}</p>
+              <span class="open-badge crow-badge" aria-hidden="true"><Px16 name="expand" size={16} /></span>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
 
-    <!-- ============ TESIS ============ -->
-    <section id="tesis">
+    <!-- ============ INVESTIGACIÓN ============ -->
+    <section id="investigacion">
       <div class="container">
-        <div class="section-title" data-reveal>
-          <span class="sec-ic game-only" aria-hidden="true"><PixelIcon name="wave" size={24} /></span>
-          <h2>{t.thesisSection}</h2>
+        <div class="section-title">
+          <h2>{t.researchSection}</h2>
         </div>
-        <article class="pcard pcard-wide" data-reveal aria-labelledby="pc-thesis">
-          <CardArt kind={artOf.itel.kind} uid="thesis" />
-          <header class="pcard-bar">
-            <h3 id="pc-thesis">{thesis.name}</h3>
-            <span class="pcard-year">{thesis.date}</span>
+        <article class="res" aria-labelledby="pc-thesis">
+          <header class="res-head">
+            <h3 class="pname pname-lg" id="pc-thesis">{thesis.name}</h3>
+            <p>{thesis.title}</p>
           </header>
-          <div class="pcard-split">
-            <div class="pcard-media pcard-browser">
-              <div class="bf-bar" aria-hidden="true"><i></i><i></i><i></i><span>itel</span></div>
-              <video data-autoplay muted loop playsinline preload="none" width="960" height="540" poster={thesis.video.poster} aria-label={thesis.video.label}>
-                <source src={thesis.video.webm} type="video/webm" />
-                <source src={thesis.video.mp4} type="video/mp4" />
-              </video>
+          <div class="flow">
+            <div class="fl-node">
+              <div class="fl-vis" aria-hidden="true">
+                <Px16 name="mic" size={32} />
+                <span class="mwave">{[3, 6, 4, 8, 5, 7, 3, 6, 4].map((h, i) => <i style={`--h:${h * 4}px;--d:${(i % 5) * -0.18}s`}></i>)}</span>
+              </div>
+              <p class="fl-t">{flow.input}</p>
             </div>
-            <div class="pcard-body">
-              <p class="pcard-meta"><MetaChips items={thesis.context.split(' · ')} /></p>
-              <p class="pcard-desc">{caseOf(thesis.case).subtitle}</p>
-              <ul class="thesis-metrics">
-                {thesis.metrics.map((m) => <li><strong>{m.value}</strong><span>{splitPh(m.label).map((x) => (x.ph ? <mark class="ph">{x.t}</mark> : x.t))}</span></li>)}
-              </ul>
-              {thesis.metricsNote && <p class="metrics-note">{splitPh(thesis.metricsNote).map((x) => (x.ph ? <mark class="ph">{x.t}</mark> : x.t))}</p>}
-              <button class="btn small" type="button" data-case-open={thesis.case}><PixelIcon name="doc" /> {t.viewCaseShort}</button>
+            <span class="fl-arrow" aria-hidden="true"></span>
+            <div class="fl-node fl-proc">
+              <p class="fl-t fl-mono">{flow.process}</p>
+              <p class="fl-s">{flow.processText}</p>
+            </div>
+            <span class="fl-arrow" aria-hidden="true"></span>
+            <div class="fl-node fl-out">
+              <p class="fl-t">{flow.output}</p>
+              <div class="fl-bar" role="img" aria-label={`${flow.value} %`}><i style={`width:${flow.value}%`}></i></div>
+              <p class="fl-ex">{flow.example}</p>
             </div>
           </div>
+          <div class="res-lower">
+            <ul class="mets">
+              {thesis.metrics.map((m) => <li><strong>{m.value}</strong><span class="m1">{m.l1}</span><span class="m2">{m.l2}</span></li>)}
+            </ul>
+            <div class="shot">
+              <button class="stretch" type="button" data-case-open={thesis.case} aria-label={t.openCase(thesis.name)}></button>
+              <span class="open-badge" aria-hidden="true"><Px16 name="play" size={16} /></span>
+              <img src={thesis.video.poster} alt="" width="960" height="540" loading="lazy" decoding="async" />
+            </div>
+          </div>
+          <p class="res-note"><span aria-hidden="true">ⓘ</span> {thesis.note}</p>
         </article>
+
+        <p class="also">{t.alsoPrefix} <a href="#pc-cosmic-mail">{t.alsoGlobal}</a> {t.alsoAnd} <a href="#pc-nawi">{t.alsoParticipant}</a>.</p>
       </div>
     </section>
 
-    <!-- ============ HABILIDADES Y LOGROS ============ -->
-    <section id="habilidades">
+    <!-- ============ CAPACIDADES ============ -->
+    <section id="capacidades">
       <div class="container">
-        <div class="section-title" data-reveal>
-          <span class="sec-ic game-only" aria-hidden="true"><PixelIcon name="medal" size={24} /></span>
-          <h2>{t.skillsAchievements}</h2>
-        </div>
-        <div class="sk-grid">
-          <div class="pixel-box sk-box" data-reveal="left">
-            <h3 class="sk-h"><PixelIcon name="sword" /> {t.nav.skills}</h3>
-            <dl class="sk-rows">
-              {skillsCompact.map((g) => (
-                <div class="sk-row"><dt>{g.name}</dt><dd><ul class="tags">{g.items.map((x) => <li class:list={['tag', skillsMain.includes(x) && 'is-main']}>{x}</li>)}</ul></dd></div>
-              ))}
-            </dl>
-            <p class="sk-legend"><i aria-hidden="true"></i> {t.skillsMainNote}</p>
+        <div class="section-title cap-title">
+          <div>
+            <h2>{t.capabilitiesSection}</h2>
+            <p class="cap-sub">{t.capabilitiesSub}</p>
           </div>
-          <div class="pixel-box sk-box" data-reveal="right">
-            <h3 class="sk-h"><PixelIcon name="medal" /> {t.achievementsShort}</h3>
-            <ul class="ach">
-              {achievements.map((a) => (
-                <li>
-                  <span class="ach-icon"><PixelIcon name={a.icon} size={20} /></span>
-                  <div>
-                    <strong>{a.title}</strong>
-                    <span class="ach-meta">{a.issuer}</span><span class="ach-meta">{formatPeriod(a.date)}</span>
-                    {a.image && <button class="btn small alt cert-btn" type="button" data-cert={a.image} data-cert-alt={a.imageAlt}><PixelIcon name="eye" size={14} /> {a.imageLabel}</button>}
+        </div>
+        <ul class="bento" aria-label={t.capabilitiesSection}>
+          {bento.map((c: any) => (
+            <li class="cap">
+              <Px16 name={capSprite[c.icon] ?? c.icon} size={32} hover />
+              <h3 class="cap-h">{c.title}</h3>
+              {c.text && <p class="cap-text">{c.text}</p>}
+              <p class="cap-tech">{c.tech.join(', ')}</p>
+              <p class="cap-did"><span>{t.didIn}</span>{c.did.map((d: any) => <a href={d.href}>{d.label}</a>)}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="caps-ask">{t.capsAsk} <a href="#contacto">{t.capsAskLink}</a></p>
+      </div>
+    </section>
+
+    <!-- ============ FORMACIÓN Y RECONOCIMIENTOS ============ -->
+    <section id="formacion">
+      <div class="container">
+        <div class="section-title">
+          <h2>{t.educationRecognition}</h2>
+        </div>
+        <ol class="route" aria-label={t.routeLabel}>
+          {route.map((r) => (
+            <li class="route-step">
+              <Px16 name={r.icon} size={32} />
+              <p class="route-year">{r.year}</p>
+              <p class="route-label">{r.label}</p>
+            </li>
+          ))}
+        </ol>
+        <div class="edu-grid">
+          <div class="edu-col">
+            <h3 class="sub-h">{t.formation}</h3>
+            {education.map((e: any) => (
+              <article class="edu-item">
+                <h4>{e.institution}</h4>
+                <p class="edu-when">{e.start.slice(0, 4)}–{e.end.slice(0, 4)}</p>
+                <p>{e.area}</p>
+                {e.status.split(' · ').map((x: string) => <p class="edu-note">{x}</p>)}
+                <p class="edu-note">{e.thesis} <a class="inline-link" href="#investigacion">{t.thesisLink}</a></p>
+              </article>
+            ))}
+            {courses.map((a: any) => (
+              <article class="edu-item">
+                <h4>{a.title}</h4>
+                <p class="edu-when">{formatPeriod(a.date)}</p>
+                {a.issuer.split(' · ').map((x: string) => <p class="edu-note">{x}</p>)}
+                {a.image && <button class="link-btn" type="button" data-cert={a.image} data-cert-alt={a.imageAlt}>{a.imageLabel}<span class="sr-only">: {a.title}</span></button>}
+              </article>
+            ))}
+            <div class="edu-item">
+              <h4>{t.languagesLine}</h4>
+              <ul class="lang-badges">
+                {languages.map((l: any) => <li><span aria-hidden="true">{langCode(l.language)} · {l.fluency}</span><span class="sr-only">{l.language}: {l.fluency}</span></li>)}
+              </ul>
+            </div>
+          </div>
+          <div class="edu-col">
+            <h3 class="sub-h">{t.recognitions}</h3>
+            <ul class="achv-list">
+              {awards.map((a: any) => (
+                <li class="achv">
+                  <span class="medal"><Px16 name={a.icon === 'medal' ? 'trophy' : 'rocket'} size={48} /></span>
+                  <div class="achv-body">
+                    <p class="achv-lbl">{t.achvLabel}</p>
+                    <h4>{a.title}</h4>
+                    <p class="edu-when">{formatPeriod(a.date)}</p>
+                    <p class="edu-note">{a.issuer}</p>
+                    {a.image && <button class="tlink" type="button" data-cert={a.image} data-cert-alt={a.imageAlt}>{a.imageLabel}<span class="sr-only">: {a.title}</span></button>}
                   </div>
                 </li>
               ))}
             </ul>
           </div>
         </div>
-        <div class="sk-foot" data-reveal>
-          {education.map((e) => (
-            <div class="pixel-box sk-info">
-              <span class="ach-icon"><PixelIcon name="cap" size={22} /></span>
-              <div>
-                <p class="sk-label">{t.educationShort}</p>
-                <strong>{e.institution}</strong>
-                <span class="sk-sub">{e.area}</span>
-                <ul class="tags sk-chips">{e.status.split(' · ').map((x: string) => <li class="tag">{x}</li>)}</ul>
-              </div>
-            </div>
-          ))}
-          <div class="pixel-box sk-info">
-            <span class="ach-icon"><PixelIcon name="chat" size={22} /></span>
-            <div>
-              <p class="sk-label">{t.languages}</p>
-              <ul class="lang-list">
-                {languages.map((l) => (
-                  <li><span class="lang-name">{l.language}</span><span class="lang-level">{l.fluency}</span></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer" id="contacto">
-    <CampScene />
-    <div class="footer-ground game-only" aria-hidden="true"></div>
-    <div class="container">
-      <p class="prompt game-only" aria-hidden="true"><span class="prompt-user">zahir@trujillo</span>:<span class="prompt-path">~</span>$ echo "{t.footerEcho}"<span class="cursor"></span></p>
-      <div class="contact" data-reveal>
-        <h2 class="contact-h">{t.nav.contact}</h2>
-        <p class="contact-lead">{t.contactLead}</p>
-        <div class="contact-actions">
-          <a class="btn" href={waHref} target="_blank" rel="noopener"><PixelIcon name="whatsapp" size={18} /> {t.contactBtn}<span class="sr-only"> {t.newTab}</span></a>
-          <button class="btn alt" type="button" id="copy-email" data-email={basics.email} data-done={t.emailCopied}><PixelIcon name="mail" size={18} /> <span class="copy-label">{t.copyEmail}</span></button>
-          {basics.profiles.map((p) => (
-            <a class="btn alt" href={p.url} target="_blank" rel="noopener"><PixelIcon name={p.network.toLowerCase()} size={18} /> {p.network}<span class="sr-only"> {t.newTab}</span></a>
-          ))}
-          {hasCv && <a class="btn alt" href={basics.cv} download><PixelIcon name="download" size={18} /> {t.downloadCv}</a>}
-        </div>
-        <p class="contact-mail"><a href={`mailto:${basics.email}`}>{basics.email}</a> · {basics.phone}</p>
-        <p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>
+  <footer class="footer" id="contacto" aria-labelledby="contact-title">
+    <div class="footer-night">
+    <div class="footer-sky"><ContactArt /></div>
+    <div class="container contact">
+      <div class="contact-lead">
+        <h2 class="contact-h" id="contact-title">{t.contactLead}</h2>
+        <img class="contact-moon" src={moonImg.src} alt="" width="16" height="16" aria-hidden="true" decoding="async" />
       </div>
-      <p>© {new Date().getFullYear()} {basics.fullName}<span class="game-only"> · {t.madeWith}</span></p>
-      <p class="footer-tools game-only"><button class="toggle" id="toggle-crt" type="button" aria-pressed="false" aria-label={t.crt}>CRT</button></p>
+      <ul class="contact-rows">
+        <li class="contact-row">
+          <span class="cr-k">{t.emailShort}</span>
+          <a class="cr-v" href={`mailto:${basics.email}`}>{basics.email}</a>
+          <button class="btn alt small" type="button" id="copy-email" data-email={basics.email} data-done={t.emailCopied}><PixelIcon name="mail" size={16} /> <span class="copy-label">{t.copyEmail}</span></button>
+        </li>
+        <li class="contact-row">
+          <span class="cr-k">WhatsApp</span>
+          <span class="cr-v">{basics.phone}</span>
+          <a class="btn-px" href={waHref} target="_blank" rel="noopener"><span class="face"><PixelIcon name="whatsapp" size={16} /> {t.contactBtn}</span><span class="sr-only"> {t.newTab}</span></a>
+        </li>
+        {basics.profiles.map((p) => (
+          <li class="contact-row">
+            <span class="cr-k">{p.network}</span>
+            <span class="cr-v">{p.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</span>
+            <a class="btn alt small" href={p.url} target="_blank" rel="noopener"><PixelIcon name={p.network.toLowerCase()} size={16} /> {p.network}<span class="sr-only"> {t.newTab}</span></a>
+          </li>
+        ))}
+        {hasCv && (
+          <li class="contact-row">
+            <span class="cr-k">CV</span>
+            <span class="cr-v">{t.cvEsLabel}</span>
+            <a class="btn alt small" href={basics.cv} download><PixelIcon name="download" size={16} /> {t.downloadCv}<span class="sr-only"> ({t.cvEsLabel})</span></a>
+          </li>
+        )}
+        {hasCvEn && (
+          <li class="contact-row">
+            <span class="cr-k">CV</span>
+            <span class="cr-v">{t.cvEnLabel}</span>
+            <a class="btn alt small" href={basics.cvEn} download><PixelIcon name="download" size={16} /> {t.downloadCv}<span class="sr-only"> ({t.cvEnLabel})</span></a>
+          </li>
+        )}
+      </ul>
+      <p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>
+    </div>
+    </div>
+    <div class="container foot-line">
+      <p>© {new Date().getFullYear()} {basics.fullName}</p>
+      <p class="foot-right"><span>Trujillo</span> <time class="px-clock" id="lima-clock"></time> <button class="toggle" id="toggle-crt" type="button" aria-pressed="false" aria-label={t.crt}>CRT</button></p>
     </div>
   </footer>
 
@@ -634,34 +578,6 @@ const nav = [
   const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---- Modo juego / reclutador (resumen de 30 s) ----
-  const modeBtn = document.getElementById('toggle-mode')!;
-  const syncMode = () => modeBtn.setAttribute('aria-pressed', String(root.dataset.mode === 'recruiter'));
-  const setMode = (mode: 'game' | 'recruiter') => {
-    root.dataset.mode = mode;
-    save('mode', mode);
-    // El juego siempre de noche; en la vista resumida se respeta la preferencia guardada
-    let pref: string | null = null;
-    try { pref = localStorage.getItem('theme-v2'); } catch {}
-    root.dataset.theme = mode === 'recruiter' && pref === 'light' ? 'light' : 'dark';
-    syncMode();
-    scrollTo({ top: 0 });
-    const target = mode === 'recruiter' ? document.getElementById('resumen-title') : document.getElementById('hero-title');
-    target?.focus({ preventScroll: true });
-  };
-  syncMode();
-  modeBtn.addEventListener('click', () => setMode(root.dataset.mode === 'recruiter' ? 'game' : 'recruiter'));
-  document.querySelectorAll('[data-recruiter-on]').forEach((b) => b.addEventListener('click', () => setMode('recruiter')));
-  document.querySelectorAll('[data-recruiter-off]').forEach((b) => b.addEventListener('click', () => setMode('game')));
-
-  // ---- Tema: el juego es siempre de noche; el botón sol/luna solo existe en la vista resumida ----
-  const gameMain = document.getElementById('main')!;
-  // Numeración y franjas alternas de las secciones (el orden es fijo)
-  const orderSections = () => {
-    gameMain.querySelectorAll(':scope > section:not(.recruiter-view):not(.hero)').forEach((sec, i) => {
-      sec.classList.toggle('band', i % 2 === 0);
-    });
-  };
   // ---- Menú: sección activa (IntersectionObserver) y hamburguesa accesible ----
   const navEl = document.getElementById('site-nav')!;
   const navBtn = document.getElementById('nav-toggle') as HTMLButtonElement;
@@ -704,23 +620,6 @@ const nav = [
   });
   matchMedia('(min-width: 1001px)').addEventListener('change', (m) => { if (m.matches) setNav(false); });
 
-  const syncTheme = () => {
-    orderSections();
-  };
-  const setTheme = (next: string) => {
-    if (next === root.dataset.theme) return;
-    const apply = () => {
-      root.dataset.theme = next;
-      save('theme-v2', next);
-      syncTheme();
-    };
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-    if (doc.startViewTransition && !reduced) doc.startViewTransition(apply);
-    else apply();
-  };
-  syncTheme();
-  document.getElementById('toggle-theme')!.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
-
   // ---- CRT ----
   const crtBtn = document.getElementById('toggle-crt')!;
   crtBtn.setAttribute('aria-pressed', String(root.dataset.crt === 'on'));
@@ -730,34 +629,21 @@ const nav = [
     crtBtn.setAttribute('aria-pressed', String(root.dataset.crt === 'on'));
   });
 
-  // ---- Bucle único con requestAnimationFrame: barra de XP + parallax ----
-  // Solo escribe transform; las medidas (scrollHeight, tamaño del hero) se leen al cambiar de tamaño, no en cada scroll.
+  // ---- Barra de avance del menú (un solo requestAnimationFrame por scroll) ----
   const xp = document.getElementById('xp-fill')!;
-  const hero = document.getElementById('inicio')!;
-  const layers = [...hero.querySelectorAll<HTMLElement>('[data-depth]')].map((el) => ({ el, d: Number(el.dataset.depth) }));
-  let maxScroll = 1, heroW = 1, heroLeft = 0, heroVisible = true, mx = 0, ticking = false;
-  const measure = () => {
-    maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    const r = hero.getBoundingClientRect();
-    heroW = r.width || 1;
-    heroLeft = r.left;
-  };
+  const xpMoon = document.getElementById('xp-moon') as unknown as SVGElement;
+  let maxScroll = 1, ticking = false;
+  const measure = () => { maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
   const frame = () => {
     ticking = false;
-    const y = scrollY;
-    xp.style.transform = `scaleX(${Math.min(1, y / maxScroll).toFixed(4)})`;
-    if (reduced || !heroVisible) return;
-    for (const l of layers) l.el.style.transform = `translate3d(${(-mx * l.d).toFixed(1)}px, ${(y * l.d * 0.04).toFixed(1)}px, 0)`;
+    const p = Math.min(1, scrollY / maxScroll);
+    xp.style.transform = `scaleX(${p.toFixed(4)})`;
+    xpMoon.style.left = `calc(${(p * 100).toFixed(2)}% - ${(p * 12).toFixed(2)}px)`;
   };
   const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
   measure();
   new ResizeObserver(() => { measure(); request(); }).observe(document.body);
-  new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; }).observe(hero);
   addEventListener('scroll', request, { passive: true });
-  if (!reduced && matchMedia('(pointer: fine)').matches) {
-    hero.addEventListener('pointermove', (e) => { mx = (e.clientX - heroLeft) / heroW - 0.5; request(); }, { passive: true });
-    hero.addEventListener('pointerleave', () => { mx = 0; request(); });
-  }
   request();
 
   // ---- Pausar animaciones de lo que no se ve ----
@@ -773,13 +659,6 @@ const nav = [
       else if (v.dataset.inview === 'true' && !reduced) v.play().catch(() => {});
     });
   });
-
-  // ---- Aparición al hacer scroll ----
-  const io = new IntersectionObserver(
-    (entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }),
-    { threshold: 0.15, rootMargin: '0px 0px -40px 0px' },
-  );
-  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 
   // ---- Sonido 8-bit (solo al interactuar) ----
   let ctx: AudioContext | undefined;
@@ -994,7 +873,7 @@ const nav = [
       document.querySelectorAll<HTMLElement>('main > section').forEach((sec) => {
         if (sec.offsetParent !== null && sec.getBoundingClientRect().top <= innerHeight * 0.3) id = sec.id;
       });
-      a.href = a.pathname + (id && id !== 'inicio' && id !== 'resumen' ? `#${id}` : '');
+      a.href = a.pathname + (id && id !== 'inicio' ? `#${id}` : '');
     }),
   );
 
@@ -1028,7 +907,7 @@ const nav = [
     const full = dialog.textContent ?? '';
     let started = false;
     new IntersectionObserver((entries, obs) => {
-      if (started || !entries[0].isIntersecting || root.dataset.mode === 'recruiter') return;
+      if (started || !entries[0].isIntersecting) return;
       started = true;
       obs.disconnect();
       dialog.style.minHeight = `${dialog.offsetHeight}px`;
@@ -1039,7 +918,7 @@ const nav = [
       const tick = (t: number) => {
         start ||= t;
         const i = Math.floor((t - start) * 0.12);
-        if (i < full.length && root.dataset.mode !== 'recruiter' && !document.hidden) {
+        if (i < full.length && !document.hidden) {
           dialog.textContent = full.slice(0, i);
           requestAnimationFrame(tick);
         } else dialog.textContent = full;
@@ -1050,7 +929,8 @@ const nav = [
 
   // ---- Video de Cosmic Mail: solo se descarga/reproduce cuando está a la vista ----
   document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((v) => {
-    if (reduced) { v.controls = true; return; }
+    v.addEventListener('playing', () => v.classList.add('is-playing'));
+    if (reduced) { v.controls = true; v.classList.add('is-playing'); return; }
     new IntersectionObserver(([en]) => {
       v.dataset.inview = String(en.isIntersecting);
       if (en.isIntersecting && !document.hidden) v.play().catch(() => { v.controls = true; });
@@ -1058,7 +938,18 @@ const nav = [
     }, { threshold: 0.35 }).observe(v);
   });
 
+  // Logros: un destello pixel una sola vez al entrar en pantalla (sin él con movimiento reducido)
+  if (!reduced) document.querySelectorAll<HTMLElement>('.achv').forEach((el) => {
+    new IntersectionObserver(([en], o) => { if (en.isIntersecting) { el.classList.add('shine'); o.disconnect(); } }, { threshold: 0.6 }).observe(el);
+  });
+
   // ---- Visor de certificados ----
+  const limaClock = document.getElementById('lima-clock');
+  if (limaClock) {
+    const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Lima' });
+    const tick = () => { limaClock.textContent = fmt.format(new Date()); };
+    tick(); setInterval(tick, 30000);
+  }
   const certDialog = document.getElementById('cert-dialog') as HTMLDialogElement;
   const certImg = document.getElementById('cert-img') as HTMLImageElement;
   let certOpener: HTMLElement | null = null;
@@ -1116,20 +1007,116 @@ const nav = [
   };
   const slideIndex = (g: HTMLElement) => Number(g.dataset.i ?? 0);
 
+  // Abrir y cerrar con la animación de la laptop (data-st = opening | closing). Con movimiento reducido solo hay un fundido de 150 ms.
+  const timers = new WeakMap<HTMLDialogElement, number>();
+  const stopTimer = (d: HTMLDialogElement) => { const id = timers.get(d); if (id) clearTimeout(id); timers.delete(d); };
+  const compact = matchMedia('(max-width: 767px)');
+  const closing = (d: HTMLDialogElement) => ['closing', 'closed', 'gone'].includes(d.dataset.st ?? '');
+  // Cierre en la laptop: la tapa baja (220 ms), se queda cerrada 0,6 s y se desvanece (150 ms), con su sonido. Con movimiento reducido o en el celular, sin pausa.
+  const requestClose = (d: HTMLDialogElement) => {
+    if (!d.open || closing(d)) return;
+    stopTimer(d);
+    d.dataset.st = 'closing';
+    blip([880, 660]);
+    if (reduced || compact.matches) { timers.set(d, window.setTimeout(() => d.close(), reduced ? 150 : 300)); return; }
+    timers.set(d, window.setTimeout(() => {
+      d.dataset.st = 'closed';
+      timers.set(d, window.setTimeout(() => {
+        d.dataset.st = 'gone';
+        timers.set(d, window.setTimeout(() => d.close(), 150));
+      }, 600));
+    }, 220));
+  };
+  const animateOpen = (d: HTMLDialogElement) => {
+    stopTimer(d);
+    d.dataset.st = 'opening';
+    timers.set(d, window.setTimeout(() => d.removeAttribute('data-st'), reduced ? 150 : 800));
+  };
+
   caseDialogs.forEach((d) => {
     const g = d.querySelector<HTMLElement>('[data-gallery]');
     g?.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => showSlide(g, Number(b.dataset.go))));
     g?.querySelectorAll<HTMLElement>('[data-dir]').forEach((b) => b.addEventListener('click', () => showSlide(g, slideIndex(g) + Number(b.dataset.dir))));
+
+    // Técnico → "Texto completo": vista de lectura (la única que puede hacer scroll, solo si se pide)
+    const tech = d.querySelector<HTMLElement>('[data-tech]');
+    const full = d.querySelector<HTMLElement>('[data-fullview]');
+    const showFull = (on: boolean, focus = true) => {
+      if (!tech || !full) return;
+      tech.hidden = on; full.hidden = !on;
+      if (focus) (on ? full.querySelector<HTMLElement>('[data-fullback]') : tech.querySelector<HTMLElement>('[data-full]'))?.focus();
+    };
+    d.querySelector('[data-full]')?.addEventListener('click', () => showFull(true));
+    d.querySelector('[data-fullback]')?.addEventListener('click', () => showFull(false));
+
+    // Galería: rejilla de miniaturas; un clic amplía dentro de la pantalla
+    const grid = d.querySelector<HTMLElement>('[data-grid]');
+    const zoom = d.querySelector<HTMLElement>('[data-zoomview]');
+    let zi = -1;
+    const showZoom = (i: number, focus = true) => {
+      if (!grid || !zoom) return;
+      const figs = [...zoom.querySelectorAll<HTMLElement>('.cm-zfig')];
+      if (i < 0) {
+        figs.forEach((f) => { f.hidden = true; f.querySelectorAll('video').forEach((v) => v.pause()); });
+        resetYt(zoom);
+        zoom.hidden = true; grid.hidden = false;
+        if (focus) grid.querySelectorAll<HTMLElement>('.cm-gth')[zi]?.focus();
+        zi = -1;
+        return;
+      }
+      zi = i; grid.hidden = true; zoom.hidden = false;
+      figs.forEach((f, k) => { f.hidden = k !== i; });
+      if (focus) zoom.querySelector<HTMLElement>('[data-zback]')?.focus();
+    };
+    d.querySelectorAll<HTMLElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => showZoom(Number(b.dataset.zoom))));
+    d.querySelector('[data-zback]')?.addEventListener('click', () => showZoom(-1));
+
+    // Vistas: cada botón del dock abre una vista dentro de la laptop (Inicio, Demo, Código, Video, Galería, Técnico…); la abierta queda marcada con aria-pressed
+    const panels = [...d.querySelectorAll<HTMLElement>('[data-panel]')];
+    const setView = (v: string, focus = true) => {
+      const from = d.dataset.view ?? 'sum';
+      if (v === from) return;
+      showZoom(-1, false); showFull(false, false);
+      d.dataset.view = v;
+      panels.forEach((pn) => pn.classList.toggle('is-off', pn.dataset.panel !== v));
+      d.querySelectorAll<HTMLElement>('[data-view-go]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewGo === v)));
+      d.querySelectorAll('video').forEach((vd) => vd.pause());
+      resetYt(d); // al salir de la vista Video (o de la galería) el reproductor se detiene
+      if (focus) d.querySelector<HTMLElement>(`.dk[data-view-go='${v}']`)?.focus();
+    };
+    d.querySelectorAll<HTMLElement>('[data-view-go]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.viewGo!)));
+
     d.addEventListener('keydown', (e) => {
       if (!g || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
-      if ((e.target as HTMLElement).closest('video')) return; // en el video, las flechas adelantan o retroceden
+      const el = e.target as HTMLElement;
+      if (el.closest('video') || el.closest('[role="toolbar"]') || d.dataset.view !== 'sum') return; // en el video, el dock y las otras vistas, las flechas no cambian de imagen
       e.preventDefault();
       showSlide(g, slideIndex(g) + (e.key === 'ArrowRight' ? 1 : -1));
     });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    // Esc: primero cierra la vista ampliada o el texto completo; después la laptop
+    d.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      if (closing(d)) { stopTimer(d); d.close(); return; } // un segundo Esc o un clic termina el cierre al instante
+      if (zi >= 0) return showZoom(-1);
+      if (full && !full.hidden) return showFull(false);
+      if (d.dataset.view !== 'sum') return setView('sum');
+      requestClose(d);
+    });
+    // un clic durante la animación la termina al instante
+    d.addEventListener('pointerdown', () => {
+      if (d.dataset.st === 'opening') { stopTimer(d); d.removeAttribute('data-st'); d.dataset.skip = '1'; setTimeout(() => delete d.dataset.skip, 400); }
+      else if (closing(d)) { stopTimer(d); d.close(); }
+    });
+    d.addEventListener('click', (e) => {
+      if (d.dataset.skip) { delete d.dataset.skip; return; }
+      if (e.target === d || (e.target as HTMLElement).closest('[data-cm-close]')) requestClose(d);
+    });
     d.addEventListener('close', () => {
+      stopTimer(d);
+      d.removeAttribute('data-st');
       d.querySelectorAll('video').forEach((v) => v.pause());
       resetYt(d); // al cerrar, el video de YouTube se detiene
+      showZoom(-1, false); showFull(false, false); setView('sum', false);
       if (opener && opener.isConnected) { opener.focus({ preventScroll: true }); opener = null; }
       if (g) showSlide(g, 0, false); // al volver a abrir, empieza otra vez por el video
       if (location.hash === `#caso-${d.id.replace('case-', '')}`) history.replaceState(null, '', location.pathname + location.search);
@@ -1145,6 +1132,7 @@ const nav = [
     caseDialogs.forEach((o) => { if (o !== d && o.open) o.close(); });
     if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) opener = document.activeElement;
     d.showModal();
+    animateOpen(d);
     history.replaceState(null, '', `#caso-${slug}`);
     blip([660, 880]);
   };
@@ -1225,20 +1213,13 @@ const nav = [
   .music-btn[data-state='playing'] .note { animation: bob 0.6s steps(2) infinite; }
   .music-btn[data-state='waiting'] { animation: music-wait 1.2s steps(2) infinite; }
   @keyframes music-wait { 50% { box-shadow: 0 0 0 3px var(--amber); }}
-  :root[data-mode='recruiter'] main > section:not(.recruiter-view) { display: none; }
-  /* TODO (punto 4, HUD): el menú de secciones se rehace luego; en modo reclutador no aplica */
-  :root[data-mode='recruiter'] .hud nav { visibility: hidden; }
 
   /* ============ BIOMAS ============ */
   /* El contenido va sobre el bioma; las secciones con suelo reservan espacio para él */
   main > section > .container { position: relative; z-index: 1; }
-  /* el pasillo de la clínica (puerta, chibi caminando y su globo) mide ~230 px: la línea de tiempo termina por encima */ /* en móvil la escena se oculta */
-  /* el suelo del bioma ya cierra la sección: sin borde escalonado inferior encima */
-  :root[data-mode='recruiter'] :global(.biome) { display: none; }
 
   /* ============ HUD ============ */
   .hud { position: sticky; top: 0; z-index: 50; background: var(--c-ink); color: var(--c-white); border-bottom: var(--px) solid #07080f; }
-  :root[data-mode='recruiter'] .hud { background: var(--surface); color: var(--text); border-bottom: 1px solid color-mix(in srgb, var(--text) 15%, transparent); }
   .hud-inner { display: flex; align-items: center; gap: 1rem; padding-block: 0.6rem; flex-wrap: wrap; }
   /* Logo: insignia pixel "ZA" con bisel + nombre con relieve escalonado y cursor parpadeante */
   .hud-logo { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: var(--t-0); color: var(--amber); text-decoration: none; }
@@ -1252,10 +1233,6 @@ const nav = [
   @keyframes blink { 50% { opacity: 0; }}
   .hud-logo:hover .logo-badge, .hud-logo:focus-visible .logo-badge { animation: badge-hop 0.5s steps(4); }
   @keyframes badge-hop { 50% { transform: translateY(-4px) rotate(-6deg); }}
-  :root[data-mode='recruiter'] .hud-logo { color: var(--text); font-family: var(--font-body); font-size: var(--fs-body); font-weight: 700; }
-  :root[data-mode='recruiter'] .logo-badge { border-width: 1px; border-radius: 6px; box-shadow: none; font-family: var(--font-body); font-weight: 800; font-size: var(--t-sm); font-weight: 800; }
-  :root[data-mode='recruiter'] .logo-text { text-shadow: none; }
-  :root[data-mode='recruiter'] .logo-cursor { display: none; }
   .hud nav { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
   .hud nav::-webkit-scrollbar { display: none; }
   .hud nav ul { display: flex; gap: 1.1rem; list-style: none; margin: 0; padding: 0; white-space: nowrap; }
@@ -1263,7 +1240,6 @@ const nav = [
   .hud nav a { position: relative; padding-block: 6px; }
   .hud nav a:hover { color: var(--amber); }
   .hud nav a[aria-current] { color: var(--amber); font-weight: 700; box-shadow: 0 4px 0 var(--amber); }
-  :root[data-mode='recruiter'] .hud nav a:hover { color: var(--accent); }
   .hud-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-left: auto; }
   @media (max-width: 420px) {
     .music-btn .eq { display: none !important; }
@@ -1272,12 +1248,11 @@ const nav = [
   .nav-toggle { display: none; place-items: center; width: 44px; padding: 0.25rem; }
   .nav-toggle .cross, .nav-toggle[aria-expanded='true'] .bars { display: none; }
   .nav-toggle[aria-expanded='true'] .cross { display: block; }
-  :root[data-mode='recruiter'] .nav-toggle { display: none !important; }
   @media (max-width: 1000px) {
     .nav-toggle { display: inline-grid; }
     .hud nav { display: none; position: absolute; left: 0; right: 0; top: 100%; flex: none; overflow: visible; background: var(--c-ink); border-bottom: var(--px) solid #07080f; box-shadow: 0 12px 0 rgba(0, 0, 0, 0.35); }
     .hud nav.open { display: block; }
-    .hud nav ul { flex-direction: column; gap: 0; white-space: normal; width: min(1200px, 100% - 32px); margin-inline: auto; padding: 4px 0 12px; }
+    .hud nav ul { flex-direction: column; gap: 0; white-space: normal; width: min(1200px, 100% - 2 * var(--m)); margin-inline: auto; padding: 4px 0 12px; }
     .hud nav a { display: flex; align-items: center; min-height: 48px; padding: 8px 4px; font-size: var(--t-0); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
     .hud nav a[aria-current] { box-shadow: inset 4px 0 0 var(--amber); padding-left: 14px; }
   }
@@ -1293,211 +1268,36 @@ const nav = [
   .lang-opt { display: inline-grid; place-items: center; min-width: 2.5rem; padding: 0.25rem 0.5rem; font-weight: 700; font-size: var(--t-sm); color: var(--c-white); text-decoration: none; }
   .lang-opt[aria-current] { background: var(--amber); color: var(--c-ink); }
   a.lang-opt:hover { background: var(--c-slate); color: var(--c-white); }
-  :root[data-mode='recruiter'] .lang-switch { border-width: 1px; border-radius: 6px; overflow: hidden; background: var(--surface-2); }
-  :root[data-mode='recruiter'] .lang-opt { font-family: var(--font-body); font-size: var(--t-sm); font-weight: 700; color: var(--text); }
-  :root[data-mode='recruiter'] .lang-opt[aria-current] { color: var(--c-ink); }
-  .theme-night { display: none; }
-  :root[data-theme='dark'] .theme-day { display: none; }
-  :root[data-theme='dark'] .theme-night { display: inline; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) .theme-day { display: none; }
-    :root:not([data-theme='light']) .theme-night { display: inline; }}
-  :root[data-mode='recruiter'] .toggle { background: var(--surface-2); color: var(--text); border: 1px solid color-mix(in srgb, var(--text) 20%, transparent); border-radius: 6px; }
   .xp-bar { height: 6px; background: #07080f; }
   .xp-bar span { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: left; background: repeating-linear-gradient(90deg, var(--c-celeste) 0 6px, var(--c-celeste-strong) 6px 8px); }
-
-  /* ============ PORTADA ============ */
-  .hero { min-height: min(90vh, 780px); display: flex; align-items: flex-end; padding: 2.5rem 0 48px; overflow: hidden; }
-  .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: 2rem; }
-  .hero-card {
-    padding: 2rem;
-    background: var(--surface); border: var(--px) solid var(--edge);
-    box-shadow: var(--drop);
-  }
-  .hero-name {
-    margin: 0 0 var(--s-3); font-family: var(--font-title); font-weight: 400;
-    font-size: clamp(var(--t-1), 3.1vw, var(--t-3)); line-height: 1.35; color: var(--accent-2);
-  }
-  .hero-name:focus { outline: none; }
-  .hn-line { display: block; white-space: nowrap; }
-  /* el nombre hace una ola letra por letra al cargar y cada vez que se pasa el mouse */
-  .hn-ch { display: inline-block; animation: hn-wave 0.6s steps(3) calc(0.6s + var(--i) * 0.04s) both; }
-  @media (hover: hover) { .hero-card:hover .hn-ch { animation-name: hn-wave2; animation-delay: calc(var(--i) * 0.03s); }}
-  @keyframes hn-wave { 0% { transform: translateY(0); } 40% { transform: translateY(-6px); } 100% { transform: translateY(0); }}
-  @keyframes hn-wave2 { 0% { transform: translateY(0); } 40% { transform: translateY(-6px); } 100% { transform: translateY(0); }}
-  /* botón principal: brillo que cruza cada pocos segundos y flecha que empuja */
-  .btn-cta { position: relative; overflow: hidden; }
-  .btn-cta::after {
-    content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 24%; pointer-events: none;
-    background: rgba(255, 255, 255, 0.45); transform: skewX(-20deg); animation: cta-shine 4s steps(8) 1.5s infinite;
-  }
-  @keyframes cta-shine { 0% { left: -40%; } 30%, 100% { left: 130%; }}
-  .cta-arrow { display: inline-flex; animation: cta-nudge 1.2s steps(2) infinite; }
-  @keyframes cta-nudge { 50% { transform: translateX(3px); }}
-  :root[data-mode='recruiter'] .btn-cta::after { display: none; }
-  .hero-headline {
-    font-family: var(--font-body); font-weight: 700;
-    font-size: clamp(var(--t-0), 1.6vw, var(--t-1)); line-height: 1.45; color: var(--text); margin: 0 0 var(--s-3);
-  }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1rem; }
   .btn.small { padding: 0.6rem 0.8rem; }
-  .icon-link {
-    position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px;
-    color: var(--text-muted); border: 2px solid color-mix(in srgb, var(--text) 25%, transparent); background: transparent;
-  }
-  .icon-link:hover { color: var(--accent); border-color: var(--accent); }
-  .icon-link[data-tip]::after {
-    content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); padding: 3px 8px; white-space: nowrap; pointer-events: none;
-    font-size: var(--t-sm); font-weight: 600; color: var(--c-ink); background: var(--c-white); border: 2px solid var(--c-ink); opacity: 0; transition: opacity 0.12s;
-  }
-  .icon-link[data-tip]:hover::after, .icon-link[data-tip]:focus-visible::after { opacity: 1; }
-  .hero-creds { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 var(--s-3); padding: 0; }
-  .hero-creds li { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-sm); font-weight: 600; color: var(--text); }
-  .hero-creds li :global(svg) { color: var(--amber); flex: none; }
-
-  /* escritorio: el interruptor arriba (a la altura de la tarjeta) y la escena abajo, apoyada en el mismo piso que la tarjeta */
-  .hero-right { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 1.5rem; }
-
-  @media (max-width: 860px) {
-    .hero { min-height: 0; padding-top: 1.5rem; }
-    .hero-inner { grid-template-columns: 1fr; gap: 0; }
-    .hero-card { margin-bottom: 1.5rem; padding: 1.25rem; }
-    .hero-right { display: block; }
-    .actions .btn { flex: 1 1 auto; justify-content: center; text-align: center; }}
-
-  /* ============ VISTA RECLUTADOR ============ */
-  .recruiter-view { padding-block: 2.5rem 4rem; }
-  .rv { max-width: 1040px; --line: color-mix(in srgb, var(--text) 13%, transparent); }
-  .rv :global(.pixel-icon), .rv-h2 :global(svg), .rv-h3 :global(svg) { flex: none; }
-  /* cabecera: tarjeta con retrato, datos, disponibilidad y acciones */
-  .rv-head { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
-  .rv-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.25rem; padding: 1.5rem 1.75rem; }
-  .rv-avatar { display: grid; place-items: end center; width: 132px; height: 155px; border-radius: 14px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); }
-  .rv-eyebrow { margin: 0 0 0.3rem; font-size: var(--t-sm); font-weight: 700; color: var(--text-muted); }
-  .rv-head h1 { font-size: clamp(var(--t-2), 3.2vw, var(--t-3)); line-height: 1.15; }
-  .rv-head h1:focus { outline: none; }
-  .rv-role { margin: 0.35rem 0 0; font-size: var(--fs-body); font-weight: 600; color: var(--text-muted); }
-  .rv-available { align-self: start; display: inline-flex; align-items: center; gap: 0.45rem; margin: 0; padding: 0.3rem 0.75rem 0.3rem 0.6rem; border-radius: 999px; font-size: var(--t-sm); font-weight: 600; white-space: nowrap; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); }
-  .rv-available i { width: 8px; height: 8px; border-radius: 50%; background: #38b764; animation: rv-pulse 2s ease-out infinite; }
-  @keyframes rv-pulse { 0% { box-shadow: 0 0 0 0 #38b76488; } 70%, 100% { box-shadow: 0 0 0 7px #38b76400; }}
-  /* franja inferior: contacto a la izquierda, acciones a la derecha */
-  .rv-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 0.85rem 1.75rem; border-top: 1px solid var(--line); background: var(--surface-2); }
-  .rv-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; margin: 0; color: var(--text-muted); font-size: var(--fs-body); }
-  .rv-meta a { color: var(--text); text-decoration: none; font-weight: 600; }
-  .rv-meta a:hover { color: var(--amber-strong); text-decoration: underline; }
-  .rv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-  :root[data-mode='recruiter'] .rv-actions .icon-link { width: 40px; height: 40px; border-width: 1px; border-radius: 8px; border-color: var(--line); background: var(--surface); }
-  .rv-summary { font-size: var(--fs-body); line-height: 1.7; margin: 1.75rem 0 0; padding-left: 1rem; border-left: 3px solid var(--line); }
-  .rv-h2 { display: flex; align-items: center; gap: 0.5rem; font-size: var(--t-1); margin: 2.25rem 0 0.9rem; }
-  .rv-h2 :global(svg), .rv-h3 :global(svg) { color: var(--amber-strong); }
-  .rv-box .rv-h3 { display: flex; align-items: center; gap: 0.45rem; font-size: var(--t-sm); font-weight: 800; line-height: 1.3; margin: 0 0 0.75rem; color: var(--text-muted); }
-  /* logros clave */
-  .rv-wins { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .rv-wins li { position: relative; display: grid; align-content: start; gap: 0.3rem; padding: 1.1rem 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: transform 0.15s, box-shadow 0.15s; }
-  @media (hover: hover) { .rv-wins li:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--c-ink) 60%, transparent); }}
-  .rv-n { position: absolute; top: 0.9rem; right: 1rem; font-size: var(--t-sm); font-weight: 800; color: var(--text-muted); }
-  .rv-wins strong { font-size: var(--t-2); line-height: 1.15; color: var(--amber-strong); }
-  .rv-wins span:last-child { font-size: var(--fs-body); }
-  /* dos columnas */
-  .rv-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 2.25rem; align-items: start; }
-  /* experiencia: línea de tiempo con puntos */
-  .rv-timeline { list-style: none; margin: 0; padding: 0 0 0 1.4rem; display: grid; gap: 1.25rem; position: relative; }
-  .rv-timeline::before { content: ''; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
-  .rv-timeline > li { position: relative; }
-  .rv-timeline > li::before { content: ''; position: absolute; left: calc(-1.4rem + 1px); top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--text-muted); }
-  .rv-timeline > li.is-current::before { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 25%, transparent); }
-  .rv-job-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: var(--fs-body); }
-  .rv-badge { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: var(--t-sm); font-weight: 800; color: var(--c-ink); background: var(--amber); }
-  .rv-job-meta { margin: 0.15rem 0 0.4rem; color: var(--text-muted); font-size: var(--t-sm); }
-  .rv-bullets { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; font-size: var(--fs-body); }
-  .rv-bullets li::marker { color: var(--amber-strong); }
-  /* proyectos */
-  .rv-projects { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* mismas partes y en el mismo orden en cada tarjeta; los enlaces quedan abajo, alineados */
-  .rv-proj { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-  .rv-proj-sub { margin: 0 0 0.25rem; font-size: var(--t-sm); color: var(--text-muted); }
-  .rv-proj h3 { margin: 0; font-size: var(--fs-body); line-height: 1.3; }
-  .rv-proj-kicker { margin: 0; font-size: var(--t-sm); font-weight: 700; color: var(--text-muted); }
-  .rv-links { display: flex; flex-wrap: wrap; gap: 0.9rem; margin: auto 0 0; padding-top: 0.75rem; border-top: 1px solid var(--line); }
-  .rv-link { display: inline-flex; align-items: center; gap: 0.35rem; font-size: var(--t-sm); font-weight: 700; color: var(--text); }
-  .rv-link:hover { color: var(--amber-strong); }
-  /* barra lateral */
-  .rv-side { display: grid; gap: 1rem; margin-top: 3.15rem; }
-  .rv-box { padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-  .rv-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
-  .rv-chips li { padding: 0.2rem 0.55rem; border-radius: 6px; font-size: var(--t-sm); font-weight: 600; background: var(--surface-2); border: 1px solid var(--line); }
-  .rv-edu { display: grid; gap: 0.2rem; font-size: var(--t-sm); }
-  .rv-soft { color: var(--text-muted); font-size: var(--t-sm); }
-  .rv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; font-size: var(--t-sm); }
-  .rv-list li { display: grid; gap: 0.1rem; }
-  .rv-langs li { display: flex; justify-content: space-between; gap: 1rem; }
-  .rv-back { display: flex; justify-content: center; margin-top: 2.75rem; }
-  :root[data-mode] .rv-back .rv-back-btn { font-size: var(--fs-body); font-weight: 700; padding: 0.85rem 1.75rem; box-shadow: 0 6px 18px -8px var(--amber-strong); }
-  @media (max-width: 900px) {
-    .rv-grid { grid-template-columns: 1fr; gap: 0; }
-    .rv-side { margin-top: 2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }}
-  @media (max-width: 720px) {
-    .rv-top { grid-template-columns: auto 1fr; padding: 1.25rem; }
-    .rv-available { grid-column: 1 / -1; justify-self: start; }
-    .rv-bottom { padding: 0.85rem 1.25rem; }
-    .rv-avatar { width: 104px; height: 122px; }
-    .rv-avatar :global(.sprite) { width: 80px; height: auto; }
-    .rv-wins, .rv-projects, .rv-side { grid-template-columns: 1fr; }}
-  @media (max-width: 520px) {
-    .rv-top { grid-template-columns: 1fr; gap: 0.9rem; }}
-
-  /* ============ SOBRE MÍ ============ */
-  .about { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--s-5); align-items: start; }
-  .about-photo { margin: 0; width: 280px; align-self: start; border: var(--px) solid var(--accent-2); box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5); background: #08080b; }
-  .about-photo :global(.me-photo), .about-photo :global(svg) { display: block; width: 100%; height: auto; aspect-ratio: 459 / 539; object-fit: cover; }
-  .about-body { display: grid; gap: var(--s-3); align-content: start; }
-  .about-p { margin: 0; font-size: var(--fs-body); line-height: 1.7; }
-  .is-ph { color: var(--amber); outline: 2px dashed color-mix(in srgb, var(--amber) 60%, transparent); outline-offset: 4px; }
-  .about-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-4); margin: var(--s-1) 0 0; padding-top: var(--s-3); border-top: 2px solid color-mix(in srgb, var(--text) 14%, transparent); }
-  .about-facts dt { font-size: var(--t-sm); font-weight: 700; color: var(--text-muted); }
-  .about-facts dd { margin: 2px 0 0; font-size: var(--fs-body); font-weight: 600; }
-  @media (max-width: 760px) {
-    .about { grid-template-columns: 1fr; gap: var(--s-4); }
-    .about-photo { width: min(240px, 70%); margin-inline: auto; }
-    .about-facts { grid-template-columns: 1fr; }
-  }
 
   /* ============ MAPA (EXPERIENCIA) ============ */
   /* Línea de tiempo vertical: un logro visible por rol y el detalle en un acordeón nativo (<details>) */
   @keyframes pulse { 50% { opacity: 1; }}
-  .badge-now { margin-left: auto; display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--fs-meta); color: var(--good); font-weight: 600; }
-  .badge-now .dot { width: 10px; height: 10px; background: currentColor; }
   /* "Inicio": nodo final sobre la línea (la línea termina en su centro) y la etiqueta a la derecha */
 
   /* ============ PROYECTOS ============ */
   /* Cosmic Mail como "jefe final": ancho completo, video grande y datos debajo */
   .status { display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--fs-meta); color: var(--highlight); }
-  @media (max-width: 520px) { .thesis-metrics { grid-template-columns: 1fr; } }
 
   /* Startups universitarias: tarjeta con una "pantalla" ilustrada de la app */
 
   /* ============ LOGROS ============ */
   @keyframes shine { to { transform: translateX(1100%) skewX(-20deg); }}
-  .ach-unlocked { font-weight: 700; font-size: var(--t-sm); color: var(--good); margin: 0 0 0.6rem; }
 
   /* ============ INVENTARIO ============ */
   .sub-h { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 var(--s-2); }
 
 
   .footer { position: relative; padding: 0 0 var(--s-3); text-align: center; color: var(--text-muted); font-size: var(--fs-meta); }
-  .footer-ground {
-    height: 32px; margin-bottom: 1.5rem;
-    background:
-      repeating-linear-gradient(90deg, var(--grass-1) 0 8px, var(--grass-2) 8px 16px) top / 100% 8px no-repeat,
-      repeating-linear-gradient(90deg, var(--dirt-1) 0 24px, var(--dirt-2) 24px 48px) 0 8px / 100% 100% no-repeat;
-  }
+  /* la escena de Contacto usa la misma rejilla y los mismos puntos de corte que el hero (celdas de 3 / 4 / 5 / 6 px) */
+  .footer { --c: 3px; --gr: calc(var(--c) * -16); }
+  @media (min-width: 901px) { .footer { --c: 4px; --gr: 0px; } }
+  @media (min-width: 1200px) { .footer { --c: 5px; } }
+  @media (min-width: 1400px) { .footer { --c: 6px; } }
+  .foot-line { margin-top: var(--s-3); }
   .footer p { margin: 0; }
-  .footer .footer-tools { margin-top: var(--s-1); }
-  .footer .prompt { margin-bottom: var(--s-1); font-family: ui-monospace, 'DejaVu Sans Mono', monospace; font-size: var(--t-sm); color: var(--text-muted); }
-  .prompt-user { color: var(--success); font-weight: 700; }
-  .prompt-path { color: var(--info); font-weight: 700; }
-  .cursor { display: inline-block; width: 0.6em; height: 1.1em; margin-left: 2px; vertical-align: -0.2em; background: currentColor; animation: blink 1s steps(1) infinite; }
 
   /* ============ VISOR DE CERTIFICADO ============ */
   .cert-dialog { max-width: min(900px, 94vw); padding: 0.75rem; }
@@ -1505,56 +1305,6 @@ const nav = [
   .cert-dialog img { display: block; width: 100%; height: auto; }
   .cert-dialog form { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
   .cert-dialog[open] { animation: bubble-in 0.25s steps(4); }
-  /* ---------- Versión compacta: menos scroll ---------- */
-  main > section { padding-block: var(--s-5); }
-  .section-title { margin-bottom: var(--s-3); }
-
-  /* Experiencia: una fila por puesto */
-  .xp { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
-  .xp-row { display: grid; grid-template-columns: 215px minmax(0, 1fr) minmax(0, 1.4fr) 170px; /* columna del botón fija: todas las filas alinean */ gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-3); }
-  .xp-when { margin: 0; display: grid; gap: 4px; justify-items: start; font-weight: 700; font-size: var(--t-0); line-height: 1.4; color: var(--accent-2); }
-  .xp-when .badge-now { margin: 0; font-family: var(--font-body); font-size: var(--fs-chip); font-weight: 700; }
-  .xp-when span:not(.badge-now) { font-family: var(--font-body); font-size: var(--fs-chip); color: var(--text-muted); }
-  .xp-role h3 { margin: 0; font-family: var(--font-body); font-weight: 800; font-size: var(--fs-body); line-height: 1.3; }
-  .xp-role p { margin: 2px 0 0; color: var(--text-muted); font-size: var(--fs-meta); }
-  .xp-win { margin: 0; font-size: var(--fs-meta); line-height: 1.5; }
-  @media (max-width: 960px) { .xp-row { grid-template-columns: minmax(0, 1fr) auto; } .xp-when { grid-column: 1 / -1; grid-auto-flow: column; justify-content: start; gap: 12px; } .xp-win { grid-column: 1 / -1; }}
-
-  /* Hackatones: dos tarjetas con video */
-
-  /* Startups: tarjetas compactas */
-
-  /* Habilidades y logros */
-  .sk-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s-3); align-items: start; }
-  .sk-h { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 var(--s-2); }
-  .sk-rows { margin: 0; display: grid; gap: var(--s-2); }
-  .sk-row { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: var(--s-2); align-items: start; }
-  .sk-row dt { font-weight: 700; padding-top: 2px; }
-  .sk-row dd { margin: 0; }
-  .ach { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
-  .ach li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s-2); align-items: start; }
-  .ach-icon { display: grid; place-items: center; width: 40px; height: 40px; color: var(--accent); background: #08080b; border: 2px solid var(--border); }
-  .ach strong { display: block; line-height: 1.3; }
-  .ach-meta { display: block; color: var(--text-muted); font-size: var(--fs-chip); }
-  @media (max-width: 900px) { .sk-grid { grid-template-columns: 1fr; }}
-  @media (max-width: 520px) { .sk-row { grid-template-columns: 1fr; gap: 6px; }}
-  /* ---------- Pasada 2: tarjetas más pequeñas, menos scroll ---------- */
-  main > section { padding-block: var(--s-4); }
-  .section-title { margin-bottom: var(--s-2); }
-
-  /* Portada más baja */
-  .hero { min-height: 0; padding: 1.25rem 0 48px; } /* 48px = alto del suelo de la escena */
-  .hero-card { padding: 1.25rem 1.5rem; align-self: end; } /* ajusta a su contenido y se apoya en el suelo, como la escena */
-  .hero-name { margin-bottom: var(--s-2); font-size: clamp(var(--t-1), 2.5vw, var(--t-2)); }
-  .hero-headline { margin-bottom: var(--s-2); font-size: clamp(var(--t-0), 1.3vw, var(--t-0)); }
-  .hero-card .actions { gap: 0.5rem; }
-  .hero-card .actions .btn { padding: 0.6rem 0.8rem; }
-  .hero-links { margin-top: 0.6rem; }
-
-  /* Experiencia y Sobre mí */
-  .xp { gap: var(--s-1); }
-  .xp-row { padding: 10px var(--s-3); }
-
   /* Hackatones: video más bajo y textos justos */
 
   /* Tesis: una tarjeta baja, con la onda a un lado */
@@ -1564,152 +1314,387 @@ const nav = [
   /* Habilidades y logros */
 
   /* Contacto */
-  #habilidades { padding-bottom: var(--s-5); }
-
-  @media (max-width: 860px) {
-    .hero { padding-top: 1rem; }
-    .hero-card { padding: 1rem; margin-bottom: 1rem; }}
-
-  /* ---------- Tarjetas de proyecto (una sola estructura para hackatones, tesis y startups) ---------- */
-  .pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); align-items: stretch; }
-  .pcard { display: flex; flex-direction: column; background: var(--surface); border: var(--px) solid var(--edge); box-shadow: var(--drop); }
-  .pcard { position: relative; overflow: hidden; }
-  .pcard > :not(.card-art) { position: relative; z-index: 1; }
-  .pcard { --theme: var(--card-accent); }
-  .pcard-bar { box-shadow: inset 0 -2px 0 var(--theme, transparent); }
-  .pcard-body { background: transparent; }
-  .pcard-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding: 0.55rem var(--s-3); background: var(--c-ink); color: var(--c-white); }
-  .pcard-bar h3 { margin: 0; display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--fs-body); line-height: 1.4; color: var(--c-white); }
-  .pcard-bar .status { display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--fs-meta); font-weight: 600; color: var(--amber); }
-  .pcard-year { font-weight: 700; font-size: var(--t-sm); color: var(--c-celeste); }
-  .pcard-media { position: relative; aspect-ratio: 16 / 9; background: #050507; overflow: hidden; line-height: 0; }
-  .pcard-media video, .pcard-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .pcard-body { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: var(--s-2) var(--s-3) var(--s-3); }
-  .pcard-body > .btn { align-self: flex-start; margin-top: auto; }
-  .pcard-meta { margin: 0; font-size: var(--fs-chip); color: var(--text-muted); }
-  .pcard-desc { margin: 0; font-size: var(--fs-meta); line-height: 1.45; }
-  .pcard-body .tags { margin: 2px 0 var(--s-1); gap: 0.3rem; }
-  .pcard-body .tag { padding: 0.15rem 0.5rem; font-size: var(--t-sm); }
-  .pcard-wide .pcard-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
-  .pcard-wide .pcard-media { aspect-ratio: 16 / 9; border-right: 1px solid var(--edge); }
-  .pcard-wide .pcard-body { justify-content: center; padding: var(--s-3); }
-  .pcard-wide .pcard-body > .btn { margin-top: var(--s-1); }
-  .pcard-actions { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
-  .pcard-bar h3 { display: inline-flex; align-items: center; gap: 0.6rem; }
-  @media (max-width: 860px) { .pgrid { grid-template-columns: 1fr; } .pcard-media { aspect-ratio: 16 / 9; } }
-  @media (max-width: 760px) { .pcard-wide .pcard-split { grid-template-columns: 1fr; } .pcard-wide .pcard-media { border-right: 0; border-bottom: var(--px) solid var(--c-ink); } }
-
-  /* Foto */
-  .rv-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
-
-  /* Experiencia: la columna del botón siempre existe, así las filas quedan alineadas */
-  .xp-act { display: flex; justify-content: flex-end; }
-  .xp-act .btn { white-space: nowrap; }
-  @media (max-width: 960px) { .xp-act { grid-column: 1 / -1; justify-content: flex-start; min-width: 0; } .xp-act:empty { display: none; } }
-
-  /* Logros: el enlace al certificado va debajo, alineado con el texto */
-  .ach li { grid-template-columns: 46px minmax(0, 1fr); align-items: start; gap: var(--s-2); }
-
-  /* Menos ruido: sin brillo animado en el botón principal */
-  .btn-cta::after { display: none; }
-  .cta-arrow { animation: none; }
 
   /* Bloquea el scroll de la página mientras hay una ventana abierta */
   :global(html:has(dialog[open])) { overflow: hidden; }
-  button.rv-link { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-  /* Habilidades y logros: dos cajas del mismo alto y un pie con educación e idiomas */
-  .sk-grid { align-items: stretch; gap: var(--s-4); grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-  .sk-box { display: flex; flex-direction: column; padding: var(--s-4); }
-  .sk-h { margin: 0 0 var(--s-3); font-size: var(--t-sm); }
-  .sk-rows { flex: 1; gap: 0; align-content: stretch; }
-  .sk-row { grid-template-columns: 116px minmax(0, 1fr); align-items: center; padding-block: 16px; border-top: 2px dashed color-mix(in srgb, var(--border) 60%, transparent); }
-  .sk-row:first-child { border-top: 0; padding-top: 0; }
-  .sk-row:last-child { padding-bottom: 0; }
-  .sk-row dt { padding-top: 0; font-size: var(--fs-body); }
-  .sk-row .tags { margin: 0; gap: 8px; }
-  .sk-row .tag { padding: 5px 10px; font-size: var(--t-sm); }
-  .ach { gap: 0; }
-  .ach li { padding-block: 16px; border-top: 2px dashed color-mix(in srgb, var(--border) 60%, transparent); }
-  .ach li:first-child { border-top: 0; padding-top: 0; }
-  .ach li:last-child { padding-bottom: 0; }
-  .ach-icon { width: 46px; height: 46px; }
-  /* Servicios */
-  .svc-intro { margin: 0 0 var(--s-3); font-size: var(--fs-body); }
   /* Servicios: laptop desde 768 px; por debajo, las tarjetas apiladas (el CTA es el mismo en las dos vistas) */
-  .svc-cta { display: flex; justify-content: center; margin: var(--s-4) 0 0; }
-  @media (min-width: 768px) { .svc-cards { display: none; } }
-  @media (max-width: 767px) { .svc-lap { display: none; } .svc-cta .btn { width: 100%; justify-content: center; } }
-  .cert-btn { margin-top: 10px; padding: 0.45rem 0.65rem; font-size: var(--t-sm); gap: 0.45rem; }
-  /* Formación e idiomas: dos tarjetas que siguen las columnas de arriba */
-  .sk-foot { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--s-4); margin: var(--s-4) 0 0; }
-  .sk-info { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: var(--s-2); align-items: start; padding: var(--s-3) var(--s-4); }
-  .sk-label { margin: 0 0 6px; font-size: var(--t-sm); font-weight: 700; color: var(--text-muted); }
-  .sk-info strong { display: block; font-size: var(--fs-body); line-height: 1.3; }
-  .sk-sub { display: block; margin-top: 2px; color: var(--text-muted); font-size: var(--t-sm); }
-  .sk-chips { margin: 12px 0 0; gap: 8px; }
-  @media (max-width: 900px) { .sk-grid, .sk-foot { grid-template-columns: 1fr; } }
-  .ach strong { font-size: var(--fs-body); }
-  .ach-meta { margin-top: 4px; font-size: var(--t-sm); }
-  /* ---------- Fase 2: jerarquía y menos "plantilla" ---------- */
-  .sec-ic { display: grid; place-items: center; width: 44px; height: 44px; color: var(--c-ink); background: var(--accent-2); }
-  .pcard-meta { display: block; }
-  /* cifras: una principal grande y dos discretas */
-  .thesis-metrics {
-    list-style: none; margin: var(--s-2) 0 var(--s-1); padding: var(--s-2) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1) var(--s-3);
-    border-top: 2px solid color-mix(in srgb, var(--text) 14%, transparent);
+  /* ---------- Contacto: cielo nocturno con la luna, titular en pixel y filas de contacto ---------- */
+  /* el cielo con la luna cubre el contacto y la fogata; el suelo y los créditos van debajo */
+  .footer-night { position: relative; isolation: isolate; }
+  .footer-sky { position: absolute; inset: 0; z-index: -1; }
+  .contact { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-6); align-items: start; padding-top: 11rem; padding-bottom: calc(var(--c) * 46); text-align: left; }
+  /* la luna va bajo el titular (columna izquierda, libre) y no detrás de las filas: en una columna se pone a la derecha del titular */
+  .contact-lead { position: relative; }
+  .contact-moon { display: block; width: calc(var(--c) * 16); height: calc(var(--c) * 16); margin: calc(var(--c) * 4) 0 0 calc(var(--c) * 14); image-rendering: pixelated; pointer-events: none; }
+  @media (max-width: 960px) { .contact-moon { position: absolute; right: 0; top: 0; margin: 0; } }
+  .contact-h { margin: 0; font-size: clamp(var(--t-3), 4.4vw, var(--t-5)); line-height: 1.1; letter-spacing: -0.015em; color: var(--text); }
+  .contact-rows { list-style: none; margin: 0; padding: 0; border-top: var(--px) solid var(--edge-strong); }
+  .contact-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: var(--s-2); align-items: center; padding: var(--s-2) 0; border-bottom: var(--px) solid var(--edge); }
+  .cr-k { font-weight: 600; font-size: var(--t-sm); color: #e8e4f4; text-shadow: 1px 1px 0 #05050c, -1px 1px 0 #05050c; }
+  .cr-v { min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-body); color: var(--text); text-decoration: none; text-shadow: 1px 1px 0 #05050c; }
+  a.cr-v { display: inline-block; padding-block: 8px; }
+  a.cr-v:hover { color: var(--luna); text-decoration: underline; }
+  .contact-row .btn { white-space: nowrap; }
+  @media (max-width: 960px) { .contact { grid-template-columns: 1fr; gap: var(--s-4); padding-top: 9rem; } }
+  @media (max-width: 560px) {
+    .contact { padding-top: 7rem; }
+    .contact-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .contact-row .btn { justify-self: start; margin-top: 6px; }
   }
-  .thesis-metrics li { display: grid; gap: 2px; align-content: start; }
-  .thesis-metrics li:first-child { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--s-2); }
-  .thesis-metrics strong { font-weight: 600; font-variant-numeric: tabular-nums; font-size: var(--t-1); line-height: 1.2; color: var(--text); }
-  .thesis-metrics li:first-child strong { font-size: var(--t-3); line-height: 1.1; color: var(--success); }
-  .thesis-metrics span { font-size: var(--t-sm); line-height: 1.4; color: var(--text-muted); }
-  /* jerarquía: estrella > hackatones y tesis > startups */
-  .pcard-star { border-color: var(--theme); box-shadow: 5px 5px 0 color-mix(in srgb, var(--theme) 30%, #000); }
-  .pcard-star .pcard-bar { padding: 0.9rem var(--s-4); box-shadow: inset 0 -5px 0 var(--theme); }
-  .pcard-star .pcard-bar h3 { font-size: var(--t-1); }
-  .pcard-star.pcard-wide .pcard-body { padding: var(--s-4); }
-  .pcard-sm { border-width: 2px; box-shadow: none; }
-  .pcard-sm .pcard-bar { padding: 0.4rem var(--s-2); background: var(--surface-2); color: var(--text); box-shadow: inset 0 -2px 0 var(--theme, transparent); }
-  .pcard-sm .pcard-bar h3 { color: var(--text); align-items: flex-start; }
-  .pcard-sm .pcard-body { padding: var(--s-2); }
-  /* ---------- Fase 4: experiencia como línea de tiempo vertical (aquí sí hay secuencia) ---------- */
-  .xp { position: relative; padding-left: 44px; gap: var(--s-3); }
-  .xp::before { content: ''; position: absolute; left: 10px; top: 22px; bottom: 22px; width: 4px; background: color-mix(in srgb, var(--accent) 55%, transparent); }
-  .xp-row { position: relative; }
-  .xp-row::before {
-    content: ''; position: absolute; left: -44px; top: 50%; width: 24px; height: 24px; margin-top: -12px; background: var(--surface-2); border: 3px solid var(--accent);
+
+  /* ============ Fase 3: portada ============ */
+  /* texto a la izquierda y la cabaña en una ventana compacta (~40 %) a la derecha */
+  .hero { padding-block: var(--s-6) var(--s-5); }
+  main > .hero { padding-block: var(--s-6) var(--s-5); }
+  .hero-inner { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-6); align-items: center; }
+  .hero-text { min-width: 0; }
+  .hero-open { display: flex; align-items: center; gap: 0.65rem; margin: 0 0 var(--s-3); font-weight: 700; font-size: var(--t-sm); line-height: 1.3; color: var(--text); }
+  .hero-dot { flex: none; width: 10px; height: 10px; background: var(--c-lime); box-shadow: 0 0 0 2px var(--noche), 0 0 0 4px color-mix(in srgb, var(--c-lime) 35%, transparent); animation: open-pulse 2.4s steps(4) infinite; }
+  @keyframes open-pulse { 50% { opacity: 0.35; } }
+  .hero-name { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(var(--t-1), 2.4vw, var(--t-3)); line-height: 1.3; color: var(--luna); white-space: nowrap; }
+  .hero-name:focus { outline: none; }
+  .hero-role { margin: 0 0 var(--s-2); font-family: var(--font-display); font-weight: 600; font-size: clamp(var(--t-1), 2.4vw, var(--t-3)); line-height: 1.2; color: var(--text); }
+  .hero-headline { max-width: 54ch; margin: 0 0 var(--s-3); font-size: var(--t-1); line-height: 1.55; color: var(--text-muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-2); }
+  .hero-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0 var(--s-3); margin: var(--s-2) 0 0; padding: 0; }
+  .hero-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--t-sm); font-weight: 600; color: var(--text-muted); text-decoration: none; }
+  .hero-link:hover { color: var(--luna); text-decoration: underline; }
+  /* ventana de la cabaña: escena completa, movimiento mínimo (fuego y humo) */
+  .hero-win { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border: 1px solid var(--edge-strong); background: var(--sky-1); contain: paint; }
+  @media (max-width: 860px) {
+    .hero-inner { grid-template-columns: 1fr; gap: var(--s-5); }
+    .hero-win { aspect-ratio: 4 / 3; max-width: 460px; width: 100%; }
+    .actions .btn { flex: 1 1 auto; justify-content: center; text-align: center; }
   }
-  .xp-row.is-now::before { background: var(--amber); border-color: var(--c-ink); box-shadow: 0 0 0 4px var(--amber); }
-  @media (max-width: 960px) { .xp { padding-left: 34px; } .xp::before { left: 6px; } .xp-row::before { left: -34px; top: 28px; margin-top: 0; } }
-  /* ---------- Fase 5: proyectos ---------- */
-  .pcard:not(.pcard-wide) .pcard-media { border-block: 1px solid var(--edge); }
-  .pcard-badge {
-    position: absolute; top: 12px; left: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; line-height: 1;
-    font-size: var(--t-sm); font-weight: 800; color: var(--c-ink); background: var(--amber); border: 2px solid var(--c-ink); box-shadow: none;
+  @media (prefers-reduced-motion: reduce) { .hero-dot { animation: none; } }
+
+  /* ============ Fase 4: proyectos e investigación ============ */
+  .pname { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: var(--t-0); line-height: 1.5; color: var(--luna); }
+  .pname-lg { font-size: var(--t-2); }
+  .sub-h { margin: var(--s-6) 0 var(--s-2); font-size: var(--t-1); }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-2); }
+  .card-top :global(.card-ic), .crow-when :global(.card-ic) { flex: none; color: var(--lavanda); }
+  .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font: inherit; font-size: var(--t-sm); font-weight: 700; color: var(--lavanda); background: none; border: 0; cursor: pointer; text-decoration: none; text-underline-offset: 3px; }
+  .link-btn:is(:hover, :focus-visible) { color: var(--luna); text-decoration: underline; }
+  /* ============ Fase 5: capacidades, formación y contacto ============ */
+  .edu-col .sub-h { margin-top: 0; }
+  .edu-item { padding: var(--s-2) 0; border-top: 1px solid var(--linea); }
+  .edu-item h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-1); line-height: 1.3; }
+  .edu-item p { margin: 2px 0 0; line-height: 1.55; }
+  .edu-when { font-size: var(--t-sm); color: var(--text-muted); }
+  .edu-note { font-size: var(--t-sm); color: var(--text-muted); }
+  .edu-item :global(.card-ic) { flex: none; color: var(--lavanda); }
+  .inline-link { color: var(--lavanda); text-decoration: underline; text-underline-offset: 3px; }
+  .lang-badges { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s-1); margin: var(--s-1) 0 0; padding: 0; }
+  .lang-badges li { padding: 4px 12px; font-size: var(--t-sm); font-weight: 700; color: var(--luna); background: var(--noche-3); border: 2px solid var(--edge-strong); }
+  /* ruta académica 2021 → 2026 (vertical en móvil) */
+  .route { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin: 0 0 var(--s-5); padding: 0; }
+  .route-step { position: relative; display: grid; gap: 2px; align-content: start; min-width: 0; }
+  .route-step :global(.px16) { margin-bottom: 6px; }
+  .route-step:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: 44px; width: calc(100% - 44px + var(--gap) - 12px); height: 2px; background: repeating-linear-gradient(90deg, var(--niebla) 0 4px, transparent 4px 8px); }
+  .route-year { margin: 0; font-family: var(--font-title); font-size: 0.7rem; line-height: 1.4; color: var(--lavanda); }
+  .route-label { margin: 0; font-weight: 600; line-height: 1.4; text-wrap: balance; }
+  @media (max-width: 700px) {
+    .route { grid-template-columns: 1fr; gap: var(--s-3); }
+    .route-step { padding-left: 48px; min-height: 32px; }
+    .route-step :global(.px16) { position: absolute; left: 0; top: 0; }
+    .route-step:not(:last-child)::after { top: 38px; left: 15px; width: 2px; height: calc(100% - 38px + var(--s-3) - 6px); background: repeating-linear-gradient(180deg, var(--niebla) 0 4px, transparent 4px 8px); }
   }
-  .pcard-wide .pcard-body { position: relative; }
-  .pcard-wide .pcard-media.pcard-browser { aspect-ratio: auto; align-self: stretch; min-height: 330px; }
-  .pcard-browser { display: grid; grid-template-rows: 30px minmax(0, 1fr); background: #0b0b10; }
-  .pcard-browser video { width: 100%; height: 100%; object-fit: contain; filter: brightness(0.8) contrast(1.05); }
-  .bf-bar { display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #1a1a24; border-bottom: 2px solid #000; }
-  .bf-bar i { width: 10px; height: 10px; background: #3a3a4c; }
-  .bf-bar i:first-child { background: var(--amber); }
-  .bf-bar span { margin-left: 8px; padding: 1px 14px; font-size: var(--t-sm); line-height: 1.4; color: var(--text-muted); background: #0b0b10; }
-  .metrics-note { margin: 0 0 var(--s-1); font-size: var(--t-sm); line-height: 1.5; color: var(--text-muted); }
-  /* ---------- Fase 6: habilidades, idiomas y contacto ---------- */
-  .tag.is-main { color: var(--c-ink); background: var(--amber); border-color: var(--c-ink); font-weight: 700; }
-  .sk-legend { display: flex; align-items: center; gap: 8px; margin: var(--s-2) 0 0; font-size: var(--t-sm); color: var(--text-muted); }
-  .sk-legend i { width: 14px; height: 14px; background: var(--amber); border: 2px solid var(--c-ink); }
-  .lang-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .lang-list li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-  .lang-name { font-weight: 700; }
-  .lang-name::after { content: ':'; }
-  .lang-level { color: var(--text-muted); }
-  .contact { display: grid; justify-items: center; gap: var(--s-2); padding-top: var(--s-4); }
-  .contact-h { margin: 0; text-align: center; color: var(--text); }
-  .contact-lead { margin: 0; color: var(--text); font-size: var(--fs-body); }
-  .contact-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); }
-  .contact-mail { font-size: var(--fs-meta); }
-  .contact-mail a { display: inline-block; padding: 10px 4px; color: var(--accent); }
-  @media (max-width: 560px) { .contact-actions { display: grid; width: 100%; } .contact-actions .btn { width: 100%; justify-content: center; } }
+  /* logros desbloqueados */
+  .achv-list { list-style: none; margin: 0; padding: 0; }
+  .achv { display: flex; gap: var(--s-2); padding: var(--s-2) 0; border-top: 1px solid var(--linea); }
+  .medal { position: relative; flex: none; width: 48px; height: 48px; }
+  .medal::after { content: ''; position: absolute; top: 2px; right: -2px; width: 4px; height: 4px; background: #fff; box-shadow: -4px 0 #fff, 4px 0 #fff, 0 -4px #fff, 0 4px #fff; opacity: 0; }
+  .achv.shine .medal::after { animation: sparkle 0.9s steps(1) 1 both; }
+  @keyframes sparkle { 0% { opacity: 0; } 20%, 60% { opacity: 1; } 40% { opacity: 0.4; } 80%, 100% { opacity: 0; } }
+  .achv-body { min-width: 0; }
+  .achv-body > :not(.achv-lbl) { margin: 2px 0 0; }
+  .achv-lbl { margin: 0 !important; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--lavanda); }
+  .achv h4 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-1); line-height: 1.3; }
+  .contact-h { font-family: var(--font-display); font-weight: 600; max-width: 14ch; }
+  .footer { text-align: left; }
+  .foot-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-1) var(--s-3); }
+  .foot-right { display: flex; align-items: center; gap: var(--s-2); }
+  .px-clock { font-family: var(--font-title); font-size: 0.7rem; color: var(--lavanda); }
+
+
+  /* ============ Ritmo y momentos ancla ============ */
+  /* --- Portada: paisaje nocturno a lo ancho con el texto a la izquierda, sin tarjeta --- */
+  /* tamaño de la celda del paisaje (HeroArt): siempre un número entero de px, así el pixel art nunca se deforma */
+  .hero { --c: 3px; --pc: 2px; --gr: calc(var(--c) * -7); position: relative; overflow: hidden; padding-block: var(--s-6) 120px; min-height: max(620px, calc(var(--c) * 110)); display: flex; align-items: center; }
+  @media (min-width: 901px) { .hero { --c: 4px; --pc: 2px; --gr: 0px; } }
+  @media (min-width: 1200px) { .hero { --c: 5px; --pc: 3px; } }
+  @media (min-width: 1400px) { .hero { --c: 6px; --pc: 3px; } }
+  main > .hero { padding-block: var(--s-6) 120px; }
+  .hero-inner { display: block; width: min(1200px, 100% - 2 * var(--m)); }
+  main > .hero > .hero-inner { position: static; z-index: auto; }
+  .hero-text { position: relative; z-index: 4; max-width: min(600px, 100%); }
+  .hero-win { position: absolute; inset: 0; z-index: 0; aspect-ratio: auto; border: 0; background: var(--sky-1); contain: paint; }
+  .hero-win::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(90deg, rgba(20, 18, 28, 0.92) 0, rgba(20, 18, 28, 0.78) 36%, rgba(20, 18, 28, 0) 64%); }
+  /* animación mínima: solo fuego y humo; el chibi, el café y el pingüino quedan quietos */
+  .hero-win :global(.typing), .hero-win :global(.desk-mug), .hero-win :global(.f-a), .hero-win :global(.s1), .hero-win :global(.s2), .hero-win :global(.desk-penguin) { animation: none; }
+  .hero-win :global(.drinking) { display: none; }
+  .hero-win :global(.s2) { opacity: 0; }
+  @media (max-width: 900px) {
+    .hero { display: block; min-height: 0; padding-block: var(--s-5) 0; }
+    main > .hero { padding-block: var(--s-5) 0; }
+    .hero-inner { width: min(1200px, 100% - 2 * var(--m)); }
+    .hero-win { position: relative; inset: auto; height: calc(var(--c) * 118); margin: var(--s-5) 0 0 calc(50% - 50vw); width: 100vw; }
+    .hero-win::after { background: linear-gradient(180deg, rgba(20, 18, 28, 0.55) 0, rgba(20, 18, 28, 0) 40%); }
+  }
+  /* --- Barra de avance: lunita que viaja hasta la luna del contacto --- */
+  .xp-bar { position: relative; }
+  .xp-moon { position: absolute; top: -4px; left: 0; z-index: 2; }
+  /* poster estático siempre visible; el video se muestra solo cuando de verdad reproduce */
+  .vposter, .vfade { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .vfade { opacity: 0; }
+  .vfade.is-playing { opacity: 1; }
+  /* --- Investigación: línea "También" --- */
+  .also { margin: var(--s-4) 0 0; font-size: var(--t-0); color: var(--text-muted); }
+  .also a { color: var(--lavanda); font-weight: 600; text-underline-offset: 3px; }
+  .also a:hover { color: var(--luna); }
+  /* --- Legibilidad: cuerpo mínimo 16 px (lo secundario queda en 15 px) --- */
+  .rel-row, .rel-stack, .crow-role, .crow-when, .figs span, .edu-note, .edu-when, .xp-when, .xp-detail ul, .xp-stack, .res-head p { font-size: var(--t-0); }
+  .meta-line { font-size: var(--t-sm); }
+  /* ============ Ronda de pulido: retícula de 12 columnas, ritmo vertical y bloques ============ */
+  /* Entre secciones, 128 px (64 + 64); dentro de ellas, 24–48 px. Sin divisores pixel: solo una línea de 1 px */
+  main > section { padding-block: var(--s-6); }
+  main > section + section { border-top: 1px solid var(--linea); }
+  main > .hero + section, main > .band + section { border-top: 0; }
+  .section-title { margin-bottom: var(--s-4); }
+  @media (max-width: 700px) { main > section { padding-block: var(--s-5); } }
+
+  /* separadores pixel entre datos de una fila: la fila se desplaza 16 px y la caja recorta el cuadro que quede al inicio de una línea */
+  .seps { overflow: hidden; padding-block: 2px; }
+  .seps > .row { display: flex; flex-wrap: wrap; margin: 0 0 0 -16px; }
+  .seps > .row > * { position: relative; padding-left: 16px; }
+  .seps > .row > *::before { content: ''; position: absolute; left: 6px; top: 50%; width: 4px; height: 4px; margin-top: -2px; background: var(--edge-strong); }
+
+  /* --- Portada: sin foto, estrellas fuera de la zona del texto, credenciales en lista --- */
+  .hero-open { margin-bottom: var(--s-2); }
+  .hero-meta { margin: 8px 0 var(--s-3); font-size: var(--t-sm); color: var(--text-muted); }
+  .hero-role { text-wrap: balance; }
+  .hero-creds { list-style: none; display: grid; gap: 8px; margin: 0 0 var(--s-4); padding: 0; font-size: var(--t-0); font-weight: 600; color: var(--text); }
+  .hero-creds li { position: relative; padding-left: var(--s-3); }
+  .hero-creds li::before { content: ''; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; background: var(--lavanda); }
+
+  /* --- Sobre mí: banda --noche-2 con la foto como una polaroid pixel --- */
+  .about-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s-4); align-items: start; }
+  /* polaroid pixel: marco --luna al 90 % (8 px a los lados y arriba, 28 px abajo), foto 4:5, cinta lavanda y -2° solo en pantallas grandes */
+  .polaroid { --notch: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+    position: relative; grid-column: 1 / span 3; width: 224px; margin: 0; transform: rotate(-2deg); }
+  .polaroid::before { content: ''; position: absolute; inset: 0; transform: translate(6px, 6px); background: var(--noche-3); clip-path: var(--notch); }
+  .polaroid-frame { position: relative; padding: 8px 8px 28px; background: rgb(238 234 244 / 0.9); clip-path: var(--notch); line-height: 0; }
+  .polaroid img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; background: var(--noche-3); }
+  .polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; display: grid; place-items: center; font-family: var(--font-title); font-size: 8px; line-height: 1; color: var(--noche); }
+  .tape { position: absolute; z-index: 2; top: -9px; right: 20px; width: 56px; height: 18px; background: rgb(156 139 224 / 0.6); transform: rotate(8deg); }
+  .about-text { grid-column: 4 / span 8; display: grid; gap: var(--s-2); min-width: 0; }
+  .about-text.no-photo { grid-column: 1 / span 8; }
+  .about-text p { margin: 0; max-width: 68ch; line-height: 1.65; }
+  .about-facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px var(--s-4); margin: var(--s-1) 0 0; padding: var(--s-2) 0 0; border-top: 1px solid var(--linea); font-weight: 600; font-size: var(--t-0); }
+  .about-facts li { position: relative; padding-left: var(--s-2); }
+  .about-facts li::before { content: ''; position: absolute; left: 0; top: 50%; width: 6px; height: 6px; margin-top: -3px; background: var(--lavanda); }
+  @media (max-width: 860px) {
+    .polaroid, .about-text, .about-text.no-photo { grid-column: 1 / -1; }
+    .polaroid { width: 224px; margin-inline: auto; transform: none; }
+    .polaroid::before { display: none; }
+  }
+
+  /* --- Experiencia: solo el letrero de la empresa, una línea de 2 px y los nodos (fogata de 16 px en el puesto actual, cuadrado de 8 px en los anteriores) --- */
+  .xp { position: relative; list-style: none; margin: 0; padding: 0; }
+  .xp::before { content: ''; position: absolute; top: 40px; bottom: 0; left: calc((100% + var(--gap)) / 4 + 7px); width: 2px; background: linear-gradient(var(--linea) calc(100% - 120px), transparent); }
+  .xp-co { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding-block: var(--s-4); border-top: 1px solid var(--linea); }
+  .xp-co:last-child { border-bottom: 1px solid var(--linea); }
+  .xp-co-h { grid-column: 1 / span 3; position: sticky; top: 88px; align-self: start; justify-self: start; max-width: 100%; box-sizing: border-box; padding: 6px 10px; background: #6e4630; border: 3px solid #4a2e1f; box-shadow: 3px 3px 0 #0c0b12; }
+  .xp-co-h.has-case { padding-right: 38px; }
+  .xp-co-h::before, .xp-co-h::after { content: ''; position: absolute; top: 3px; width: 4px; height: 4px; background: #d8cfa8; }
+  .xp-co-h::before { left: 3px; } .xp-co-h::after { right: 3px; }
+  .xp-co-h h3 { margin: 0; font-size: var(--t-0); line-height: 1.3; color: #fff; }
+  .xp-co-h p { margin: 2px 0 0; font-size: 13px; line-height: 1.3; color: #f1dfc4; }
+  .xp-co-h .open-badge { top: 50%; bottom: auto; right: 5px; margin-top: -12px; width: 24px; height: 24px; }
+  .xp-roles { grid-column: 4 / span 7; list-style: none; margin: 0; padding: 6px 0 0 28px; display: grid; gap: var(--s-3); }
+  .xp-role { position: relative; min-width: 0; display: grid; gap: 4px; }
+  .xp-role > :global(.xp-node) { position: absolute; left: -28px; top: 2px; }
+  .xp-dot { position: absolute; left: -24px; top: 7px; width: 8px; height: 8px; background: var(--niebla); }
+  .xp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--s-1); }
+  .xp-top h4 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: var(--t-0); line-height: 1.3; text-wrap: balance; }
+  .xp-badge { padding: 0 8px; font-size: 12px; font-weight: 700; line-height: 1.6; color: var(--noche); background: var(--fuego); }
+  .xp-badge.up { color: var(--lavanda); background: none; border: 1px solid var(--lavanda); line-height: 1.4; }
+  .xp-role .xp-when, .xp-role .xp-when .row { margin: 0; font-size: 13px; color: var(--niebla); }
+  .xp-sum { margin: 0; max-width: 68ch; line-height: 1.5; }
+  /* "Ver más": botón de texto con chevron pixel; <details> ya expone aria-expanded al lector de pantalla */
+  .xp-more summary { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding-right: var(--s-2); font-weight: 700; font-size: var(--t-sm); color: var(--lavanda); cursor: pointer; list-style: none; }
+  .xp-more summary::-webkit-details-marker { display: none; }
+  .xp-more summary::before { content: ''; flex: none; width: 8px; height: 8px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); transition: transform 0.12s steps(3); }
+  .xp-more[open] summary::before { transform: rotate(90deg); }
+  .xp-more summary:is(:hover, :focus-visible) { color: var(--luna); text-decoration: underline; text-underline-offset: 3px; }
+  .xp-more .m-close, .xp-more[open] .m-open { display: none; }
+  .xp-more[open] .m-close { display: inline; }
+  .xp-detail { display: grid; gap: var(--s-1); max-width: 68ch; padding: 2px 0 var(--s-1); }
+  .xp-detail p { margin: 0; }
+  .xp-detail ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; line-height: 1.5; }
+  .xp-detail li::marker { color: var(--lavanda); }
+  .xp-stack { font-size: var(--t-sm); color: var(--niebla); }
+  @media (max-width: 860px) {
+    .xp::before { left: 7px; }
+    .xp-co { grid-template-columns: 1fr; row-gap: var(--s-2); }
+    .xp-co-h { grid-column: 1; position: relative; top: auto; margin-left: 28px; }
+    .xp-roles { grid-column: 1; }
+  }
+
+  /* --- Proyectos --- */
+  .stretch { padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+  .stretch::after { content: ''; position: absolute; inset: 0; z-index: 2; }
+  .stretch:focus-visible { outline: 2px solid var(--lavanda); outline-offset: 4px; }
+  @supports selector(:has(*)) { .stretch:focus-visible { outline: none; } } /* con :has el anillo va en toda la tarjeta (abajo) */
+  .feat, .rel { position: relative; }
+  .feat:has(.stretch:focus-visible) .feat-media, .rel:has(.stretch:focus-visible) { outline: 2px solid var(--lavanda); outline-offset: 3px; }
+  .feat:hover .stretch, .rel:hover .stretch { text-decoration: underline; text-underline-offset: 4px; }
+  .feat:hover .feat-media, .rel:hover { border-color: var(--lavanda); }
+  /* Ryūmon: banda a lo ancho; imagen en 7 columnas y texto en 5, sobre un fondo más claro con un halo sutil */
+  .feat-band { margin-top: var(--s-2); padding-block: var(--s-6); background: var(--noche-2); }
+  .feat { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s-4); align-items: center; }
+  .feat-media { grid-column: 1 / span 7; padding: 8px; background: var(--noche-3); border: 1px solid var(--edge-strong); box-shadow: 0 0 56px 4px color-mix(in srgb, var(--lavanda) 20%, transparent); }
+  .feat-shot { position: relative; aspect-ratio: 16 / 9; overflow: hidden; line-height: 0; background: #050507; }
+  .feat-shot :is(.vposter, .vfade) { filter: brightness(1.2) contrast(1.05); }
+  .feat-body { grid-column: 8 / span 5; display: grid; gap: var(--s-2); min-width: 0; }
+  .feat-head { display: flex; align-items: center; gap: 10px; }
+  .feat-head :global(.card-ic) { flex: none; color: var(--lavanda); }
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; }
+  .chips li { padding: 2px 8px; font-size: 13px; line-height: 1.5; color: var(--text-muted); border: 1px solid var(--edge-strong); border-radius: var(--r-ui); white-space: nowrap; }
+  .feat-lead { margin: 0; font-size: var(--t-1); line-height: 1.45; color: var(--text-muted); }
+  .figs { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin: var(--s-1) 0 0; padding: var(--s-2) 0 0; border-top: 1px solid var(--linea); }
+  .figs li { display: grid; gap: 4px; align-content: start; }
+  .figs strong { font-family: var(--font-display); font-weight: 600; font-size: 2rem; line-height: 1.1; color: var(--text); overflow-wrap: anywhere; }
+  .figs span { font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+  .feat .btn { position: relative; z-index: 3; justify-self: start; }
+  /* Cosmic Mail y Ñawi: dos tarjetas a la misma altura, imagen 16:9 */
+  .rel-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s-4); margin-top: var(--s-6); align-items: stretch; }
+  .rel { grid-column: span 6; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--linea); }
+  .rel-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; line-height: 0; background: #050507; }
+  .badge-px { position: absolute; top: 12px; left: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 36px; white-space: nowrap; font-family: var(--font-title); font-size: 0.7rem; line-height: 1.3; color: var(--noche); background: var(--fuego); border: 2px solid var(--noche); box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5); }
+  .rel-body { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; padding: var(--s-3); }
+  .rel-ctx { margin: 0; font-size: var(--t-sm); color: var(--text-muted); }
+  .rel-line { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.5; }
+  .rel-role { color: var(--text-muted); }
+  .rel-role strong { color: var(--text); }
+  .res-badge { display: flex; align-items: flex-start; gap: 8px; align-self: flex-start; margin: auto 0 0; padding: 6px 10px; font-size: var(--t-sm); font-weight: 600; line-height: 1.35; color: var(--luna); background: color-mix(in srgb, var(--lavanda) 12%, transparent); border: 1px solid var(--lavanda); border-radius: var(--r-ui); }
+  .res-badge :global(svg) { flex: none; margin-top: 1px; color: var(--lavanda); }
+  .rel-body > h3 { margin-top: 2px; }
+  .rel-body > .rel-line:first-of-type { margin-top: 0; }
+  /* Startups: lista compacta sobre la misma retícula */
+  .compact { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
+  .crow { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; padding: var(--s-2) 0; border-bottom: 1px solid var(--linea); }
+  .crow-when { grid-column: span 3; display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--t-sm); color: var(--text-muted); }
+  .crow-what { grid-column: span 4; }
+  .crow-what h4 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-1); line-height: 1.25; }
+  .crow-what p { margin: 2px 0 0; color: var(--text-muted); line-height: 1.5; }
+  .crow-role { grid-column: span 3; margin: 0; font-size: var(--t-sm); color: var(--text-muted); }
+  .crow-what h4 .stretch { font: inherit; }
+
+  /* Señal universal de "esto se abre": cursor, la tarjeta sube 2 px, borde lavanda e insignia fija (▶ video, ⤢ capturas) abajo a la derecha */
+  .open-badge { position: absolute; right: 8px; bottom: 8px; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; background: var(--noche-3); border: 2px solid var(--edge-strong); pointer-events: none; }
+  .feat-media, .rel, .shot, .crow, .xp-co-h { transition: transform 0.1s steps(2), border-color 0.1s steps(2); }
+  .feat-media:is(:hover, :focus-within), .rel:is(:hover, :focus-within), .shot:is(:hover, :focus-within), .crow:is(:hover, :focus-within), .xp-co-h:is(:hover, :focus-within) { border-color: var(--lavanda); }
+  .rel:is(:hover, :focus-within), .shot:is(:hover, :focus-within), .crow:is(:hover, :focus-within) { transform: translateY(-2px); }
+  :is(.feat-media, .rel, .shot, .crow, .xp-co-h):is(:hover, :focus-within) .open-badge { border-color: var(--lavanda); }
+  @media (prefers-reduced-motion: reduce) { .mwave i { animation: none; } .feat-media, .rel, .shot, .crow, .xp-co-h { transition: none; } .rel:is(:hover, :focus-within), .shot:is(:hover, :focus-within), .crow:is(:hover, :focus-within) { transform: none; } }
+  .feat-media { position: relative; }
+  .crow { position: relative; padding-right: 44px; }
+  .crow-badge { top: 50%; bottom: auto; right: 4px; margin-top: -14px; }
+  .xp-co-h .open-badge { right: 4px; bottom: 4px; width: 24px; height: 24px; }
+  .shot .stretch { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; }
+  @media (max-width: 960px) {
+    .feat { row-gap: var(--s-3); }
+    .feat-media, .feat-body, .rel { grid-column: 1 / -1; }
+    .feat-band { padding-block: var(--s-5); }
+    .rel-grid { margin-top: var(--s-5); }
+    .crow-when, .crow-what, .crow-role, .crow .link-btn { grid-column: 1 / -1; justify-self: start; }
+    .crow { row-gap: 4px; }
+  }
+  @media (max-width: 560px) {
+    .figs strong { font-size: 1.625rem; }
+    .rel-line:not(.rel-role) { white-space: normal; }
+  }
+
+  /* --- Investigación: sin banda; ITEL con la onda en una franja, pasos en dos columnas y la captura a lo ancho --- */
+  .res { position: relative; overflow: hidden; background: var(--noche); border: 1px solid var(--edge); padding: var(--s-5); }
+  .res-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); margin-bottom: var(--s-4); }
+  .res-head p { margin: 0; max-width: 60ch; color: var(--text-muted); }
+  /* ITEL como diagrama: entrada (voz) → proceso (HuBERT + BiLSTM) → salida (ejemplo ilustrativo) */
+  .flow { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr); align-items: stretch; gap: var(--s-1); }
+  .fl-node { display: grid; align-content: center; justify-items: center; gap: 8px; min-width: 0; padding: var(--s-2); text-align: center; background: var(--noche-2); border: 2px solid var(--edge-strong); box-shadow: 3px 3px 0 #0c0b12; }
+  .fl-vis { display: flex; align-items: center; gap: 10px; }
+  .mwave { display: flex; align-items: center; gap: 4px; height: 32px; }
+  .mwave i { width: 4px; height: var(--h); background: var(--lavanda); animation: mw 0.9s steps(3) infinite alternate; animation-delay: var(--d); }
+  @keyframes mw { to { transform: scaleY(0.35); } }
+  .fl-t { margin: 0; font-weight: 600; line-height: 1.35; color: var(--luna); }
+  .fl-mono { font-family: ui-monospace, 'DejaVu Sans Mono', monospace; font-size: var(--t-1); color: var(--lavanda); }
+  .fl-s, .fl-ex { margin: 0; font-size: var(--t-sm); line-height: 1.4; color: var(--text-muted); }
+  .fl-ex { font-style: italic; }
+  .fl-bar { width: 100%; height: 14px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--lavanda) 22%, transparent) 0 6px, transparent 6px 8px); }
+  .fl-bar i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--lavanda) 0 6px, transparent 6px 8px); }
+  .fl-arrow { align-self: center; width: 24px; height: 16px; background: var(--lavanda); clip-path: polygon(0 35%, 55% 35%, 55% 0, 100% 50%, 55% 100%, 55% 65%, 0 65%); }
+  .res-lower { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: center; gap: var(--s-4); margin-top: var(--s-4); }
+  .mets { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+  .mets li { display: grid; gap: 2px; align-content: start; }
+  .mets strong { font-family: var(--font-display); font-weight: 600; font-size: 2rem; line-height: 1.1; color: var(--lavanda); font-variant-numeric: tabular-nums; }
+  .mets .m1 { font-weight: 600; color: var(--luna); }
+  .mets .m2 { font-size: var(--t-sm); line-height: 1.35; color: var(--text-muted); }
+  .res-note { margin: var(--s-3) 0 0; font-size: var(--t-sm); color: var(--text-muted); }
+  /* miniatura en colores reales; todo el recuadro abre el caso */
+  .shot { position: relative; background: #07070d; border: 2px solid var(--edge-strong); }
+  .shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .res-foot { margin-top: var(--s-4); }
+  @media (max-width: 960px) {
+    .res { padding: var(--s-3); }
+    .flow { grid-template-columns: 1fr; }
+    .fl-arrow { justify-self: center; transform: rotate(90deg); }
+    .res-lower { grid-template-columns: 1fr; }
+    .shot { max-width: 320px; }
+  }
+  @media (max-width: 600px) {
+    .mets { grid-template-columns: 1fr; gap: var(--s-2); }
+    .mets li { grid-template-columns: 108px minmax(0, 1fr); column-gap: var(--s-2); align-items: center; }
+    .mets strong { grid-row: 1 / span 2; }
+  }
+
+  /* --- Capacidades: nombre del área en 4 columnas | contenido en 8 --- */
+  .cap-title { justify-content: space-between; align-items: flex-end; flex-wrap: nowrap; }
+  .cap-sub { margin: var(--s-1) 0 0; font-size: var(--t-1); color: var(--text-muted); }
+  /* tira de 5 fichas iguales: una fila en escritorio, 3 + 2 en tableta y carrusel con snap en móvil (la siguiente ficha asoma) */
+  .bento { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-1); }
+  .cap { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; min-height: 150px; padding: 14px; background: var(--noche-2); border: 1px solid var(--linea); transition: border-color 0.12s steps(2); }
+  .cap:is(:hover, :focus-within) { border-color: var(--lavanda); }
+  .cap:is(:hover, :focus-within) :global(.lit) { opacity: 1; }
+  .cap-h { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.3; }
+  .cap-text { margin: 0; font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+  .cap-tech { margin: 0; font-size: 13px; line-height: 1.4; color: var(--text); }
+  .cap-did { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin: auto 0 0; font-size: 12px; line-height: 1.4; color: var(--text-muted); }
+  .cap-did > span { flex-basis: 100%; }
+  .cap-did a { display: inline-flex; align-items: center; min-height: 24px; color: var(--lavanda); text-decoration: none; text-underline-offset: 3px; font-weight: 500; }
+  .cap-did a:is(:hover, :focus-visible) { color: var(--luna); text-decoration: underline; }
+  @media (max-width: 1023px) { .bento { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    .bento { display: flex; gap: var(--s-1); margin-inline: calc(-1 * var(--m)); padding: 2px var(--m) var(--s-1); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--m); overscroll-behavior-x: contain; }
+    .cap { flex: 0 0 74%; scroll-snap-align: start; }
+  }
+  .caps-ask { margin: var(--s-3) 0 0; font-size: var(--t-sm); color: var(--text-muted); }
+  .caps-ask a { display: inline-flex; align-items: center; min-height: 24px; font-weight: 600; color: var(--lavanda); text-underline-offset: 3px; }
+  .caps-ask a:is(:hover, :focus-visible) { color: var(--luna); }
+
+  /* --- Formación y contacto sobre la misma retícula --- */
+  .edu-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s-4); align-items: start; }
+  .edu-col:nth-child(1) { grid-column: 1 / span 5; }
+  .edu-col:nth-child(2) { grid-column: 7 / span 5; }
+  .contact { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+  .contact-lead { grid-column: 1 / span 5; }
+  .contact-rows { grid-column: 6 / span 7; }
+  @media (max-width: 960px) {
+    .edu-col:nth-child(n), .contact-lead, .contact-rows { grid-column: 1 / -1; }
+  }
+
+  /* --- Detalles finos: enlaces de texto con subrayado en hover y foco; en párrafos se mantiene siempre (el color solo no basta) --- */
+  .inline-link, .also a { text-decoration: underline; text-underline-offset: 3px; }
+  .hero-link, .rel-ctx, .crow-when, .xp-when, .edu-when { font-size: var(--t-sm); }
 </style>
