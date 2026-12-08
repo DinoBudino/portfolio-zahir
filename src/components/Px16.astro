@@ -1,0 +1,32 @@
+---
+/**
+ * Ícono del sistema pixel único (16×16 celdas, máx. 3 colores, contorno de 1 celda). Ver lib/sprites16.ts.
+ * `size` debe ser múltiplo de 16 (32 = 2 px por celda, 48 = 3 px) para que las celdas queden nítidas.
+ * `name="fire"` es la fogata animada (3 cuadros; quieta con prefers-reduced-motion). `hover` añade la capa encendida
+ * (opacidad 0 hasta que el contenedor la muestre con `.px16 .lit`).
+ */
+import { gridToPaths } from '../lib/pixels';
+import { GRIDS, PALS } from '../lib/sprites16';
+
+interface Props { name: string; size?: number; hover?: boolean; class?: string }
+const { name, size = 32, hover = false, class: cls } = Astro.props;
+const names = name === 'fire' ? ['fire0', 'fire1', 'fire2'] : [name];
+const layer = (v: 'dim' | 'lit') => names.map((n) => gridToPaths(GRIDS[n], PALS[n][v] as unknown as Record<string, string>));
+---
+<svg class:list={['px16', cls]} viewBox="0 0 16 16" width={size} height={size} shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  {layer('dim').map((paths, i) => <g class={`f f${i}`}>{paths.map((p) => <path d={p.d} fill={p.fill} />)}</g>)}
+  {hover && layer('lit').map((paths) => <g class="lit">{paths.map((p) => <path d={p.d} fill={p.fill} />)}</g>)}
+</svg>
+
+<style>
+  .px16 { display: block; flex: none; }
+  .f1, .f2, .lit { opacity: 0; }
+  .f0 { animation: fr0 0.9s steps(1) infinite; }
+  .f1 { animation: fr1 0.9s steps(1) infinite; }
+  .f2 { animation: fr2 0.9s steps(1) infinite; }
+  @keyframes fr0 { 0%, 33.3% { opacity: 1; } 33.4%, 100% { opacity: 0; } }
+  @keyframes fr1 { 0%, 33.3% { opacity: 0; } 33.4%, 66.6% { opacity: 1; } 66.7%, 100% { opacity: 0; } }
+  @keyframes fr2 { 0%, 66.6% { opacity: 0; } 66.7%, 100% { opacity: 1; } }
+  /* los íconos de un solo cuadro no se animan */
+  .px16:not(:has(.f1)) .f0 { animation: none; opacity: 1; }
+</style>

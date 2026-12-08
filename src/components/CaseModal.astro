@@ -1,233 +1,494 @@
 ---
 /**
- * Ventana (modal) con el detalle de un proyecto. Se abre desde la portada con
- * <button data-case-open="slug"> y también con el enlace /#caso-<slug>.
- * El contenido sale de cv.json → cases. Los campos *Todo son pendientes y no se muestran.
+ * Ventana de proyecto como una laptop pixel que se abre (en móvil, un celular que sube).
+ * Se abre desde la portada con <button data-case-open="slug"> y con /#caso-<slug>. Contenido: cv.json → cases.
+ * Pantalla que se ajusta al contenido, con un dock de íconos (Inicio, Demo, Código, Descargar, Video, Galería, Técnico), todos vistas internas en la parte inferior. El texto completo de siempre
+ * queda en Técnico → "Texto completo" (única vista que puede hacer scroll, solo si la persona la pide).
+ * La lógica (abrir/cerrar animado, pestañas, galería, hash) está en Portfolio.astro, junto al resto de ventanas.
  */
-import PixelIcon from './PixelIcon.astro';
-import MetaChips from './MetaChips.astro';
-import { splitPh } from '../lib/placeholders';
+import Px16 from './Px16.astro';
+import CaseSlide from './CaseSlide.astro';
+import Ph from './Ph.astro';
+import { GRIDS } from '../lib/sprites16';
 import { useT, type Lang } from '../i18n/ui';
 
 interface Props { c: any; lang: Lang }
 const { c, lang } = Astro.props;
 const t = useT(lang);
-// Galería tipo tienda: el video va primero, luego las capturas y al final el diagrama.
-// Sin video, el diagrama va primero. Un solo elemento = sin tira de miniaturas.
-type Slide = { kind: 'video' | 'youtube' | 'image' | 'flow' | 'arch'; caption: string; [k: string]: any };
-const video: Slide | null = c.cover === 'video' && c.video
-  ? { kind: 'video', caption: c.video.label, poster: c.video.poster, webm: c.video.webm, mp4: c.video.mp4 }
-  : null;
+type Slide = { kind: 'video' | 'youtube' | 'image'; caption: string; [k: string]: any };
+const video: Slide | null = c.cover === 'video' && c.video ? { kind: 'video', caption: c.video.label, poster: c.video.poster, webm: c.video.webm, mp4: c.video.mp4 } : null;
 const youtube: Slide | null = c.youtube ? { kind: 'youtube', caption: c.youtube.label, id: c.youtube.id, poster: c.youtube.poster } : null;
 const images: Slide[] = (c.gallery ?? []).map((g: any) => ({ kind: 'image', caption: g.caption, src: g.src, w: g.w, h: g.h, paper: g.paper }));
-// El flujo simple siempre va; el esquema técnico de arquitectura solo si no hay video (para ir directo a lo importante)
-const diagram: Slide | null = c.flow ? { kind: 'flow', caption: t.caseHowItWorks } : c.arch && !video ? { kind: 'arch', caption: t.caseStack } : null;
+const media: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []), ...images];
+const hasMedia = media.length > 0;
+const hasGallery = media.length > 1;
+const id = c.slug;
+const name: string = c.shortName ?? c.title;
 const firstSentence = (x: string) => x.split(/(?<=[.!?])\s/)[0];
-const hasLinks = !!(c.links.demo || c.links.repo || c.links.releases || c.youtube);
-const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []), ...(video ? [] : diagram ? [diagram] : []), ...images, ...(video && diagram ? [diagram] : [])];
+const words = (x: string) => x.trim().split(/\s+/).length;
+const result: string | undefined = c.result;
+// Dock: cada botón es una vista dentro de la laptop (nada abre un enlace desde el dock). Inicio va siempre; la acción principal (Demo o Descargar) lleva el borde en --fuego
+type Dock = { icon: string; label: string; view: string; main?: boolean };
+const dock: Dock[] = [
+  { icon: 'home', label: t.dockHome, view: 'sum' },
+  c.links.demo && { icon: 'play', label: t.dockDemo, view: 'demo', main: true },
+  c.links.releases && { icon: 'download', label: t.dockDownload, view: 'down', main: true },
+  c.links.repo && { icon: 'code', label: t.dockCode, view: 'code' },
+  c.youtube && { icon: 'video', label: t.dockVideo, view: 'vid' },
+  hasGallery && { icon: 'gallery', label: t.dockGallery, view: 'gal' },
+  { icon: 'term', label: t.dockTech, view: 'tech' },
+].filter(Boolean) as Dock[];
+const firstMain = dock.findIndex((d) => d.main);
+dock.forEach((d, i) => { d.main = i === firstMain; });
+const hostOf = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const preview: { src: string; alt: string } | null = c.video?.poster ? { src: c.video.poster, alt: c.video.label } : images[0] ? { src: images[0].src, alt: images[0].caption } : null;
+// Técnico: como máximo 60 palabras (stack + una frase o los pasos de cómo funciona)
+const stack: string[] = c.techStack ?? c.tags.slice(0, 8);
+let budget = 60 - words(stack.join(' '));
+const howSource: string[] = c.techText ? [c.techText] : c.flow ?? (c.arch ? c.arch.map((r: any) => `${r.layer}: ${r.items.join(', ')}`) : c.features.map((f: string) => firstSentence(f)));
+const how: string[] = [];
+for (const item of howSource) {
+  const w = words(item);
+  if (w <= budget) { how.push(item); budget -= w; }
+  else if (!how.length && budget > 6) { how.push(item.split(/\s+/).slice(0, budget).join(' ') + '…'); break; }
+  else break;
+}
+const fullRole: string | undefined = c.role;
+// Sin multimedia: diagrama pixel compacto (hasta 4 cajas con flechas): capas de la arquitectura o, si no hay, el stack en grupos
+const chunk = (xs: string[], n: number) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
+const boxes: { t: string; items: string[] }[] = c.arch
+  ? c.arch.slice(0, 4).map((r: any) => ({ t: r.layer, items: r.items.slice(0, 3) }))
+  : chunk(stack, 3).slice(0, 4).map((items) => ({ t: '', items }));
+const archLabel = boxes.map((b) => `${b.t} ${b.items.join(', ')}`.trim()).join(' → ');
+const icon = GRIDS[c.icon] ? c.icon : null;
 ---
-<dialog class="case-modal" id={`case-${c.slug}`} aria-labelledby={`case-title-${c.slug}`} style={`--case: ${c.slug === 'ryumon' ? 'var(--amber)' : 'var(--card-accent)'}`}>
-  <header class="cm-head">
-    <p class="cm-kind"><PixelIcon name={c.icon} size={16} /> <MetaChips items={c.kind.split(' · ')} /></p>
-    <form method="dialog"><button class="cm-close" aria-label={t.close}>✕</button></form>
-  </header>
-
-  <div class:list={['cm-body', { 'no-media': slides.length === 0 }]}>
-    {slides.length > 0 && (
-      <div class="cm-media" data-gallery>
-        <div class="cm-stage">
-          {slides.map((sl, i) => (
-            <div class="cm-slide" data-caption={sl.caption} data-yt={sl.kind === 'youtube' ? sl.id : undefined} hidden={i !== 0}>
-              {sl.kind === 'video' && (
-                <video data-autoplay controls controlsList="nodownload" muted loop playsinline preload="none" width="1280" height="720" poster={sl.poster} aria-label={sl.caption}>
-                  <source src={sl.webm} type="video/webm" />
-                  <source src={sl.mp4} type="video/mp4" />
-                </video>
-              )}
-              {sl.kind === 'youtube' && (
-                <button class="cm-yt" type="button" data-yt-play={sl.id} data-title={sl.caption} aria-label={`${t.playVideo}: ${sl.caption}`}>
-                  <img src={sl.poster} alt="" width="1280" height="720" loading="lazy" decoding="async" />
-                  <span class="cm-yt-btn" aria-hidden="true">▶</span>
-                </button>
-              )}
-              {sl.kind === 'image' && (
-                <img class:list={{ paper: sl.paper }} src={sl.src} alt={sl.caption} width={sl.w} height={sl.h} loading="lazy" decoding="async" />
-              )}
-              {sl.kind === 'flow' && (
-                <ol class="cm-flow">{c.flow.map((x: string) => <li>{x}</li>)}</ol>
-              )}
-              {sl.kind === 'arch' && (
-                <ol class="cm-arch">
-                  {c.arch.map((row: any) => (
-                    <li><span class="cm-layer">{row.layer}</span><span class="cm-items">{row.items.join(' · ')}</span></li>
-                  ))}
-                </ol>
-              )}
+<dialog class="case-modal" id={`case-${id}`} role="dialog" aria-labelledby={`case-title-${id}`} aria-modal="true" data-view="sum">
+  <div class="lap">
+    <div class="lap-lid">
+      <div class="lap-screen">
+        <div class="cm-ui">
+          <header class="cm-head">
+            {icon && <Px16 name={icon} size={32} class="cm-ic" />}
+            <div class="cm-id">
+              <h3 class="cm-name" id={`case-title-${id}`}>{name}</h3>
+              {c.context && <p class="cm-ctx">{c.context}</p>}
             </div>
-          ))}
-          {slides.length > 1 && (
-            <>
-              <button class="cm-nav prev" type="button" data-dir="-1" aria-label={t.prev}>‹</button>
-              <button class="cm-nav next" type="button" data-dir="1" aria-label={t.next}>›</button>
-            </>
-          )}
-        </div>
-        <p class="cm-caption" aria-live="polite">{slides[0].caption}</p>
-        {slides.length > 1 && (
-          <ul class="cm-strip">
-            {slides.map((sl, i) => (
-              <li>
-                <button class="cm-th" type="button" data-go={i} aria-label={sl.caption} aria-current={i === 0 ? 'true' : undefined}>
-                  {sl.kind === 'video' && <><img src={sl.poster} alt="" width="160" height="90" loading="lazy" decoding="async" /><span class="cm-play" aria-hidden="true">▶</span></>}
-                  {sl.kind === 'youtube' && <><img src={sl.poster} alt="" width="160" height="90" loading="lazy" decoding="async" /><span class="cm-play" aria-hidden="true">▶</span></>}
-                  {sl.kind === 'image' && <img src={sl.src} alt="" width="160" height="90" loading="lazy" decoding="async" />}
-                  {(sl.kind === 'flow' || sl.kind === 'arch') && <span class="cm-th-ico"><PixelIcon name="code" size={20} /></span>}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div class="cm-foot">
-        <ul class="tags">{c.tags.slice(0, 6).map((tg: string) => <li class="tag">{tg}</li>)}</ul>
+            <button class="cm-close" type="button" data-cm-close aria-label={t.close}>✕</button>
+          </header>
 
-        {hasLinks && (
-          <div class="cm-actions">
-            {c.links.demo && <a class="btn small" href={c.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}<span class="sr-only"> {t.newTab}</span></a>}
-            {c.links.repo && <a class="btn small alt" href={c.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}<span class="sr-only"> {t.newTab}</span></a>}
-          {c.links.releases && <a class="btn small alt" href={c.links.releases} target="_blank" rel="noopener"><PixelIcon name="download" /> {t.downloadsFull}<span class="sr-only"> {t.newTab}</span></a>}
-          {c.youtube && <a class="btn small alt" href={c.youtube.url} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.watchYoutube}<span class="sr-only"> {t.newTab}</span></a>}
+          <div class="cm-body">
+            <!-- RESUMEN -->
+            <section class="cm-panel cm-sum" data-panel="sum">
+              <div class="cm-left">
+                {hasMedia ? (
+                  <div class="cm-media" data-gallery>
+                    <div class="cm-stage">
+                      {media.map((sl, i) => (
+                        <div class="cm-slide" data-caption={sl.caption} data-yt={sl.kind === 'youtube' ? sl.id : undefined} hidden={i !== 0}>
+                          <CaseSlide sl={sl} lang={lang} />
+                        </div>
+                      ))}
+                      {media.length > 1 && (
+                        <>
+                          <button class="cm-nav prev" type="button" data-dir="-1" aria-label={t.prev}>‹</button>
+                          <button class="cm-nav next" type="button" data-dir="1" aria-label={t.next}>›</button>
+                        </>
+                      )}
+                    </div>
+                    <p class="cm-caption" aria-live="polite">{media[0].caption}</p>
+                  </div>
+                ) : (
+                  <div class="cm-diagram" role="img" aria-label={archLabel}>
+                    <ol class:list={['cm-boxes', { quad: boxes.length > 3 }]}>
+                      {boxes.map((b) => (
+                        <li class="cm-box">
+                          {b.t && <strong>{b.t}</strong>}
+                          <span>{b.items.join(' · ')}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+                {result && <p class="cm-result"><span aria-hidden="true">★</span> {result}</p>}
+              </div>
+              <div class="cm-info">
+                {c.problem && <div class="cm-f"><h4 class="cm-k">{t.caseProblem}</h4><p><Ph x={c.problem} /></p></div>}
+                {c.participation && <div class="cm-f"><h4 class="cm-k">{t.caseParticipation}</h4><p><Ph x={c.participation} /></p></div>}
+                {c.functions && (
+                  <div class="cm-f">
+                    <h4 class="cm-k">{t.caseFunctions}</h4>
+                    <ul class="cm-fn">{c.functions.map((f: string) => <li>{f}</li>)}</ul>
+                  </div>
+                )}
+                {c.resultNote && <p class="cm-note"><span aria-hidden="true">ⓘ</span> {c.resultNote}</p>}
+              </div>
+            </section>
+
+            <!-- TÉCNICO -->
+            <section class="cm-panel cm-techp is-off" data-panel="tech">
+              <div class="cm-tech" data-tech>
+                <h4 class="cm-k">{t.caseStack}</h4>
+                <p class="cm-stack">{stack.map((tg) => <span>{tg}</span>)}</p>
+                <h4 class="cm-k">{t.howWorks}</h4>
+                <ul class="cm-how">{how.map((x) => <li><Ph x={x} /></li>)}</ul>
+                <button class="tlink" type="button" data-full>{t.fullText}</button>
+              </div>
+              <div class="cm-full" data-fullview hidden>
+                <button class="tlink" type="button" data-fullback>← {t.backTech}</button>
+                <div class="cm-detail">
+                  <p class="cm-fulltitle">{c.title}</p>
+                  {c.intro?.length > 0 && (
+                    <section class="cm-sec">
+                      <h4 class="cm-label">{t.caseAbout}</h4>
+                      {c.intro.slice(0, 2).map((para: string) => <p class="cm-p"><Ph x={para} /></p>)}
+                    </section>
+                  )}
+                  {fullRole && <section class="cm-sec"><h4 class="cm-label">{t.caseFullRole}</h4><p class="cm-p"><Ph x={fullRole} /></p></section>}
+                  <section class="cm-sec">
+                    <h4 class="cm-label">{c.featuresTitle}</h4>
+                    <ul class="cm-list">{c.features.slice(0, 4).map((f: string) => <li><Ph x={firstSentence(f)} /></li>)}</ul>
+                  </section>
+                  {c.metrics && (
+                    <section class="cm-sec">
+                      <h4 class="cm-label">{t.caseResults}</h4>
+                      <ul class="cm-metrics">{c.metrics.slice(0, 3).map(([v, l]: [string, string]) => <li><strong>{v}</strong><span><Ph x={l} /></span></li>)}</ul>
+                      {c.metricsNote && <p class="cm-p"><Ph x={c.metricsNote} /></p>}
+                    </section>
+                  )}
+                  {c.method && (
+                    <section class="cm-sec">
+                      <h4 class="cm-label">{t.caseMethod}</h4>
+                      <ul class="cm-archlist">{c.method.map((m: any) => <li><strong>{m.title}.</strong> {m.text}</li>)}</ul>
+                    </section>
+                  )}
+                  {(c.note || c.galleryNote) && <p class="cm-p">{c.note ?? c.galleryNote}</p>}
+                  {c.arch && (
+                    <section class="cm-sec">
+                      <h4 class="cm-label">{t.caseStack}</h4>
+                      <ul class="cm-archlist">{c.arch.map((row: any) => <li><strong>{row.layer}</strong> {row.items.join(', ')}</li>)}</ul>
+                    </section>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <!-- DEMO (ventana de navegador) -->
+            {c.links.demo && (
+              <section class="cm-panel cm-view is-off" data-panel="demo">
+                <div class="cm-win">
+                  <div class="cm-wbar" aria-hidden="true"><i></i><i></i><i></i><span class="cm-addr">{hostOf(c.links.demo)}</span></div>
+                  <div class="cm-wbody cm-web">
+                    {preview && <div class="cm-wimg"><img src={preview.src} alt="" width="640" height="360" loading="lazy" decoding="async" /></div>}
+                    <div class="cm-wact">
+                      <p class="cm-wtitle">{name}</p>
+                      <a class="btn-px" href={c.links.demo} target="_blank" rel="noopener"><span class="face">{t.openDemo} ↗</span><span class="sr-only"> {t.newTab}</span></a>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            <!-- CÓDIGO (terminal) -->
+            {c.links.repo && (
+              <section class="cm-panel cm-view is-off" data-panel="code">
+                <div class="cm-win">
+                  <div class="cm-wbar" aria-hidden="true"><i></i><i></i><i></i><span class="cm-addr">{hostOf(c.links.repo)}</span></div>
+                  <div class="cm-wbody cm-term">
+                    <p class="cm-cmd"><span aria-hidden="true">$ </span>git clone {c.links.repo}</p>
+                    <p class="cm-cmd"><span aria-hidden="true">$ </span>cat stack.txt</p>
+                    <p class="cm-out">{stack.join(' · ')}</p>
+                    <div class="cm-wact">
+                      <a class="btn-px" href={c.links.repo} target="_blank" rel="noopener"><span class="face">{t.openRepo} ↗</span><span class="sr-only"> {t.newTab}</span></a>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            <!-- DESCARGAS (ventana del instalador) -->
+            {c.links.releases && (
+              <section class="cm-panel cm-view is-off" data-panel="down">
+                <div class="cm-win">
+                  <div class="cm-wbar" aria-hidden="true"><i></i><i></i><i></i><span class="cm-addr">{hostOf(c.links.releases)}</span></div>
+                  <div class="cm-wbody cm-dl">
+                    {icon && <Px16 name={icon} size={48} />}
+                    <p class="cm-wtitle">{name}</p>
+                    {c.context && <p class="cm-out">{c.context}</p>}
+                    <div class="cm-wact">
+                      <a class="btn-px" href={c.links.releases} target="_blank" rel="noopener"><span class="face">{t.openDownloads} ↗</span><span class="sr-only"> {t.newTab}</span></a>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            <!-- VIDEO (reproductor) -->
+            {youtube && (
+              <section class="cm-panel cm-view is-off" data-panel="vid">
+                <figure class="cm-zfig cm-slide cm-vfig" data-yt={youtube.id}>
+                  <div class="cm-zmedia"><CaseSlide sl={youtube} lang={lang} /></div>
+                  <figcaption>{youtube.caption}</figcaption>
+                </figure>
+              </section>
+            )}
+
+            <!-- GALERÍA -->
+            {hasGallery && (
+              <section class="cm-panel cm-galp is-off" data-panel="gal">
+                <ul class="cm-grid" data-grid>
+                  {media.map((sl, i) => (
+                    <li>
+                      <button class="cm-gth" type="button" data-zoom={i} aria-label={sl.caption}>
+                        <img src={sl.kind === 'image' ? sl.src : sl.poster} alt="" width="320" height="180" loading="lazy" decoding="async" />
+                        {sl.kind !== 'image' && <span class="cm-play" aria-hidden="true">▶</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <div class="cm-zoom" data-zoomview hidden>
+                  <button class="tlink" type="button" data-zback>← {t.zoomClose}</button>
+                  {media.map((sl) => (
+                    <figure class="cm-zfig cm-slide" data-yt={sl.kind === 'youtube' ? sl.id : undefined} hidden>
+                      <div class="cm-zmedia"><CaseSlide sl={sl} lang={lang} /></div>
+                      <figcaption>{sl.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
-        )}
+
+          <div class="cm-dock" role="toolbar" aria-label={t.dockLabel}>
+            {dock.map((d) => (
+              <button class:list={['dk', { main: d.main }]} type="button" data-view-go={d.view} aria-pressed={d.view === 'sum' ? 'true' : 'false'}>
+                <span class="dk-box"><Px16 name={d.icon} size={32} hover /></span><span class="dk-lbl">{d.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-    )}
-
-    <div class="cm-text">
-      <h3 id={`case-title-${c.slug}`}>{c.title}</h3>
-      <p class="cm-sub">{c.subtitle}</p>
-
-      {c.metrics && (
-        <>
-        <ul class="cm-metrics">{c.metrics.slice(0, 3).map(([v, l]: [string, string]) => <li><strong>{v}</strong><span>{splitPh(l).map((x) => (x.ph ? <mark class="ph">{x.t}</mark> : x.t))}</span></li>)}</ul>
-        {c.metricsNote && <p class="cm-mnote">{splitPh(c.metricsNote).map((x) => (x.ph ? <mark class="ph">{x.t}</mark> : x.t))}</p>}
-        </>
-      )}
-
-      {c.role && <p class="cm-role"><strong>{t.caseRole}:</strong> {splitPh(c.role).map((x) => (x.ph ? <mark class="ph">{x.t}</mark> : x.t))}</p>}
-
-      <h4>{c.featuresTitle}</h4>
-      <ul class="cm-list">{c.features.slice(0, 4).map((f: string) => <li>{splitPh(firstSentence(f)).map((x) => (x.ph ? <mark class="ph">{x.t}</mark> : x.t))}</li>)}</ul>
-
-      {(c.note || c.galleryNote) && <p class="cm-note">{c.note ?? c.galleryNote}</p>}
-
-      {slides.length === 0 && (
-        <>
-      <ul class="tags">{c.tags.slice(0, 6).map((tg: string) => <li class="tag">{tg}</li>)}</ul>
-
-      {hasLinks && (
-        <div class="cm-actions">
-          {c.links.demo && <a class="btn small" href={c.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}<span class="sr-only"> {t.newTab}</span></a>}
-          {c.links.repo && <a class="btn small alt" href={c.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}<span class="sr-only"> {t.newTab}</span></a>}
-          {c.links.releases && <a class="btn small alt" href={c.links.releases} target="_blank" rel="noopener"><PixelIcon name="download" /> {t.downloadsFull}<span class="sr-only"> {t.newTab}</span></a>}
-          {c.youtube && <a class="btn small alt" href={c.youtube.url} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.watchYoutube}<span class="sr-only"> {t.newTab}</span></a>}
-        </div>
-      )}
-        </>
-      )}
     </div>
+    <div class="lap-hinge" aria-hidden="true"></div>
+    <div class="lap-base" aria-hidden="true"><i class="lap-pad"></i></div>
   </div>
 </dialog>
 
 <style>
-  .case-modal {
-    width: min(1040px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; margin: auto;
-    background: var(--surface); color: var(--text);
-    border: var(--px) solid var(--edge); border-top: 3px solid var(--case);
-    box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5);
-    overflow: hidden;
+  /* el <dialog> ocupa toda la ventana y es transparente: un clic fuera de la laptop lo cierra */
+  .case-modal { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--text); overflow: hidden; }
+  .case-modal[open] { display: grid; place-items: center; }
+  .case-modal::backdrop { background: rgba(8, 7, 14, 0.9); }
+
+  /* laptop pixel: tapa con bisel de 14 px (#2e2a40) y borde de 4 px (#4a4466), cámara de 6 px, y base de 16 px más ancha que la tapa */
+  /* diseño original de la laptop (la de Servicios): tapa de acero con relieve, cámara, pantalla con borde oscuro, bisagra y una base lisa con el touchpad (sin teclas) */
+  .lap { --steel: #333c57; --steel-hi: #566c86; --ink: #1a1c2c; --w: min(1000px, calc(100vw - 136px), calc((85vh - 258px) * 2.9)); width: var(--w); perspective: 2200px; transform-style: preserve-3d; image-rendering: pixelated; }
+  .lap-lid { position: relative; box-sizing: border-box; padding: 18px 16px 16px; background: var(--steel); box-shadow: inset 0 0 0 3px var(--steel-hi), inset 0 -6px 0 3px var(--ink); transform-origin: 50% 100%; backface-visibility: hidden; transform-style: preserve-3d; }
+  .lap-lid::before { content: ''; position: absolute; top: 7px; left: 50%; width: 5px; height: 5px; margin-left: -2px; background: var(--ink); }
+  .lap-screen { position: relative; max-height: 85vh; background: #0b0a1e; border: 3px solid var(--ink); overflow: hidden; font-size: var(--t-sm); }
+  .lap-hinge { width: 22%; height: 8px; margin: 0 auto; background: var(--ink); box-shadow: inset 0 2px 0 var(--steel-hi); }
+  .lap-base { position: relative; width: 108%; height: 30px; margin: 0 -4%; background: var(--steel-hi); box-shadow: inset 0 3px 0 #7d93ad, inset 0 -6px 0 var(--steel); }
+  .lap-pad { position: absolute; left: 50%; bottom: 7px; width: 16%; height: 5px; margin-left: -8%; background: var(--steel); }
+  .cm-ui { display: grid; grid-template-rows: auto auto auto; background: var(--noche-2); }
+
+  /* abrir: base (150 ms) → tapa (550 ms) → contenido (150 ms). La pantalla es un rectángulo sólido desde el primer cuadro. Cerrar: la inversa, 300 ms */
+  .case-modal[data-st='opening'] .lap-base { animation: lap-base-in 0.15s ease-out both; }
+  .case-modal[data-st='opening'] .lap-lid { animation: lap-lid-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both; }
+  .case-modal[data-st='opening'] .cm-ui { animation: lap-on 0.15s linear 0.65s both; }
+  .case-modal[data-st='closing'] .cm-ui { animation: lap-off 0.08s linear both; }
+  .case-modal[data-st='closing'] .lap-lid { animation: lap-lid-out 0.22s cubic-bezier(0.4, 0, 1, 1) both; }
+  /* cerrada: la laptop se queda cerrada unos segundos para que se note que es una laptop; después se desvanece entera */
+  .case-modal:is([data-st='closed'], [data-st='gone']) .lap-lid { transform: rotateX(-88deg); }
+  .case-modal:is([data-st='closed'], [data-st='gone']) .cm-ui { opacity: 0; }
+  .case-modal[data-st='gone'] .lap { animation: cm-fade-out 0.15s linear both; }
+  /* tapa cerrada: una placa que cubre el teclado, con el logo en el centro */
+  .lap-base::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.1s linear; background: linear-gradient(#9c8be0, #9c8be0) 50% 50% / 12px 12px no-repeat, var(--steel); box-shadow: inset 0 0 0 3px var(--steel-hi), inset 0 -6px 0 3px var(--ink); }
+  .case-modal:is([data-st='closed'], [data-st='gone']) .lap-base::after { opacity: 1; }
+  @keyframes lap-base-in { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes lap-base-out { to { opacity: 0; transform: translateY(8px); } }
+  @keyframes lap-lid-in { from { transform: rotateX(-88deg); } }
+  @keyframes lap-lid-out { to { transform: rotateX(-88deg); } }
+  @keyframes lap-on { from { opacity: 0; } }
+  @keyframes lap-off { to { opacity: 0; } }
+  @keyframes cm-fade { from { opacity: 0; } }
+  @keyframes cm-fade-out { to { opacity: 0; } }
+  @keyframes phone-in { from { transform: translateY(100%); } }
+  @keyframes phone-out { to { transform: translateY(100%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .case-modal[data-st] :is(.lap-base, .lap-lid, .cm-ui) { animation: none !important; }
+    .case-modal[data-st='opening'] .lap { animation: cm-fade 0.15s linear both; }
+    .case-modal[data-st='closing'] .lap { animation: cm-fade-out 0.15s linear both; }
   }
-  .case-modal[open] { display: flex; flex-direction: column; animation: cm-in 0.2s steps(4); }
-  .case-modal::backdrop { background: rgba(10, 12, 24, 0.78); }
-  @keyframes cm-in { from { opacity: 0; transform: translateY(8px); } }
-  @media (prefers-reduced-motion: reduce) { .case-modal[open] { animation: none; } }
 
-  .cm-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding: 0.6rem var(--s-3); background: var(--c-ink); color: var(--c-white); }
-  .cm-kind { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; font-size: var(--fs-meta); font-weight: 700; color: color-mix(in srgb, var(--case) 55%, #fff); }
-  .cm-head form { margin: 0; }
-  .cm-close { width: 36px; height: 36px; font: inherit; font-size: 1rem; cursor: pointer; color: var(--c-white); background: transparent; border: 2px solid var(--c-slate); }
-  .cm-close:hover, .cm-close:focus-visible { border-color: var(--amber); color: var(--amber); }
+  /* barra superior */
+  .cm-head { display: flex; align-items: center; gap: var(--s-2); padding: 6px 6px 6px var(--s-2); background: var(--noche-3); border-bottom: 1px solid var(--linea); }
+  .cm-head :global(.cm-ic) { flex: none; }
+  .cm-id { min-width: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); }
+  .cm-name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-1); line-height: 1.25; color: var(--luna); }
+  .cm-ctx { margin: 0; font-size: var(--t-sm); color: var(--text-muted); }
+  .cm-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; font: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; color: var(--text); background: transparent; border: 0; }
+  .cm-close:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+  .cm-close:focus-visible, .cm-gth:focus-visible, .cm-nav:focus-visible { outline: 2px solid var(--lavanda); outline-offset: -2px; }
 
-  .cm-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--s-3); padding: var(--s-3); overflow-y: auto; align-items: start; }
-  .cm-body.no-media { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
-  /* en pantallas angostas: galería, luego el texto y al final etiquetas y botones */
-  @media (max-width: 800px) {
-    .cm-body { grid-template-columns: minmax(0, 1fr); }
-    .cm-media { display: contents; }
-    .cm-stage, .cm-caption, .cm-strip { order: 1; }
-    .cm-text { order: 2; }
-    .cm-foot { order: 3; margin-top: 0; }
-    .cm-caption { margin-top: -6px; }
-  }
+  /* cuerpo: los tres paneles comparten la misma celda, así la pantalla no cambia de tamaño al cambiar de vista */
+  .cm-body { display: grid; position: relative; }
+  .cm-panel { grid-area: 1 / 1; position: relative; min-width: 0; padding: 0; transition: opacity 0.12s linear; }
+  .cm-panel.is-off { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .cm-panel { transition: none; } }
+  .cm-slide[hidden], .cm-zoom[hidden], .cm-full[hidden], .cm-tech[hidden], .cm-grid[hidden] { display: none; }
 
-  /* Galería: escenario 16:9 fijo (no salta al cambiar) + tira de miniaturas */
-  .cm-media { display: grid; gap: 6px; min-width: 0; }
-  /* en pantallas bajas el escenario se achica para que el modal quepa sin recortar texto */
-  @media (min-width: 801px) { .cm-stage { width: min(100%, calc((100dvh - 410px) * 16 / 9)); } }
-  .cm-stage { position: relative; aspect-ratio: 16 / 9; background: #050507; border: 2px solid var(--border); overflow: hidden; }
+  /* resumen: media 55 % | texto 45 %, sin espacios vacíos */
+  .cm-sum { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); }
+  .cm-left { min-width: 0; padding: var(--s-2); display: grid; align-content: start; gap: 10px; }
+  .cm-media { display: grid; gap: 6px; }
+  .cm-stage { position: relative; aspect-ratio: 16 / 10; width: 100%; background: #050507; overflow: hidden; border: 1px solid var(--linea); }
   .cm-slide { position: absolute; inset: 0; display: grid; }
-  .cm-slide[hidden] { display: none; }
-  .cm-slide video, .cm-slide img { display: block; width: 100%; height: 100%; object-fit: contain; background: #050507; }
-  .cm-slide img.paper { background: #fff; }
+  .cm-slide > :global(video), .cm-slide > :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #050507; }
+  .cm-slide > :global(img.paper) { background: #fff; }
   .cm-slide :global(iframe) { display: block; width: 100%; height: 100%; border: 0; background: #000; }
-  .cm-yt { position: relative; display: block; width: 100%; height: 100%; padding: 0; cursor: pointer; background: #050507; border: 0; }
-  .cm-yt[hidden] { display: none; }
-  .cm-yt img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .cm-yt-btn { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 72px; height: 52px; font-size: 1.4rem; color: #fff; background: #d9382c; border: 3px solid #fff; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5); }
-  .cm-yt:hover .cm-yt-btn, .cm-yt:focus-visible .cm-yt-btn { background: #f04a3d; }
-  .cm-yt:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
-  .cm-nav { position: absolute; top: 50%; translate: 0 -50%; width: 32px; height: 44px; padding: 0 0 4px; font: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--c-white); background: rgba(12, 14, 31, 0.7); border: 2px solid var(--c-slate); }
+  .cm-slide :global(.cm-yt) { position: relative; display: block; width: 100%; height: 100%; padding: 0; cursor: pointer; background: #050507; border: 0; }
+  .cm-slide :global(.cm-yt[hidden]) { display: none; }
+  .cm-slide :global(.cm-yt img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cm-slide :global(.cm-yt-btn) { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 72px; height: 52px; font-size: 1.4rem; color: #fff; background: #d9382c; border: 3px solid #fff; }
+  .cm-slide :global(.cm-yt:hover .cm-yt-btn), .cm-slide :global(.cm-yt:focus-visible .cm-yt-btn) { background: #f04a3d; }
+  .cm-slide :global(.cm-yt:focus-visible) { outline: 3px solid var(--lavanda); outline-offset: -3px; }
+  .cm-nav { position: absolute; top: 50%; translate: 0 -50%; z-index: 2; width: 32px; height: 44px; padding: 0 0 4px; font: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--luna); background: rgba(12, 11, 18, 0.75); border: 2px solid var(--edge-strong); }
   .cm-nav.prev { left: 6px; } .cm-nav.next { right: 6px; }
-  .cm-nav:hover, .cm-nav:focus-visible { border-color: var(--amber); color: var(--amber); }
-  .cm-caption { margin: 0; min-height: 1.4em; font-size: var(--fs-chip); line-height: 1.4; color: var(--text-muted); } /* el texto se lee completo (puede ocupar 2 líneas) */
-  .cm-strip { list-style: none; margin: 0; padding: 2px 0 6px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
-  .cm-strip li { flex: none; }
-  .cm-th { position: relative; display: grid; place-items: center; width: 104px; height: 58px; padding: 0; overflow: hidden; cursor: pointer; background: #050507; color: var(--c-white); border: 2px solid var(--border); opacity: 0.7; }
-  .cm-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .cm-th:hover { opacity: 1; }
-  .cm-th[aria-current='true'] { opacity: 1; border-color: var(--accent); }
-  .cm-th:focus-visible { opacity: 1; outline: 2px solid var(--amber); outline-offset: 1px; }
-  .cm-play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.9rem; color: var(--c-white); background: rgba(12, 14, 31, 0.35); text-shadow: 0 0 4px #000; }
-  .cm-th-ico { display: grid; place-items: center; color: var(--case); }
+  .cm-nav:is(:hover, :focus-visible) { border-color: var(--lavanda); color: var(--lavanda); }
+  .cm-caption { margin: 0; min-height: 1.4em; font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+  /* resultado destacado: texto con ícono en --fuego claro, no una caja */
+  .cm-result { margin: 0; display: flex; gap: 8px; align-items: baseline; font-weight: 700; line-height: 1.35; color: #ffb08e; }
 
-  /* Diagramas dentro del escenario */
-  .cm-flow, .cm-arch { list-style: none; margin: 0; padding: var(--s-2) 52px; overflow: auto; align-content: center; } /* 52px: deja libres las flechas */
-  .cm-flow { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; }
-  .cm-arch { display: grid; gap: 8px; }
-  /* el escenario siempre es oscuro: los diagramas usan colores claros en día y en noche */
-  .cm-flow li { font-size: var(--fs-meta); font-weight: 600; padding: 0.3rem 0.6rem; color: #fff; background: #1e2340; border: 2px solid #3a4270; }
-  .cm-flow li:not(:last-child)::after { content: ' →'; color: color-mix(in srgb, var(--case) 55%, #fff); }
-  .cm-arch li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--s-1); align-items: baseline; font-size: var(--fs-meta); }
-  .cm-layer { font-weight: 800; color: color-mix(in srgb, var(--case) 55%, #fff); }
-  .cm-items { color: #c9d1e8; }
+  .cm-info { min-width: 0; padding: var(--s-2) var(--s-3) var(--s-2) var(--s-1); display: flex; flex-direction: column; gap: 14px; }
+  .cm-f { display: grid; gap: 2px; }
+  .cm-f p, .cm-note { margin: 0; line-height: 1.45; }
+  .cm-k { margin: 0; font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--text-muted); }
+  .cm-fn { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; line-height: 1.4; }
+  .cm-fn li { position: relative; padding-left: 14px; }
+  .cm-fn li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 6px; height: 6px; background: var(--lavanda); }
+  .cm-note { font-size: 13px; color: var(--text-muted); }
 
-  .cm-foot { display: grid; gap: var(--s-2); margin-top: var(--s-1); }
-  .cm-foot > * { margin: 0; }
-  .cm-text { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
-  .cm-text > * { margin: 0; }
-  .cm-text h3 { font-family: var(--font-body); font-weight: 800; font-size: var(--t-1); line-height: 1.25; color: var(--text); }
-  .cm-sub { color: var(--text-muted); line-height: 1.5; }
-  .cm-metrics { list-style: none; margin: 0; padding: var(--s-2) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1) var(--s-3); border-top: 2px solid color-mix(in srgb, var(--text) 14%, transparent); }
-  .cm-metrics li { display: grid; gap: 2px; align-content: start; }
-  .cm-metrics li:first-child { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--s-2); }
-  .cm-metrics strong { font-weight: 600; font-variant-numeric: tabular-nums; font-size: var(--t-1); line-height: 1.2; color: var(--text); }
-  .cm-metrics li:first-child strong { font-size: var(--t-3); line-height: 1.1; color: var(--success); }
-  .cm-metrics span { font-size: var(--t-sm); line-height: 1.4; color: var(--text-muted); }
-  .cm-mnote { margin: var(--s-1) 0 0; font-size: var(--t-sm); line-height: 1.5; color: var(--text-muted); }
-  .cm-role { margin: 0; font-size: var(--fs-meta); line-height: 1.5; }
-  .cm-text h4 { font-family: var(--font-body); font-size: var(--t-0); font-weight: 700; color: var(--text); margin-top: var(--s-2); }
-  .cm-list { padding-left: 1.1rem; display: grid; gap: 6px; font-size: var(--t-sm); line-height: 1.45; }
-  .cm-list li::marker { content: '▸ '; color: var(--case); }
-  .cm-note { font-size: var(--fs-chip); color: var(--text-muted); }
-  .cm-text .tags { margin: 0; }
-  .cm-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  /* diagrama pixel compacto (casos sin multimedia): hasta 4 cajas con flechas */
+  .cm-diagram { aspect-ratio: 16 / 10; display: grid; place-items: center; background: var(--noche); border: 1px solid var(--linea); padding: var(--s-2); }
+  .cm-boxes { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; justify-content: center; align-items: stretch; gap: 26px; }
+  .cm-boxes.quad { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 26px; }
+  .cm-box { position: relative; display: grid; align-content: center; gap: 2px; flex: 1 1 0; min-width: 0; max-width: 200px; padding: 10px 12px; text-align: center; background: var(--noche-3); border: 2px solid var(--edge-strong); box-shadow: 3px 3px 0 #0c0b12; }
+  .cm-boxes.quad .cm-box { max-width: none; }
+  .cm-boxes.quad .cm-box:nth-child(even)::after { display: none; }
+  .cm-box strong { font-size: 13px; color: var(--lavanda); }
+  .cm-box span { font-size: 13px; line-height: 1.35; color: var(--luna); }
+  .cm-box:not(:last-child)::after { content: ''; position: absolute; right: -20px; top: 50%; width: 10px; height: 10px; margin-top: -5px; background: var(--lavanda); clip-path: polygon(0 35%, 55% 35%, 55% 0, 100% 50%, 55% 100%, 55% 65%, 0 65%); }
+
+  /* técnico (≤60 palabras) y texto completo */
+  .cm-tech { padding: var(--s-3); display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-1); }
+  .cm-label { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-0); color: var(--luna); }
+  .cm-stack { display: flex; flex-wrap: wrap; gap: 2px var(--s-2); margin: 0 0 var(--s-1); color: var(--luna); }
+  .cm-how { margin: 0 0 var(--s-1); padding-left: 1.1rem; display: grid; gap: 4px; line-height: 1.45; color: var(--text-muted); }
+  .cm-how li::marker { content: '▸ '; color: var(--lavanda); }
+  .cm-full { position: absolute; inset: 0; padding: var(--s-2) var(--s-3); overflow-y: auto; overscroll-behavior: contain; background: var(--noche-2); }
+  .cm-detail { display: grid; gap: var(--s-2); padding-top: var(--s-1); }
+  .cm-detail > * { margin: 0; }
+  .cm-fulltitle { font-family: var(--font-display); font-weight: 600; font-size: var(--t-1); line-height: 1.25; color: var(--luna); }
+  .cm-sec { display: grid; gap: var(--s-1); padding: var(--s-2) 0 0; border-top: 1px solid var(--linea); }
+  .cm-sec > * { margin: 0; }
+  .cm-p { line-height: 1.55; color: var(--text-muted); max-width: 68ch; }
+  .cm-list, .cm-archlist { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; line-height: 1.5; }
+  .cm-archlist { list-style: none; padding: 0; color: var(--text-muted); }
+  .cm-archlist strong { color: var(--text); font-weight: 600; }
+  .cm-list li::marker { content: '▸ '; color: var(--lavanda); }
+  .cm-metrics { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+  .cm-metrics li { display: grid; gap: 2px; }
+  .cm-metrics strong { font-size: var(--t-1); color: var(--lavanda); font-variant-numeric: tabular-nums; }
+  .cm-metrics span { color: var(--text-muted); line-height: 1.4; }
+
+  /* galería */
+  .cm-galp { padding: var(--s-2); }
+  .cm-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-1); align-content: start; }
+  .cm-gth { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; cursor: pointer; background: #050507; border: 2px solid var(--edge-strong); }
+  .cm-gth img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cm-gth:is(:hover, :focus-visible) { border-color: var(--lavanda); }
+  .cm-play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1rem; color: #fff; background: rgba(12, 11, 18, 0.4); }
+  .cm-zoom { position: absolute; inset: 0; padding: var(--s-2); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; justify-items: start; background: var(--noche-2); }
+  .cm-zfig { position: static; margin: 0; width: 100%; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+  .cm-zfig[hidden] { display: none; }
+  .cm-zmedia { position: relative; justify-self: center; height: 100%; max-width: 100%; aspect-ratio: 16 / 10; background: #050507; border: 1px solid var(--linea); }
+  .cm-zmedia > :global(video), .cm-zmedia > :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .cm-zmedia :global(.cm-yt) { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: #050507; }
+  .cm-zmedia :global(.cm-yt img) { width: 100%; height: 100%; object-fit: cover; }
+  .cm-zmedia :global(.cm-yt-btn) { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 72px; height: 52px; font-size: 1.4rem; color: #fff; background: #d9382c; border: 3px solid #fff; }
+  .cm-zmedia :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .cm-zfig figcaption { text-align: center; color: var(--text-muted); font-size: 13px; }
+
+  /* dock de íconos (sustituye a la barra de pestañas y a los botones) */
+  .cm-dock { display: flex; justify-content: center; align-items: flex-start; flex-wrap: wrap; gap: 4px 18px; padding: 12px 12px 8px; background: var(--noche-3); border-top: 1px solid var(--linea); }
+  .dk { display: grid; justify-items: center; gap: 4px; padding: 0; font: inherit; color: var(--text-muted); text-decoration: none; background: none; border: 0; cursor: pointer; }
+  .dk-box { display: grid; place-items: center; width: 40px; height: 40px; box-sizing: border-box; background: var(--noche-2); border: 2px solid #3a3550; transition: transform 0.08s steps(2); }
+  .dk.main .dk-box { border-color: var(--fuego); }
+  .dk-lbl { font-size: 11px; line-height: 1.2; }
+  .dk:is(:hover, :focus-visible) { color: var(--luna); }
+  .dk:is(:hover, :focus-visible) .dk-box { transform: translateY(-3px); border-color: var(--lavanda); }
+  .dk:is(:hover, :focus-visible) :global(.lit) { opacity: 1; }
+  .dk:active .dk-box { transform: translateY(1px); }
+  .dk:focus-visible { outline: none; }
+  .dk:focus-visible .dk-box { outline: 2px solid var(--lavanda); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .dk-box { transition: none; } }
+  /* la vista abierta se marca: caja rellena con borde lavanda, ícono encendido y etiqueta subrayada (no depende solo del color) */
+  .dk[aria-pressed='true'] .dk-box { background: #3d3578; border-color: var(--lavanda); }
+  .dk[aria-pressed='true'] :global(.lit) { opacity: 1; }
+  .dk[aria-pressed='true'] .dk-lbl { color: var(--luna); font-weight: 700; text-decoration: underline; text-decoration-color: var(--lavanda); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .dk[aria-pressed='true']:is(:hover, :focus-visible) .dk-box { transform: none; }
+
+  /* vistas internas: ventana de navegador / terminal / descargas dentro de la pantalla (no cambian el tamaño de la laptop) */
+  .cm-view { min-height: 300px; }
+  .cm-view > .cm-win, .cm-view > .cm-vfig { position: absolute; inset: var(--s-2); }
+  .cm-vfig { margin: 0; }
+  .cm-win { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; background: var(--noche); border: 2px solid var(--edge-strong); box-shadow: 3px 3px 0 #0c0b12; overflow: hidden; }
+  .cm-wbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #26244a; border-bottom: 2px solid var(--edge-strong); }
+  .cm-wbar i { width: 10px; height: 10px; background: #3d3578; }
+  .cm-wbar i:first-child { background: var(--fuego); }
+  .cm-addr { margin-left: 8px; min-width: 0; flex: 1; padding: 2px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 12px/1.5 ui-monospace, 'DejaVu Sans Mono', monospace; color: var(--text-muted); background: var(--noche); border: 1px solid var(--linea); }
+  .cm-wbody { min-height: 0; display: grid; align-content: center; justify-items: center; gap: var(--s-2); padding: var(--s-2); text-align: center; }
+  .cm-web { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; justify-items: stretch; text-align: left; }
+  .cm-wimg { position: relative; height: 100%; min-height: 0; border: 1px solid var(--linea); overflow: hidden; background: #050507; }
+  .cm-wimg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cm-wact { display: grid; justify-items: center; gap: var(--s-1); }
+  .cm-web .cm-wact { justify-items: start; }
+  .cm-wtitle { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-1); color: var(--luna); }
+  .cm-term { justify-items: start; align-content: start; text-align: left; font-family: ui-monospace, 'DejaVu Sans Mono', monospace; }
+  .cm-cmd { margin: 0; font-size: 13px; line-height: 1.5; color: var(--luna); overflow-wrap: anywhere; }
+  .cm-cmd span { color: var(--lavanda); }
+  .cm-out { margin: 0; line-height: 1.5; color: var(--text-muted); }
+  .cm-term .cm-out { padding-left: 1.2ch; font-size: 13px; }
+  .cm-vfig .cm-zmedia { align-self: center; }
+
+  /* móvil: celular pixel que sube a pantalla completa; media arriba, texto debajo, dock abajo */
+  @media (max-width: 767px) {
+    .case-modal[open] { place-items: end stretch; }
+    .lap { --w: 100vw; width: 100vw; perspective: none; }
+    .lap-lid { padding: 0; background: var(--noche-2); box-shadow: none; }
+    .lap-hinge { display: none; }
+    .lap-screen { border: 0; }
+    .lap-lid::before { display: none; }
+    .lap-base { display: none; }
+    .lap-screen { height: 100dvh; max-height: 100dvh; overflow-y: auto; }
+    .cm-ui { min-height: 100%; grid-template-rows: auto 1fr auto; }
+    .lap-screen::before { content: ''; position: absolute; z-index: 3; top: 5px; left: 50%; width: 48px; height: 6px; margin-left: -24px; background: #0c0b12; pointer-events: none; }
+    .cm-head { padding-top: 14px; }
+    .case-modal[data-st='opening'] .lap-lid { animation: phone-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .case-modal[data-st='opening'] :is(.lap-base, .cm-ui) { animation: none; }
+    .case-modal[data-st='closing'] .lap-lid { animation: phone-out 0.25s ease-in both; }
+    .case-modal[data-st='closing'] :is(.lap-base, .cm-ui) { animation: none; }
+    .cm-sum { grid-template-columns: 1fr; }
+    .cm-left { padding: 0; gap: 8px; }
+    .cm-stage { aspect-ratio: 16 / 9; border-inline: 0; }
+    .cm-diagram { margin: var(--s-2) var(--s-2) 0; aspect-ratio: auto; }
+    .cm-caption { display: none; }
+    .cm-result { padding-inline: var(--s-2); }
+    .cm-info { padding: 0 var(--s-2) var(--s-2); gap: 10px; }
+    .cm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cm-dock { padding-bottom: max(8px, env(safe-area-inset-bottom)); gap: 4px 10px; }
+    .cm-view { min-height: 340px; }
+    .cm-web { grid-template-columns: 1fr; grid-template-rows: auto; align-content: start; }
+    .cm-wimg { height: auto; aspect-ratio: 16 / 10; }
+  }
+  @media (prefers-reduced-motion: reduce) and (max-width: 767px) { .case-modal[data-st] .lap-lid { animation: none; } }
 </style>

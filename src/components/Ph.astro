@@ -1,0 +1,6 @@
+---
+/** Texto con pendientes marcados con [[ ]] resaltados (ver lib/placeholders). */
+import { splitPh } from '../lib/placeholders';
+const { x } = Astro.props as { x: string };
+---
+{splitPh(x).map((p) => (p.ph ? <mark class="ph">{p.t}</mark> : p.t))}

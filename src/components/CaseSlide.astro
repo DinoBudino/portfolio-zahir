@@ -1,0 +1,22 @@
+---
+/** Contenido de una pieza multimedia del caso (video, YouTube o imagen). Lo usan el visor del Resumen y la vista ampliada de la Galería. */
+import { useT, type Lang } from '../i18n/ui';
+interface Props { sl: any; lang: Lang }
+const { sl, lang } = Astro.props;
+const t = useT(lang);
+---
+{sl.kind === 'video' && (
+  <video data-autoplay controls controlsList="nodownload" muted loop playsinline preload="none" width="1280" height="720" poster={sl.poster} aria-label={sl.caption}>
+    <source src={sl.webm} type="video/webm" />
+    <source src={sl.mp4} type="video/mp4" />
+  </video>
+)}
+{sl.kind === 'youtube' && (
+  <button class="cm-yt" type="button" data-yt-play={sl.id} data-title={sl.caption} aria-label={`${t.playVideo}: ${sl.caption}`}>
+    <img src={sl.poster} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+    <span class="cm-yt-btn" aria-hidden="true">▶</span>
+  </button>
+)}
+{sl.kind === 'image' && (
+  <img class:list={{ paper: sl.paper }} src={sl.src} alt={sl.caption} width={sl.w} height={sl.h} loading="lazy" decoding="async" />
+)}
