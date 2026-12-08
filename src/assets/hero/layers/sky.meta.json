@@ -1,0 +1,15 @@
+{
+ "grid": [
+  320,
+  128
+ ],
+ "moon": {
+  "x": 282,
+  "y": 20,
+  "w": 16,
+  "h": 16
+ },
+ "twinkleFrames": 2,
+ "stars": 49,
+ "twinkling": 15
+}

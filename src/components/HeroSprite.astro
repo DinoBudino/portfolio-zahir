@@ -1,0 +1,12 @@
+---
+/**
+ * Un sprite del paisaje de la portada, colocado en la rejilla de celdas (ver HeroArt).
+ * x, y, w, h están en celdas; n > 1 es una hoja de n cuadros lado a lado (se anima con .anim + steps()).
+ */
+interface Props { src: string; x: number; y: number; w: number; h: number; n?: number; class?: string; style?: string }
+const { src, x, y, w, h, n = 1, class: cls, style = '' } = Astro.props;
+---
+
+<span class:list={['sp', cls, { sheet: n > 1 }]} style={`--x:${x};--y:${y};--w:${w};--h:${h};--n:${n};${style}`}>
+  <img src={src} alt="" width={w * n} height={h} decoding="async" draggable="false" />
+</span>
