@@ -2,7 +2,7 @@
   "basics": {
     "name": "Zahir Aredo",
     "fullName": "Zahir Mauricio Aredo Vejarano",
-    "label": "Full Stack Developer",
+    "label": "Team Leader y Software Engineer",
     "tagline": "Desarrollo sistemas, APIs y aplicaciones web a medida: backend en .NET, Java y Python, e interfaces en React y Angular.",
     "location": "Trujillo, Perú",
     "email": "zaredov1@gmail.com",
@@ -19,71 +19,46 @@
         "url": "https://github.com/DinoBudino"
       }
     ],
-    "stats": [
-      {
-        "label": "Cargo",
-        "value": "Full Stack Developer"
-      },
-      {
-        "label": "Empresa",
-        "value": "Intellicare Perú"
-      },
-      {
-        "label": "Especialidad",
-        "value": "Full stack · APIs REST · integraciones"
-      },
-      {
-        "label": "Equipo de hackatón",
-        "value": "Neuroa"
-      },
-      {
-        "label": "Ubicación",
-        "value": "Trujillo, Perú"
-      },
-      {
-        "label": "Idiomas",
-        "value": "Español · Inglés (intermedio)"
-      }
-    ],
     "cv": "/cv/CV-Zahir-Aredo.pdf",
-    "cvTodo": "TODO: copiar el PDF público del CV a public/cv/CV-Zahir-Aredo.pdf (el botón 'Descargar CV' se muestra solo cuando el archivo existe).",
     "about": {
       "p1": "Soy ingeniero de software full stack, egresado de Ingeniería de Computación y Sistemas. Mi fuerte es el backend: C# y ASP.NET, Java con Spring Boot y Python con FastAPI, con interfaces en React y Angular y despliegues en Azure. También he trabajado como Scrum Master y asignando tareas a un equipo de 4.",
-      "p2": "Me interesan los sistemas donde el software ayuda a personas reales: en Intellicare Perú desarrollo módulos HIS y RIS que usan clínicas y centros de radiología, y mi tesis, ITEL, es una herramienta que ayuda a detectar si un niño podría tener Trastorno Específico del Lenguaje.",
-      "facts": [
-        [
-          "Ubicación",
-          "Trujillo, Perú"
-        ],
-        [
-          "Disponibilidad",
-          "Full time y freelance"
-        ],
-        [
-          "Idiomas",
-          "Español nativo, inglés intermedio"
-        ],
-        [
-          "Stack principal",
-          "C#/.NET, Java/Spring, Python/FastAPI, React, Azure"
-        ]
-      ]
-    }
+      "p2": "Me interesan los sistemas donde el software ayuda a personas reales: en Intellicare Perú desarrollo módulos HIS y RIS que usan clínicas y centros de radiología, y mi tesis, ITEL, es una herramienta que ayuda a detectar si un niño podría tener Trastorno Específico del Lenguaje."
+    },
+    "cvEn": "/cv/CV-Zahir-Aredo-EN.pdf"
   },
   "work": [
     {
       "company": "Intellicare Perú",
       "position": "Team Leader de Ingeniería de Software",
-      "start": "2025-02",
+      "start": "2026-05",
       "end": null,
       "location": "Trujillo, Perú",
       "highlights": [
-        "Desarrollo el backend de módulos HIS y RIS con C#, ASP.NET MVC, Entity Framework y SQL Server, además de su capa web en JavaScript.",
-        "Hago de Scrum Master y asigno tareas en un equipo de 4: seguimiento de avances, Daily Scrum y revisión de código.",
-        "Analizo requerimientos e incidencias y diseño soluciones técnicas para optimizar procesos, lógica de negocio y consultas SQL.",
-        "Diseño y desarrollo integraciones con sistemas externos mediante APIs REST y HL7, incluyendo plataformas PACS como EDEN PACS e IMEXHS, y actualmente con un hospital privado.",
-        "Gestiono despliegues y operación en Microsoft Azure: App Service, Azure SQL Database, Blob Storage y Application Insights.",
-        "Lideré la planificación de un proyecto de analítica para DPI del Perú, coordinando a un analista y un desarrollador en requerimientos, indicadores, arquitectura y análisis de datos."
+        "Scrum Master de un equipo de 4: seguimiento, Daily Scrum y revisión de código.",
+        "Lideré la planificación de un proyecto de analítica para DPI del Perú.",
+        "Sigo desarrollando módulos HIS y RIS e integraciones con un hospital privado."
+      ],
+      "tags": [
+        "C#",
+        "HL7",
+        "Azure"
+      ],
+      "win": {
+        "label": "Scrum Master y asignación de tareas en un equipo de 4, con desarrollo de módulos HIS e integraciones."
+      },
+      "case": "intellicare",
+      "systems": "HIS, RIS, integraciones HL7, PACS y Azure"
+    },
+    {
+      "company": "Intellicare Perú",
+      "position": "Ingeniero de Software Junior",
+      "start": "2025-02",
+      "end": "2026-04",
+      "location": "Trujillo, Perú",
+      "highlights": [
+        "Backend de módulos HIS y RIS en C#, ASP.NET MVC y SQL Server, más su capa web.",
+        "Integraciones con APIs REST y HL7 y plataformas PACS.",
+        "Despliegues y operación en Azure: App Service, Azure SQL y Blob Storage."
       ],
       "tags": [
         "C#",
@@ -94,10 +69,9 @@
         "Azure"
       ],
       "win": {
-        "metric": null,
-        "label": "Módulos HIS en .NET, integraciones HL7 y despliegues en Azure. También Scrum Master y asignación de tareas."
+        "label": "Módulos HIS y RIS en .NET, integraciones HL7 con plataformas PACS y despliegues en Azure."
       },
-      "case": "intellicare"
+      "systems": "HIS, RIS, integraciones HL7, PACS y Azure"
     },
     {
       "company": "Centro de terapias PLENAMENTE",
@@ -106,10 +80,9 @@
       "end": "2025-01",
       "location": "Trujillo, Perú",
       "highlights": [
-        "Desarrollé endpoints de una API REST monolítica con Java y Spring Boot e interfaces con Angular y TypeScript.",
-        "Colaboré en la implementación de una caché con Redis para mejorar el rendimiento de la API.",
-        "Participé en la configuración de la infraestructura con Docker.",
-        "Formé parte de un equipo Scrum en el desarrollo del sistema de gestión terapéutico."
+        "API REST en Java y Spring Boot e interfaces en Angular, en equipo Scrum.",
+        "Caché con Redis para mejorar el rendimiento de la API.",
+        "Configuración de la infraestructura con Docker."
       ],
       "tags": [
         "Java",
@@ -119,17 +92,16 @@
         "Redis"
       ],
       "win": {
-        "metric": null,
         "label": "API REST en Java y Spring Boot, interfaces en Angular y caché con Redis.",
         "todo": "TODO: añadir una métrica (p. ej., % de reducción del tiempo de respuesta)."
       },
-      "case": "plenamente"
+      "case": "plenamente",
+      "systems": "Sistema de gestión para un centro de terapias"
     }
   ],
   "projects": [
     {
       "name": "Cosmic Mail",
-      "featured": true,
       "status": "Nominado global",
       "context": "NASA Space Apps Challenge 2026 · Equipo Neuroa (4)",
       "role": "Developer",
@@ -164,7 +136,8 @@
         "mp4": "/media/cosmic-mail.mp4",
         "poster": "/media/cosmic-mail-poster.webp",
         "label": "Clip de Cosmic Mail en funcionamiento"
-      }
+      },
+      "result": "Nominado a la fase global tras superar 2 etapas: la local y la nacional."
     },
     {
       "name": "Ñawi",
@@ -202,7 +175,8 @@
         "mp4": "/media/nawi.mp4",
         "poster": "/media/nawi-poster.webp",
         "label": "Recorrido de Ñawi: mapa de zonas, ficha de zona y asistente de IA"
-      }
+      },
+      "result": "367 zonas de Trujillo evaluadas con datos públicos. Las cifras son estimaciones: no reemplazan la validación en campo."
     },
     {
       "name": "Sistema de cuidado de mascotas",
@@ -266,7 +240,8 @@
       "date": "2026-11",
       "image": "/certs/nasa-space-apps-2026.webp",
       "imageLabel": "Ver certificado",
-      "imageAlt": "Certificado Galactic Problem Solver de NASA Space Apps Challenge 2026"
+      "imageAlt": "Certificado Galactic Problem Solver de NASA Space Apps Challenge 2026",
+      "kind": "award"
     },
     {
       "icon": "medal",
@@ -275,7 +250,8 @@
       "date": "2024-12",
       "image": "/media/elevator-pitch-2024.webp",
       "imageLabel": "Ver foto",
-      "imageAlt": "Zahir y su compañero con el cheque de tercer puesto del Elevator Pitch Competition (DNT Hub Digital UPAO)"
+      "imageAlt": "Zahir y su compañero con el cheque de tercer puesto del Elevator Pitch Competition (DNT Hub Digital UPAO)",
+      "kind": "award"
     },
     {
       "icon": "scroll",
@@ -284,7 +260,8 @@
       "date": "2024-11 – 2025-02",
       "image": "/certs/dmc-machine-learning.webp",
       "imageLabel": "Ver certificado",
-      "imageAlt": "Certificado de la especialización en Machine Learning de DMC"
+      "imageAlt": "Certificado de la especialización en Machine Learning de DMC",
+      "kind": "course"
     }
   ],
   "education": [
@@ -310,58 +287,13 @@
     }
   ],
   "hero": {
-    "night": {
-      "kicker": "Full Stack Developer"
-    },
-    "headline": "Ingeniero full stack. Construyo backends y APIs para salud digital: módulos HIS, integraciones HL7 y sistemas para clínicas, con .NET, Java y Python.",
-    "tiles": [
-      {
-        "id": "health",
-        "value": "Salud digital",
-        "label": "Sistemas para clínicas, radiología y centros de terapia"
-      },
-      {
-        "id": "backend",
-        "value": "+{years} años",
-        "label": "de experiencia profesional en backend (.NET y Java)"
-      }
-    ],
+    "headline": "Construyo y coordino el desarrollo de sistemas para clínicas y hospitales: historias clínicas, integraciones HL7 e imágenes médicas.",
     "credentials": [
-      "{years}+ años en salud digital",
-      "Intellicare Perú",
-      "Nominado global en NASA Space Apps 2026"
-    ]
-  },
-  "recruiter": {
-    "wins": [
-      {
-        "metric": "Azure",
-        "label": "despliegues y operación de sistemas clínicos en la nube"
-      },
-      {
-        "metric": "HL7",
-        "label": "integraciones con plataformas PACS y con un hospital privado"
-      },
-      {
-        "metric": "+30 %",
-        "label": "de confiabilidad con testing automatizado (JUnit) en un MVP entregado en 4 meses"
-      }
+      "Salud digital: historias clínicas, radiología, HL7 y PACS",
+      "Nominado global en NASA Space Apps 2026",
+      "Investigación en IA de voz (HuBERT)"
     ],
-    "winsTodo": "TODO: añadir métricas de Intellicare (p. ej., % de mejora en consultas SQL optimizadas o nº de integraciones en producción).",
-    "stack": [
-      "C#",
-      "ASP.NET MVC",
-      "Entity Framework",
-      "SQL Server",
-      "REST APIs",
-      "HL7",
-      "Azure",
-      "Java",
-      "Spring Boot",
-      "Redis",
-      "Docker",
-      "JavaScript"
-    ]
+    "role": "Team Leader y Software Engineer en salud digital"
   },
   "thesis": {
     "name": "ITEL",
@@ -372,18 +304,21 @@
     "metrics": [
       {
         "value": "0,97",
-        "label": "AUC: medida de acierto (máx. 1)"
+        "l1": "AUC",
+        "l2": "acierto en validación cruzada"
       },
       {
         "value": "100 %",
-        "label": "sensibilidad (54 de 54 casos con TEL detectados)"
+        "l1": "sensibilidad",
+        "l2": "54 de 54 casos con TEL"
       },
       {
-        "value": "146",
-        "label": "participantes (checo e inglés)"
+        "value": "98",
+        "l1": "niños",
+        "l2": "validación cruzada (checo)"
       }
     ],
-    "note": "Herramienta de apoyo a la investigación: no reemplaza un diagnóstico clínico.",
+    "note": "Herramienta de apoyo, no diagnóstico clínico",
     "tags": [
       "Python",
       "PyTorch",
@@ -396,12 +331,6 @@
     "links": {
       "repo": "https://github.com/DinoBudino/ITEL/tree/dl-reset-lightweight"
     },
-    "pipeline": [
-      "Voz",
-      "HuBERT",
-      "BiLSTM + atención",
-      "Predicción por sujeto"
-    ],
     "case": "itel",
     "video": {
       "webm": "/media/itel.webm",
@@ -409,7 +338,15 @@
       "poster": "/media/itel-poster.webp",
       "label": "Recorrido por la interfaz web de ITEL"
     },
-    "metricsNote": "Validación cruzada de 10 folds, sin repetir niños entre entrenamiento y prueba, sobre 2 975 grabaciones de 98 niños checos (54 con TEL y 44 sin TEL). El inglés se evalúa aparte, con 48 niños."
+    "metricsNote": "Validación cruzada de 10 folds, sin repetir niños entre entrenamiento y prueba, sobre 2 975 grabaciones de 98 niños checos (54 con TEL y 44 sin TEL). El inglés se evalúa aparte, con 48 niños.",
+    "flow": {
+      "input": "Grabaciones de voz del niño (WAV)",
+      "process": "HuBERT + BiLSTM",
+      "processText": "Extrae patrones acústicos de la voz",
+      "output": "Probabilidad de TEL: 82 %",
+      "value": 82,
+      "example": "Ejemplo ilustrativo"
+    }
   },
   "cases": [
     {
@@ -434,7 +371,6 @@
         ]
       ],
       "cover": "video",
-      "flowCaption": "Flujo de inferencia: la API recibe uno o más audios de un sujeto y devuelve una sola predicción.",
       "intro": [
         "ITEL analiza grabaciones de voz de niños para estimar si presentan Trastorno Específico del Lenguaje (TEL) o desarrollo típico. Extrae representaciones con HuBERT, las clasifica con una red BiLSTM con atención y entrega una predicción por sujeto.",
         "El repositorio separa la investigación del producto: aplicaciones (API y web), paquetes reutilizables, registro de modelos y material de investigación. La investigación, la evaluación y el serving son etapas distintas, y solo los modelos promovidos se pueden desplegar."
@@ -449,15 +385,15 @@
       "metrics": [
         [
           "0,97",
-          "AUC: medida de acierto (máx. 1)"
+          "AUC: acierto en validación cruzada"
         ],
         [
           "100 %",
-          "sensibilidad (54 de 54 casos con TEL detectados)"
+          "sensibilidad: 54 de 54 casos con TEL"
         ],
         [
-          "146",
-          "participantes (checo e inglés)"
+          "98",
+          "niños · validación cruzada (checo)"
         ]
       ],
       "note": "Herramienta de apoyo a la investigación: no reemplaza un diagnóstico clínico.",
@@ -507,7 +443,51 @@
         "poster": "/media/itel-poster.webp",
         "label": "Recorrido por la interfaz web de ITEL"
       },
-      "metricsNote": "Validación cruzada de 10 folds, sin repetir niños entre entrenamiento y prueba, sobre 2 975 grabaciones de 98 niños checos (54 con TEL y 44 sin TEL). El inglés se evalúa aparte, con 48 niños."
+      "metricsNote": "Validación cruzada de 10 folds, sin repetir niños entre entrenamiento y prueba, sobre 2 975 grabaciones de 98 niños checos (54 con TEL y 44 sin TEL). El inglés se evalúa aparte, con 48 niños.",
+      "shortName": "ITEL",
+      "context": "Tesis UPAO 2026",
+      "roleShort": "Investigación y backend de ML.",
+      "keyResult": "AUC 0,97 en validación cruzada con 98 niños (apoyo a la investigación, no diagnóstico)",
+      "problem": "Detectar si un niño podría tener Trastorno Específico del Lenguaje (TEL) a partir de su voz.",
+      "participation": "Tesis: investigación, modelo HuBERT + BiLSTM y backend de ML.",
+      "functions": [
+        "Analiza varias grabaciones y da un resultado",
+        "Muestra el avance del análisis en tiempo real",
+        "Mismo resultado en pruebas y en la aplicación"
+      ],
+      "result": "AUC 0,97 en validación cruzada (98 niños)",
+      "method": [
+        {
+          "title": "Problema",
+          "text": "Ayudar a detectar si un niño podría tener Trastorno Específico del Lenguaje (TEL) a partir de su voz."
+        },
+        {
+          "title": "Enfoque",
+          "text": "HuBERT extrae representaciones de cada grabación y una red BiLSTM con atención las clasifica. La API devuelve una sola predicción por niño."
+        },
+        {
+          "title": "Datos",
+          "text": "2 975 grabaciones de 98 niños checos (54 con TEL y 44 sin TEL). El inglés se evalúa aparte, con 48 niños."
+        },
+        {
+          "title": "Validación",
+          "text": "Validación cruzada de 10 folds, sin repetir niños entre entrenamiento y prueba."
+        },
+        {
+          "title": "Resultados",
+          "text": "Herramienta de apoyo a la investigación: no reemplaza un diagnóstico clínico."
+        }
+      ],
+      "techStack": [
+        "Python",
+        "PyTorch",
+        "HuBERT",
+        "BiLSTM",
+        "FastAPI",
+        "React",
+        "Docker"
+      ],
+      "techText": "HuBERT extrae patrones acústicos de cada grabación y una BiLSTM con atención los clasifica; la API devuelve una sola predicción por niño."
     },
     {
       "slug": "cosmic-mail",
@@ -619,7 +599,20 @@
         "poster": "/media/projects/cosmic-mail/promo.webp",
         "label": "Video promocional del equipo"
       },
-      "role": "Desarrollé gran parte del juego: la exploración de Marte, el tutorial guiado con PIP, el álbum, las películas de historia, el audio y los modelos 3D en Blender, y dejé el despliegue en Cloudflare Pages."
+      "role": "Desarrollé gran parte del juego: la exploración de Marte, el tutorial guiado con PIP, el álbum, las películas de historia, el audio y los modelos 3D en Blender, y dejé el despliegue en Cloudflare Pages.",
+      "shortName": "Cosmic Mail",
+      "context": "NASA Space Apps 2026",
+      "roleShort": "Desarrollador: exploración de Marte, tutorial, álbum, audio, modelos 3D y despliegue.",
+      "keyResult": "Nominado global en NASA Space Apps 2026",
+      "tagline": "Juego web para explorar la Luna y Marte.",
+      "problem": "Contar la historia de los robots exploradores de la NASA de forma jugable.",
+      "participation": "Exploración de Marte, tutorial, álbum, audio, modelos 3D y despliegue.",
+      "functions": [
+        "Exploración de Marte en 3D",
+        "Tutorial guiado con PIP",
+        "Álbum, audio y modelos 3D en Blender"
+      ],
+      "result": "Nominado global en NASA Space Apps 2026"
     },
     {
       "slug": "nawi",
@@ -696,7 +689,6 @@
           ]
         }
       ],
-      "flowCaption": "Esquema simplificado de la arquitectura, tomado del README del repositorio.",
       "intro": [
         "Ñawi («ojo» en quechua) es la solución que desarrollamos para el desafío COM-01 de CAJATHON 2026: encontrar dónde conviene salir a captar clientes de crédito para micro y pequeña empresa en Trujillo metropolitano. Divide la ciudad en hexágonos H3, estima el potencial de cada zona, la ordena por prioridad y explica por qué.",
         "Usa solo datos públicos y reales (INEI, SBS, SUNAT, Meta, Google Open Buildings y OpenStreetMap). Las cifras por zona son estimaciones del modelo, no datos de una cartera real."
@@ -780,7 +772,30 @@
         "poster": "/media/nawi-poster.webp",
         "label": "Recorrido de Ñawi: mapa de zonas, ficha de zona y asistente de IA"
       },
-      "role": "Desarrollé la interfaz del mapa (barra lateral, fichas y panel de detalle de zonas), el asistente con acciones sobre el mapa y el plan semanal, y la API de detalle de zonas. El modelado de datos estuvo a cargo de otro integrante."
+      "role": "Desarrollé la interfaz del mapa (barra lateral, fichas y panel de detalle de zonas), el asistente con acciones sobre el mapa y el plan semanal, y la API de detalle de zonas. El modelado de datos estuvo a cargo de otro integrante.",
+      "shortName": "Ñawi",
+      "context": "CAJATHON 2026",
+      "roleShort": "Desarrollador: mapa, asistente de IA y API de detalle de zonas.",
+      "keyResult": "367 zonas de Trujillo evaluadas (estimaciones con datos públicos)",
+      "tagline": "Encontrar oportunidades donde otros no ven clientes.",
+      "problem": "La prospección de Caja Trujillo dependía de la experiencia y las referencias, y dejaba pasar zonas con potencial de inclusión financiera.",
+      "participation": "Interfaz del mapa, asistente de IA con acciones y API de detalle de zonas.",
+      "functions": [
+        "Mapa con zonas priorizadas por potencial",
+        "Ficha de zona con acciones comerciales sugeridas",
+        "Asistente de IA que explica y actúa sobre el mapa"
+      ],
+      "result": "367 zonas de Trujillo evaluadas",
+      "resultNote": "Señales basadas en datos públicos y sintéticos; no implican capacidad de pago ni elegibilidad crediticia.",
+      "techStack": [
+        "Python",
+        "FastAPI",
+        "PostGIS",
+        "H3",
+        "scikit-learn",
+        "SHAP"
+      ],
+      "techText": "Prioriza zonas combinando datos territoriales, económicos, de cobertura financiera y señales digitales públicas; SHAP explica qué factores pesan en cada zona."
     },
     {
       "slug": "intellicare",
@@ -800,7 +815,7 @@
         ],
         [
           "Rol",
-          "Team Leader de Ingeniería de Software"
+          "Ingeniero de Software Junior → Team Leader (desde may 2026)"
         ],
         [
           "Tipo",
@@ -844,9 +859,8 @@
           ]
         }
       ],
-      "flowCaption": "Esquema simplificado del stack, sin detalles confidenciales de los clientes.",
       "intro": [
-        "En Intellicare Perú desarrollo y mantengo sistemas HIS (información hospitalaria) y RIS (radiología) para clientes como DPI del Perú y Clínica Ricardo Palma. Entré en febrero de 2025 como Ingeniero de Software y desde mayo de 2026 soy Team Leader. También hago de Scrum Master y asigno tareas al equipo.",
+        "En Intellicare Perú desarrollo y mantengo sistemas HIS (información hospitalaria) y RIS (radiología) para clientes como DPI del Perú y Clínica Ricardo Palma. Entré en febrero de 2025 como Ingeniero de Software Junior y desde mayo de 2026 soy Team Leader. También hago de Scrum Master y asigno tareas al equipo.",
         "El trabajo es sobre todo de backend: lógica de negocio en C#, acceso a datos con Entity Framework y SQL Server, e integraciones con sistemas externos mediante APIs REST y HL7."
       ],
       "featuresTitle": "Qué hice",
@@ -867,7 +881,17 @@
         "Azure",
         "Azure DevOps"
       ],
-      "links": {}
+      "links": {},
+      "shortName": "Intellicare Perú",
+      "context": "Caso profesional",
+      "problem": "Clínicas y centros de radiología necesitan sistemas fiables para gestionar pacientes e imágenes médicas.",
+      "participation": "Backend de módulos HIS y RIS e integraciones; lidero un equipo de 4.",
+      "functions": [
+        "Módulos HIS y RIS en C# y .NET",
+        "Integraciones HL7 y PACS con APIs REST",
+        "Consultas SQL optimizadas y despliegues en Azure"
+      ],
+      "result": "Team Leader desde may 2026"
     },
     {
       "slug": "plenamente",
@@ -918,7 +942,6 @@
           ]
         }
       ],
-      "flowCaption": "Esquema simplificado del stack, sin detalles confidenciales del centro.",
       "intro": [
         "En el centro de terapias PLENAMENTE trabajé de agosto de 2024 a enero de 2025 como Desarrollador Full Stack en el sistema de gestión terapéutica.",
         "El trabajo fue una API REST monolítica con Java y Spring Boot, interfaces con Angular y TypeScript, y una caché con Redis para mejorar el rendimiento."
@@ -938,7 +961,16 @@
         "Docker",
         "Redis"
       ],
-      "links": {}
+      "links": {},
+      "shortName": "PLENAMENTE",
+      "context": "Caso profesional",
+      "problem": "Un centro de terapias necesitaba un sistema para gestionar su atención terapéutica.",
+      "participation": "Desarrollador Full Stack: API REST e interfaces, en un equipo Scrum.",
+      "functions": [
+        "Endpoints de API REST con Java y Spring Boot",
+        "Interfaces en Angular",
+        "Caché con Redis para mejorar el rendimiento"
+      ]
     },
     {
       "slug": "cuidado-de-mascotas",
@@ -982,7 +1014,16 @@
         "Terraform",
         "Angular"
       ],
-      "links": {}
+      "links": {},
+      "shortName": "Cuidado de mascotas",
+      "context": "Startup universitaria UPAO",
+      "problem": "Cuidar bien a una mascota implica coordinar muchos servicios; la plataforma los reúne en un solo lugar.",
+      "participation": "Arquitecto de Software: microservicios, CI/CD e infraestructura como código.",
+      "functions": [
+        "Microservicios con Java y Spring Boot",
+        "Despliegue automático con GitHub Actions y Docker",
+        "Infraestructura como código con Terraform"
+      ]
     },
     {
       "slug": "reciclaje",
@@ -1037,7 +1078,18 @@
         "JUnit",
         "Figma"
       ],
-      "links": {}
+      "links": {},
+      "shortName": "Plataforma de reciclaje",
+      "context": "Startup universitaria UPAO",
+      "keyResult": "Primer producto (MVP) entregado en 4 meses",
+      "problem": "Reciclar rara vez da algo a cambio; la plataforma convierte cada residuo en puntos y recompensas.",
+      "participation": "Desarrollador Full Stack: backend, puntos y recompensas, interfaz en Angular.",
+      "functions": [
+        "Usuarios, inicio de sesión seguro y puntos",
+        "Sistema de puntos y recompensas",
+        "Interfaz en Angular, diseñada en Figma"
+      ],
+      "result": "MVP entregado en 4 meses"
     },
     {
       "slug": "ryumon",
@@ -1117,55 +1169,18 @@
         "mp4": "/media/ryumon.mp4",
         "poster": "/media/ryumon-poster.webp",
         "label": "Recorrido por la app: bienvenida, proyectos, git y terminal"
-      }
-    }
-  ],
-  "skillsCompact": [
-    {
-      "name": "Backend",
-      "items": [
-        "C#",
-        "ASP.NET MVC",
-        "Java",
-        "Spring Boot",
-        "Python",
-        "FastAPI"
-      ]
-    },
-    {
-      "name": "Frontend",
-      "items": [
-        "React",
-        "TypeScript",
-        "Angular",
-        "JavaScript"
-      ]
-    },
-    {
-      "name": "Datos",
-      "items": [
-        "SQL Server",
-        "PostgreSQL",
-        "MySQL",
-        "Redis"
-      ]
-    },
-    {
-      "name": "DevOps",
-      "items": [
-        "Azure",
-        "Docker",
-        "GitHub Actions",
-        "Terraform"
-      ]
-    },
-    {
-      "name": "Integraciones",
-      "items": [
-        "HL7",
-        "APIs REST",
-        "PACS"
-      ]
+      },
+      "shortName": "Ryūmon",
+      "context": "Proyecto personal",
+      "keyResult": "3 plataformas: Android, Windows y Linux",
+      "problem": "Manejar los proyectos de tu PC desde el celular, sin cuentas ni nube.",
+      "participation": "Creador y dueño: app Android y programa para PC.",
+      "functions": [
+        "Encuentra y abre los proyectos de tu PC",
+        "Git desde el celular: ramas, push e historial",
+        "Terminal real y asistentes de IA remotos"
+      ],
+      "result": "3 plataformas: Android, Windows y Linux"
     }
   ],
   "star": {
@@ -1205,55 +1220,11 @@
       "mp4": "/media/ryumon.mp4",
       "poster": "/media/ryumon-poster.webp",
       "label": "Recorrido por la app: bienvenida, proyectos, git y terminal"
-    }
-  },
-  "services": {
-    "intro": "Sistemas a medida: me adapto a lo que necesitas.",
-    "items": [
-      {
-        "icon": "code",
-        "name": "Sistemas web",
-        "text": "A tu medida, de punta a punta.",
-        "examples": [
-          "Módulos de gestión hospitalaria y de radiología en .NET",
-          "API REST en Java y Spring Boot con interfaces en Angular",
-          "Plataforma web de reciclaje con puntos y recompensas"
-        ],
-        "file": "web.exe"
-      },
-      {
-        "icon": "bolt",
-        "name": "Conexión entre sistemas",
-        "text": "Que tus programas se hablen entre sí.",
-        "examples": [
-          "Integraciones HL7 entre sistemas de salud",
-          "Conexión con plataformas de imágenes médicas (PACS)",
-          "Servicios independientes que se comunican entre sí"
-        ],
-        "file": "conexion.exe"
-      },
-      {
-        "icon": "chart",
-        "name": "Mejoras",
-        "text": "Más rápido, estable y fácil de mantener.",
-        "examples": [
-          "Consultas SQL optimizadas para funciones con muchos datos",
-          "Caché con Redis para acelerar una API",
-          "Análisis de incidencias para mejorar procesos"
-        ],
-        "file": "mejoras.exe"
-      },
-      {
-        "icon": "cloud",
-        "name": "En la nube",
-        "text": "Publicado y actualizándose solo.",
-        "examples": [
-          "Despliegues en Azure: App Service, Azure SQL y Blob Storage",
-          "Despliegue automático con GitHub Actions, Docker y Terraform",
-          "Monitoreo con Application Insights"
-        ],
-        "file": "nube.exe"
-      }
+    },
+    "chips": [
+      "Proyecto personal",
+      "Android · Windows · Linux",
+      "v0.5 en desarrollo"
     ]
   },
   "skillsMain": [
@@ -1262,5 +1233,102 @@
     "Python",
     "React",
     "Azure"
+  ],
+  "capabilities": [
+    {
+      "icon": "cross",
+      "title": "Sistemas empresariales",
+      "text": "Módulos hospitalarios y de radiología.",
+      "did": [
+        {
+          "label": "Intellicare",
+          "href": "#experiencia"
+        }
+      ],
+      "tech": [
+        "C#",
+        "ASP.NET MVC",
+        "SQL Server"
+      ]
+    },
+    {
+      "icon": "bolt",
+      "title": "Integraciones y APIs",
+      "text": "HL7, PACS y APIs REST.",
+      "did": [
+        {
+          "label": "Intellicare",
+          "href": "#experiencia"
+        },
+        {
+          "label": "Ñawi",
+          "href": "#pc-nawi"
+        }
+      ],
+      "tech": [
+        "HL7",
+        "APIs REST",
+        "PACS"
+      ]
+    },
+    {
+      "icon": "code",
+      "title": "Arquitectura y backend",
+      "text": "Servicios independientes con API clara.",
+      "did": [
+        {
+          "label": "PLENAMENTE",
+          "href": "#experiencia"
+        },
+        {
+          "label": "Cuidado de mascotas",
+          "href": "#pc-cuidado-de-mascotas"
+        }
+      ],
+      "tech": [
+        "Java",
+        "Spring Boot",
+        "C#"
+      ]
+    },
+    {
+      "icon": "cloud",
+      "title": "Cloud y despliegues",
+      "did": [
+        {
+          "label": "Intellicare",
+          "href": "#experiencia"
+        },
+        {
+          "label": "Cuidado de mascotas",
+          "href": "#pc-cuidado-de-mascotas"
+        }
+      ],
+      "tech": [
+        "Azure",
+        "Docker",
+        "GitHub Actions"
+      ]
+    },
+    {
+      "icon": "chart",
+      "title": "Datos e IA",
+      "text": "De la investigación a una API.",
+      "did": [
+        {
+          "label": "ITEL",
+          "href": "#pc-thesis"
+        },
+        {
+          "label": "Ñawi",
+          "href": "#pc-nawi"
+        }
+      ],
+      "tech": [
+        "Python",
+        "HuBERT",
+        "scikit-learn"
+      ]
+    }
   ]
 }
