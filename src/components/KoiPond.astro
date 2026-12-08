@@ -1,0 +1,51 @@
+---
+/**
+ * Estanque de koi en ASCII al pie de la tarjeta de Ryūmon, con la misma librería que usa la app (ascii-koi, MIT,
+ * public/vendor/ascii-koi). Es un recuadro propio, no un fondo: así los peces se leen completos y no tapan texto.
+ * El script (63 KB) se carga solo cuando la tarjeta entra en pantalla y se pausa al salir. En pantallas angostas
+ * se oculta; con movimiento reducido se dibuja un cuadro fijo.
+ */
+---
+<div class="pcard-pond" data-koi aria-hidden="true"><canvas></canvas></div>
+
+<style>
+  .pcard-pond {
+    position: relative; width: 100%; height: 110px; overflow: hidden; pointer-events: none;
+    background: #0d0d14; border-top: var(--px) solid var(--theme, var(--edge));
+  }
+  .pcard-pond canvas { display: block; width: 100%; height: 100%; }
+  @media (max-width: 860px) { .pcard-pond { display: none; } }
+</style>
+
+<script>
+  const bands = document.querySelectorAll<HTMLElement>('[data-koi]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let loading: Promise<void> | null = null;
+  const load = () => (loading ??= new Promise<void>((ok, fail) => {
+    if ((window as any).AsciiKoi) return ok();
+    const s = document.createElement('script');
+    s.src = '/vendor/ascii-koi/pond.js';
+    s.onload = () => ok();
+    s.onerror = () => fail();
+    document.head.appendChild(s);
+  }));
+  bands.forEach((band) => {
+    const canvas = band.querySelector('canvas')!;
+    let pond: any = null;
+    const palette = () => ({ water: '#0d0d14', ink: '#ebe6dc', accent: '#e8784f', koiLight: '#ece6da', koiDark: '#3a3632', dark: true });
+    const fit = () => pond?.size(band.clientWidth, band.clientHeight);
+    new IntersectionObserver(async (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting || getComputedStyle(band).display === 'none') { pond?.pause(true); continue; }
+        try { await load(); } catch { return; }
+        if (!pond) {
+          pond = (window as any).AsciiKoi.createPond({ canvas, reduce, scale: 0.22, most: 4, least: 3, palette });
+          fit();
+          pond.start();
+        } else pond.pause(false);
+      }
+    }, { threshold: 0.1 }).observe(band);
+    new ResizeObserver(fit).observe(band);
+    document.addEventListener('visibilitychange', () => pond?.pause(document.hidden));
+  });
+</script>

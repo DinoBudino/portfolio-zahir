@@ -5,6 +5,8 @@
  * El contenido sale de cv.json → cases. Los campos *Todo son pendientes y no se muestran.
  */
 import PixelIcon from './PixelIcon.astro';
+import MetaChips from './MetaChips.astro';
+import { splitPh } from '../lib/placeholders';
 import { useT, type Lang } from '../i18n/ui';
 
 interface Props { c: any; lang: Lang }
@@ -24,9 +26,9 @@ const firstSentence = (x: string) => x.split(/(?<=[.!?])\s/)[0];
 const hasLinks = !!(c.links.demo || c.links.repo || c.links.releases || c.youtube);
 const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []), ...(video ? [] : diagram ? [diagram] : []), ...images, ...(video && diagram ? [diagram] : [])];
 ---
-<dialog class="case-modal" id={`case-${c.slug}`} aria-labelledby={`case-title-${c.slug}`} style={`--case:${c.color}`}>
+<dialog class="case-modal" id={`case-${c.slug}`} aria-labelledby={`case-title-${c.slug}`} style={`--case: ${c.slug === 'ryumon' ? 'var(--amber)' : 'var(--card-accent)'}`}>
   <header class="cm-head">
-    <p class="cm-kind"><PixelIcon name={c.icon} size={16} /> {c.kind}</p>
+    <p class="cm-kind"><PixelIcon name={c.icon} size={16} /> <MetaChips items={c.kind.split(' · ')} /></p>
     <form method="dialog"><button class="cm-close" aria-label={t.close}>✕</button></form>
   </header>
 
@@ -76,9 +78,9 @@ const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []
             {slides.map((sl, i) => (
               <li>
                 <button class="cm-th" type="button" data-go={i} aria-label={sl.caption} aria-current={i === 0 ? 'true' : undefined}>
-                  {sl.kind === 'video' && <><img src={sl.poster} alt="" loading="lazy" decoding="async" /><span class="cm-play" aria-hidden="true">▶</span></>}
-                  {sl.kind === 'youtube' && <><img src={sl.poster} alt="" loading="lazy" decoding="async" /><span class="cm-play" aria-hidden="true">▶</span></>}
-                  {sl.kind === 'image' && <img src={sl.src} alt="" loading="lazy" decoding="async" />}
+                  {sl.kind === 'video' && <><img src={sl.poster} alt="" width="160" height="90" loading="lazy" decoding="async" /><span class="cm-play" aria-hidden="true">▶</span></>}
+                  {sl.kind === 'youtube' && <><img src={sl.poster} alt="" width="160" height="90" loading="lazy" decoding="async" /><span class="cm-play" aria-hidden="true">▶</span></>}
+                  {sl.kind === 'image' && <img src={sl.src} alt="" width="160" height="90" loading="lazy" decoding="async" />}
                   {(sl.kind === 'flow' || sl.kind === 'arch') && <span class="cm-th-ico"><PixelIcon name="code" size={20} /></span>}
                 </button>
               </li>
@@ -92,7 +94,7 @@ const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []
           <div class="cm-actions">
             {c.links.demo && <a class="btn small" href={c.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}<span class="sr-only"> {t.newTab}</span></a>}
             {c.links.repo && <a class="btn small alt" href={c.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}<span class="sr-only"> {t.newTab}</span></a>}
-          {c.links.releases && <a class="btn small alt" href={c.links.releases} target="_blank" rel="noopener"><PixelIcon name="download" /> {t.downloads}<span class="sr-only"> {t.newTab}</span></a>}
+          {c.links.releases && <a class="btn small alt" href={c.links.releases} target="_blank" rel="noopener"><PixelIcon name="download" /> {t.downloadsFull}<span class="sr-only"> {t.newTab}</span></a>}
           {c.youtube && <a class="btn small alt" href={c.youtube.url} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.watchYoutube}<span class="sr-only"> {t.newTab}</span></a>}
           </div>
         )}
@@ -105,11 +107,16 @@ const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []
       <p class="cm-sub">{c.subtitle}</p>
 
       {c.metrics && (
-        <ul class="cm-metrics">{c.metrics.slice(0, 3).map(([v, l]: [string, string]) => <li><strong>{v}</strong><span>{l}</span></li>)}</ul>
+        <>
+        <ul class="cm-metrics">{c.metrics.slice(0, 3).map(([v, l]: [string, string]) => <li><strong>{v}</strong><span>{splitPh(l).map((x) => (x.ph ? <mark class="ph">{x.t}</mark> : x.t))}</span></li>)}</ul>
+        {c.metricsNote && <p class="cm-mnote">{splitPh(c.metricsNote).map((x) => (x.ph ? <mark class="ph">{x.t}</mark> : x.t))}</p>}
+        </>
       )}
 
+      {c.role && <p class="cm-role"><strong>{t.caseRole}:</strong> {splitPh(c.role).map((x) => (x.ph ? <mark class="ph">{x.t}</mark> : x.t))}</p>}
+
       <h4>{c.featuresTitle}</h4>
-      <ul class="cm-list">{c.features.slice(0, 4).map((f: string) => <li>{firstSentence(f)}</li>)}</ul>
+      <ul class="cm-list">{c.features.slice(0, 4).map((f: string) => <li>{splitPh(firstSentence(f)).map((x) => (x.ph ? <mark class="ph">{x.t}</mark> : x.t))}</li>)}</ul>
 
       {(c.note || c.galleryNote) && <p class="cm-note">{c.note ?? c.galleryNote}</p>}
 
@@ -121,7 +128,7 @@ const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []
         <div class="cm-actions">
           {c.links.demo && <a class="btn small" href={c.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}<span class="sr-only"> {t.newTab}</span></a>}
           {c.links.repo && <a class="btn small alt" href={c.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}<span class="sr-only"> {t.newTab}</span></a>}
-          {c.links.releases && <a class="btn small alt" href={c.links.releases} target="_blank" rel="noopener"><PixelIcon name="download" /> {t.downloads}<span class="sr-only"> {t.newTab}</span></a>}
+          {c.links.releases && <a class="btn small alt" href={c.links.releases} target="_blank" rel="noopener"><PixelIcon name="download" /> {t.downloadsFull}<span class="sr-only"> {t.newTab}</span></a>}
           {c.youtube && <a class="btn small alt" href={c.youtube.url} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.watchYoutube}<span class="sr-only"> {t.newTab}</span></a>}
         </div>
       )}
@@ -135,8 +142,8 @@ const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []
   .case-modal {
     width: min(1040px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; margin: auto;
     background: var(--surface); color: var(--text);
-    border: var(--px) solid var(--border); border-top: var(--px) solid var(--case);
-    box-shadow: 6px 6px 0 color-mix(in srgb, var(--c-ink) 55%, transparent);
+    border: var(--px) solid var(--edge); border-top: 3px solid var(--case);
+    box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5);
     overflow: hidden;
   }
   .case-modal[open] { display: flex; flex-direction: column; animation: cm-in 0.2s steps(4); }
@@ -148,7 +155,7 @@ const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []
   .cm-kind { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; font-size: var(--fs-meta); font-weight: 700; color: color-mix(in srgb, var(--case) 55%, #fff); }
   .cm-head form { margin: 0; }
   .cm-close { width: 36px; height: 36px; font: inherit; font-size: 1rem; cursor: pointer; color: var(--c-white); background: transparent; border: 2px solid var(--c-slate); }
-  .cm-close:hover, .cm-close:focus-visible { border-color: var(--amber); color: var(--amber); outline: none; }
+  .cm-close:hover, .cm-close:focus-visible { border-color: var(--amber); color: var(--amber); }
 
   .cm-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--s-3); padding: var(--s-3); overflow-y: auto; align-items: start; }
   .cm-body.no-media { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
@@ -166,13 +173,13 @@ const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []
   .cm-media { display: grid; gap: 6px; min-width: 0; }
   /* en pantallas bajas el escenario se achica para que el modal quepa sin recortar texto */
   @media (min-width: 801px) { .cm-stage { width: min(100%, calc((100dvh - 410px) * 16 / 9)); } }
-  .cm-stage { position: relative; aspect-ratio: 16 / 9; background: #0c0e1f; border: 2px solid var(--border); overflow: hidden; }
+  .cm-stage { position: relative; aspect-ratio: 16 / 9; background: #050507; border: 2px solid var(--border); overflow: hidden; }
   .cm-slide { position: absolute; inset: 0; display: grid; }
   .cm-slide[hidden] { display: none; }
-  .cm-slide video, .cm-slide img { display: block; width: 100%; height: 100%; object-fit: contain; background: #0c0e1f; }
+  .cm-slide video, .cm-slide img { display: block; width: 100%; height: 100%; object-fit: contain; background: #050507; }
   .cm-slide img.paper { background: #fff; }
   .cm-slide :global(iframe) { display: block; width: 100%; height: 100%; border: 0; background: #000; }
-  .cm-yt { position: relative; display: block; width: 100%; height: 100%; padding: 0; cursor: pointer; background: #0c0e1f; border: 0; }
+  .cm-yt { position: relative; display: block; width: 100%; height: 100%; padding: 0; cursor: pointer; background: #050507; border: 0; }
   .cm-yt[hidden] { display: none; }
   .cm-yt img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cm-yt-btn { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 72px; height: 52px; font-size: 1.4rem; color: #fff; background: #d9382c; border: 3px solid #fff; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5); }
@@ -180,11 +187,11 @@ const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []
   .cm-yt:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
   .cm-nav { position: absolute; top: 50%; translate: 0 -50%; width: 32px; height: 44px; padding: 0 0 4px; font: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--c-white); background: rgba(12, 14, 31, 0.7); border: 2px solid var(--c-slate); }
   .cm-nav.prev { left: 6px; } .cm-nav.next { right: 6px; }
-  .cm-nav:hover, .cm-nav:focus-visible { border-color: var(--amber); color: var(--amber); outline: none; }
+  .cm-nav:hover, .cm-nav:focus-visible { border-color: var(--amber); color: var(--amber); }
   .cm-caption { margin: 0; min-height: 1.4em; font-size: var(--fs-chip); line-height: 1.4; color: var(--text-muted); } /* el texto se lee completo (puede ocupar 2 líneas) */
   .cm-strip { list-style: none; margin: 0; padding: 2px 0 6px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
   .cm-strip li { flex: none; }
-  .cm-th { position: relative; display: grid; place-items: center; width: 104px; height: 58px; padding: 0; overflow: hidden; cursor: pointer; background: #0c0e1f; color: var(--c-white); border: 2px solid var(--border); opacity: 0.7; }
+  .cm-th { position: relative; display: grid; place-items: center; width: 104px; height: 58px; padding: 0; overflow: hidden; cursor: pointer; background: #050507; color: var(--c-white); border: 2px solid var(--border); opacity: 0.7; }
   .cm-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cm-th:hover { opacity: 1; }
   .cm-th[aria-current='true'] { opacity: 1; border-color: var(--accent); }
@@ -199,7 +206,7 @@ const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []
   /* el escenario siempre es oscuro: los diagramas usan colores claros en día y en noche */
   .cm-flow li { font-size: var(--fs-meta); font-weight: 600; padding: 0.3rem 0.6rem; color: #fff; background: #1e2340; border: 2px solid #3a4270; }
   .cm-flow li:not(:last-child)::after { content: ' →'; color: color-mix(in srgb, var(--case) 55%, #fff); }
-  .cm-arch li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--s-1); align-items: baseline; font-size: var(--fs-meta); }
+  .cm-arch li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--s-1); align-items: baseline; font-size: var(--fs-meta); }
   .cm-layer { font-weight: 800; color: color-mix(in srgb, var(--case) 55%, #fff); }
   .cm-items { color: #c9d1e8; }
 
@@ -207,15 +214,19 @@ const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []
   .cm-foot > * { margin: 0; }
   .cm-text { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
   .cm-text > * { margin: 0; }
-  .cm-text h3 { font-family: var(--font-body); font-weight: 800; font-size: 1.3rem; line-height: 1.25; color: var(--text); }
+  .cm-text h3 { font-family: var(--font-body); font-weight: 800; font-size: var(--t-1); line-height: 1.25; color: var(--text); }
   .cm-sub { color: var(--text-muted); line-height: 1.5; }
-  .cm-text h4 { font-family: var(--font-body); font-size: var(--fs-meta); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-top: var(--s-1); }
-  .cm-list { padding-left: 1.1rem; display: grid; gap: 6px; font-size: 0.875rem; line-height: 1.45; }
+  .cm-metrics { list-style: none; margin: 0; padding: var(--s-2) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1) var(--s-3); border-top: 2px solid color-mix(in srgb, var(--text) 14%, transparent); }
+  .cm-metrics li { display: grid; gap: 2px; align-content: start; }
+  .cm-metrics li:first-child { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--s-2); }
+  .cm-metrics strong { font-weight: 600; font-variant-numeric: tabular-nums; font-size: var(--t-1); line-height: 1.2; color: var(--text); }
+  .cm-metrics li:first-child strong { font-size: var(--t-3); line-height: 1.1; color: var(--success); }
+  .cm-metrics span { font-size: var(--t-sm); line-height: 1.4; color: var(--text-muted); }
+  .cm-mnote { margin: var(--s-1) 0 0; font-size: var(--t-sm); line-height: 1.5; color: var(--text-muted); }
+  .cm-role { margin: 0; font-size: var(--fs-meta); line-height: 1.5; }
+  .cm-text h4 { font-family: var(--font-body); font-size: var(--t-0); font-weight: 700; color: var(--text); margin-top: var(--s-2); }
+  .cm-list { padding-left: 1.1rem; display: grid; gap: 6px; font-size: var(--t-sm); line-height: 1.45; }
   .cm-list li::marker { content: '▸ '; color: var(--case); }
-  .cm-metrics { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
-  .cm-metrics li { display: grid; gap: 2px; padding: 8px 10px; background: var(--surface-2); border-top: 4px solid var(--success); }
-  .cm-metrics strong { font-family: var(--font-title); font-size: 0.8125rem; color: var(--success); white-space: nowrap; }
-  .cm-metrics span { font-size: var(--fs-chip); line-height: 1.35; color: var(--text-muted); }
   .cm-note { font-size: var(--fs-chip); color: var(--text-muted); }
   .cm-text .tags { margin: 0; }
   .cm-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }

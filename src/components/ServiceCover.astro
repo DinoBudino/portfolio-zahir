@@ -1,0 +1,246 @@
+---
+/**
+ * Portada en pixel art de un servicio (160×64 píxeles lógicos). Cada escena se dibuja con código:
+ * cielo con tramas de dither entre franjas, siluetas, y un objeto central. Es decorativa (aria-hidden)
+ * y algunas capas se mueven con CSS (estrellas, paquetes de datos, nubes) salvo con "reducir movimiento".
+ */
+import { pointsToPaths } from '../lib/pixels';
+
+interface Props { scene: 'web' | 'link' | 'grow' | 'cloud' }
+const { scene } = Astro.props;
+
+const W = 160, H = 64;
+type C = string | null;
+
+class G {
+  cells: C[][] = Array.from({ length: H }, () => Array<C>(W).fill(null));
+  px(x: number, y: number, c: C) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) this.cells[y][x] = c; }
+  rect(x: number, y: number, w: number, h: number, c: C) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, c); }
+  ellipse(cx: number, cy: number, rx: number, ry: number, c: C) {
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+      const dx = (x - cx) / (rx + 0.3), dy = (y - cy) / (ry + 0.3);
+      if (dx * dx + dy * dy <= 1) this.px(x, y, c);
+    }
+  }
+  circle(cx: number, cy: number, r: number, c: C) { this.ellipse(cx, cy, r, r, c); }
+  line(x0: number, y0: number, x1: number, y1: number, c: C, dash = 0) {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++) {
+      if (dash && i % (dash * 2) >= dash) continue;
+      const t = n === 0 ? 0 : i / n;
+      this.px(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, c);
+    }
+  }
+  stamp(x: number, y: number, rows: string[], map: Record<string, C>) {
+    rows.forEach((r, j) => [...r].forEach((ch, i) => { if (map[ch]) this.px(x + i, y + j, map[ch]); }));
+  }
+  sparkle(x: number, y: number, c: C, big = false) {
+    this.px(x, y, c); this.px(x - 1, y, c); this.px(x + 1, y, c); this.px(x, y - 1, c); this.px(x, y + 1, c);
+    if (big) { this.px(x - 2, y, c); this.px(x + 2, y, c); this.px(x, y - 2, c); this.px(x, y + 2, c); }
+  }
+  points() {
+    const out: { x: number; y: number; fill: string }[] = [];
+    this.cells.forEach((row, y) => row.forEach((c, x) => { if (c) out.push({ x, y, fill: c }); }));
+    return out;
+  }
+}
+
+let seed = 11;
+const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+const mix = (a: string, b: string, t: number) => {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [r, g, bl] = p(a).map((v, i) => Math.round(v + (p(b)[i] - v) * t));
+  return '#' + [r, g, bl].map((v) => v.toString(16).padStart(2, '0')).join('');
+};
+
+/** Cielo en franjas; entre franja y franja, dos filas de trama para que el degradado se vea pixelado. */
+function sky(g: G, stops: string[], until: number) {
+  const n = stops.length, bh = until / n;
+  for (let y = 0; y < until; y++) {
+    const b = Math.min(n - 1, Math.floor(y / bh));
+    const left = Math.ceil((b + 1) * bh - y);
+    for (let x = 0; x < W; x++) {
+      let c = stops[b];
+      if (b < n - 1) {
+        if (left === 1 && (x + y) % 2 === 0) c = stops[b + 1];
+        else if (left === 2 && x % 2 === 0 && y % 2 === 0) c = stops[b + 1];
+      }
+      g.px(x, y, c);
+    }
+  }
+}
+function stars(g: G, tw: G, n: number, maxY: number, c = '#d8dcff') {
+  for (let i = 0; i < n; i++) g.px(rnd() * W, rnd() * maxY, c);
+  for (let i = 0; i < 9; i++) tw.px(rnd() * W, rnd() * maxY, '#ffffff');
+}
+function skyline(g: G, base: number, color: string, lo: number, hi: number, win: string | null, p: number) {
+  let x = -2;
+  while (x < W) {
+    const w = 5 + Math.floor(rnd() * 8), h = lo + Math.floor(rnd() * (hi - lo));
+    g.rect(x, base - h, w, H - base + h, color);
+    if (win) for (let wy = base - h + 2; wy < base - 1; wy += 3) for (let wx = x + 1; wx < x + w - 1; wx += 3) if (rnd() < p) g.px(wx, wy, win);
+    x += w;
+  }
+}
+function ridge(g: G, base: number, amp: number, color: string, f: number, ph: number) {
+  for (let x = 0; x < W; x++) {
+    const top = base - amp * (Math.sin(x * f + ph) * 0.55 + Math.sin(x * f * 2.3 + ph * 1.7) * 0.25 + 0.6);
+    g.rect(x, Math.round(top), 1, H - Math.round(top), color);
+  }
+}
+function cloud(g: G, cx: number, cy: number, s: number, body = '#eef5ff', shade = '#a8c0ea', light = '#ffffff') {
+  const shapes = [[0, 5, 14, 4], [-8, 3, 6, 5], [0, -1, 8, 7], [9, 2, 6, 6], [15, 5, 4, 3]];
+  for (const [dx, dy, rx, ry] of shapes) g.ellipse(cx + dx * s, cy + 2 + dy * s, rx * s, ry * s, shade);
+  for (const [dx, dy, rx, ry] of shapes) g.ellipse(cx + dx * s, cy + dy * s, rx * s, ry * s, body);
+  g.ellipse(cx - 2 * s, cy - 3 * s, 4 * s, 2 * s, light);
+}
+
+const BOLT = ['.....###', '....###.', '...###..', '..###...', '.#######', '.#######', '....###.', '...###..', '..###...', '..##....', '.##.....'];
+const ARROW = ['....#....', '...###...', '..#####..', '.#######.', '#########', '...###...', '...###...', '...###...', '...###...', '...###...', '...###...'];
+const CURSOR = ['#.....', '##....', '#o#...', '#oo#..', '#ooo#.', '#oooo#', '#ooo##', '#o#o#.', '##.#o#', '...##.'];
+
+const layers: { cls: string; g: G }[] = [];
+const add = (cls = '') => { const g = new G(); layers.push({ cls, g }); return g; };
+
+if (scene === 'web') {
+  seed = 3;
+  const bg = add(), tw = add('tw'), fg = add();
+  sky(bg, ['#0b0920', '#150f3a', '#241660', '#3b1f7a', '#62307f', '#a24a7a'], 54);
+  stars(bg, tw, 60, 34);
+  tw.sparkle(52, 9, '#ffffff'); tw.sparkle(30, 22, '#cfd3ff'); tw.sparkle(150, 26, '#ffffff', true);
+  // luna con halo en trama
+  for (let y = 0; y < 28; y++) for (let x = 120; x < 160; x++) { const d = Math.hypot(x - 146, y - 11); if (d > 7 && d < 11 && (x + y) % 2 === 0) bg.px(x, y, '#5b3a95'); }
+  bg.circle(146, 11, 6, '#f4f1ff'); bg.circle(148, 10, 5, '#e3def8');
+  [[144, 12], [147, 9], [145, 8], [149, 13]].forEach(([x, y]) => bg.px(x, y, '#b8b3e0'));
+  skyline(bg, 54, '#1b1250', 8, 22, '#7a67c8', 0.12);
+  skyline(bg, 60, '#0d0925', 3, 11, '#ffcd75', 0.3);
+  // ventana de navegador
+  const X = 72, Y = 6, Ww = 68, Hh = 48;
+  fg.rect(X + 3, Y + 3, Ww, Hh, '#07051a');
+  fg.rect(X, Y, Ww, Hh, '#34346a'); fg.rect(X + 1, Y + 1, Ww - 2, Hh - 2, '#12112b'); fg.rect(X + 1, Y + 1, Ww - 2, 7, '#2a2a52');
+  fg.rect(X + 4, Y + 3, 2, 2, '#ff8f6b'); fg.rect(X + 8, Y + 3, 2, 2, '#ffcd75'); fg.rect(X + 12, Y + 3, 2, 2, '#a7f070');
+  fg.rect(X + 18, Y + 2, Ww - 26, 4, '#12112b');
+  fg.rect(X + 3, Y + 10, 11, Hh - 13, '#1c1b44');
+  for (let i = 0; i < 6; i++) fg.rect(X + 5, Y + 13 + i * 5, 7, 2, i === 0 ? '#ff8f6b' : '#4b4a86');
+  fg.rect(X + 17, Y + 10, Ww - 20, 14, '#3a2a9a'); fg.rect(X + 17, Y + 10, Ww - 20, 1, '#a98bff');
+  fg.rect(X + 20, Y + 13, 24, 2, '#f4f1ff'); fg.rect(X + 20, Y + 17, 34, 1, '#a9a6e0'); fg.rect(X + 20, Y + 19, 28, 1, '#a9a6e0');
+  fg.rect(X + Ww - 17, Y + 15, 10, 5, '#ff8f6b'); fg.rect(X + Ww - 17, Y + 19, 10, 1, '#d76a47');
+  const cc = ['#ff8f6b', '#73eff7', '#a7f070'];
+  for (let i = 0; i < 3; i++) {
+    const x = X + 17 + i * 16;
+    fg.rect(x, Y + 27, 14, 11, '#1c1b44'); fg.rect(x, Y + 27, 14, 2, cc[i]);
+    fg.rect(x + 2, Y + 31, 10, 1, '#6b6aa8'); fg.rect(x + 2, Y + 33, 7, 1, '#4b4a86');
+  }
+  fg.rect(X + 17, Y + 40, Ww - 20, 1, '#34346a');
+  for (let i = 0; i < 12; i++) { const h = 2 + Math.round(i * 0.45 + rnd() * 2); fg.rect(X + 18 + i * 4, Y + 46 - h, 3, h, i > 8 ? '#a7f070' : '#41a6f6'); }
+  // chip de terminal y cursor
+  fg.rect(139, 33, 19, 13, '#07051a'); fg.rect(138, 31, 19, 13, '#34346a'); fg.rect(139, 32, 17, 11, '#0b0a1e');
+  fg.px(141, 35, '#a7f070'); fg.px(142, 36, '#a7f070'); fg.px(141, 37, '#a7f070'); fg.rect(144, 37, 4, 1, '#a7f070');
+  fg.rect(141, 40, 9, 1, '#6b6aa8');
+  fg.stamp(122, 30, CURSOR, { '#': '#0b0a1e', o: '#ffffff' });
+} else if (scene === 'link') {
+  seed = 5;
+  const bg = add(), halo = add(), tw = add('tw'), fg = add(), p1 = add('pkt pa'), p2 = add('pkt pb'), p3 = add('pkt pc');
+  sky(bg, ['#050d18', '#071a2c', '#0a2a42', '#0d3a55'], H);
+  for (let x = 0; x < W; x += 8) for (let y = 0; y < H; y += 2) bg.px(x, y, '#0d2f49');
+  for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 2) bg.px(x, y, '#0d2f49');
+  for (let i = 0; i < 26; i++) tw.rect(Math.round(rnd() * W), Math.round(rnd() * H), 2, 2, '#1d6a8c');
+  tw.sparkle(150, 10, '#73eff7'); tw.sparkle(64, 56, '#73eff7');
+  for (let y = 0; y < H; y++) for (let x = 60; x < 150; x++) {
+    const d = Math.hypot(x - 104, y - 34);
+    if (d > 12 && d < 14 && (x + y) % 2 === 0) halo.px(x, y, '#12587a');
+    if (d > 17 && d < 18.6 && (x + y) % 2 === 0) halo.px(x, y, '#0c3f5c');
+  }
+  // conexiones
+  fg.line(79, 34, 94, 34, '#41a6f6', 2); fg.line(114, 34, 131, 34, '#41a6f6', 2); fg.line(104, 21, 104, 24, '#41a6f6', 2);
+  fg.line(104, 44, 104, 55, '#41a6f6', 2);
+  // servidor
+  fg.rect(62, 22, 17, 25, '#41a6f6'); fg.rect(63, 23, 15, 23, '#0c1c33');
+  for (let i = 0; i < 3; i++) {
+    const y = 25 + i * 7;
+    fg.rect(65, y, 11, 5, '#13294a'); fg.rect(65, y, 11, 1, '#1f4a7c');
+    fg.px(67, y + 2, i === 1 ? '#ffcd75' : '#a7f070'); fg.rect(70, y + 2, 4, 1, '#2a5c92');
+  }
+  // base de datos
+  fg.ellipse(104, 21, 8, 3, '#41a6f6'); fg.rect(96, 10, 17, 11, '#0c1c33'); fg.rect(96, 10, 1, 11, '#41a6f6'); fg.rect(112, 10, 1, 11, '#41a6f6');
+  fg.ellipse(104, 10, 8, 3, '#73eff7'); fg.ellipse(104, 10, 7, 2, '#0c1c33');
+  for (const y of [14, 18]) for (let x = 97; x < 112; x++) fg.px(x, y + (Math.abs(x - 104) > 5 ? 0 : 1), '#1f5a8c');
+  // concentrador con rayo
+  fg.circle(104, 34, 10, '#ffcd75'); fg.circle(104, 34, 8.6, '#0c1c33'); fg.circle(104, 34, 7, '#13294a');
+  fg.stamp(100, 29, BOLT, { '#': '#ffcd75' });
+  // celular
+  fg.rect(132, 22, 14, 24, '#41a6f6'); fg.rect(133, 23, 12, 22, '#0c1c33'); fg.rect(135, 26, 8, 14, '#13294a');
+  fg.rect(136, 28, 6, 2, '#73eff7'); fg.rect(136, 32, 6, 1, '#2a5c92'); fg.rect(136, 34, 4, 1, '#2a5c92'); fg.rect(136, 37, 6, 2, '#ff8f6b');
+  fg.rect(137, 42, 4, 1, '#41a6f6');
+  // nube/respaldo abajo
+  fg.ellipse(104, 58, 9, 3, '#41a6f6'); fg.ellipse(104, 57, 8, 2, '#13294a'); fg.circle(100, 55, 3, '#41a6f6'); fg.circle(100, 55, 2, '#13294a'); fg.circle(107, 54, 4, '#41a6f6'); fg.circle(107, 54, 3, '#13294a');
+  p1.rect(80, 33, 3, 2, '#ffffff'); p1.px(79, 33, '#73eff7');
+  p2.rect(115, 33, 3, 2, '#ffffff'); p2.px(114, 33, '#73eff7');
+  p3.rect(103, 21, 2, 3, '#ffffff');
+} else if (scene === 'grow') {
+  seed = 9;
+  const bg = add(), tw = add('tw'), fg = add(), sp = add('tw');
+  sky(bg, ['#150b26', '#2e1540', '#5a2250', '#9a3a5c', '#e0605e', '#ffa56b', '#ffd08a'], 47);
+  stars(bg, tw, 40, 22, '#f2d8ff');
+  bg.circle(122, 47, 17, '#ff9f6b'); bg.circle(122, 47, 15, '#ffbd73'); bg.circle(122, 47, 12, '#ffe29a'); bg.circle(122, 47, 9, '#fff4c8');
+  ridge(bg, 54, 7, '#2b1640', 0.05, 1.3);
+  bg.rect(0, 52, W, 12, '#150b22');
+  for (const y of [20, 32, 44]) for (let x = 60; x < W; x += 3) bg.px(x, y, '#3a2250');
+  const cols = ['#41a6f6', '#36a7d8', '#2fb8a8', '#38b764', '#7ed957', '#a7f070', '#e8ff9c'];
+  const hs = [6, 10, 15, 21, 28, 35, 43];
+  const tops: [number, number][] = [];
+  hs.forEach((h, i) => {
+    const x = 66 + i * 12, y = 60 - h;
+    fg.rect(x + 2, y + 2, 10, h, '#0a0414');
+    fg.rect(x, y, 10, h, cols[i]);
+    fg.rect(x, y, 3, h, mix(cols[i], '#ffffff', 0.35));
+    fg.rect(x + 8, y, 2, h, mix(cols[i], '#000000', 0.35));
+    fg.rect(x, y, 10, 2, mix(cols[i], '#ffffff', 0.5));
+    for (let k = y + 6; k < 60; k += 5) fg.rect(x + 3, k, 5, 1, mix(cols[i], '#000000', 0.18));
+    tops.push([x + 5, y - 4]);
+  });
+  for (let i = 0; i < tops.length - 1; i++) fg.line(tops[i][0], tops[i][1], tops[i + 1][0], tops[i + 1][1], '#fff4c8', 2);
+  tops.forEach(([x, y], i) => { fg.rect(x - 1, y - 1, 3, 3, '#fff4c8'); fg.px(x, y, i === tops.length - 1 ? '#ff8f6b' : '#2b1640'); });
+  const [tx, ty] = tops[tops.length - 1];
+  fg.line(tx + 2, ty - 5, tx - 3, ty - 4, '#fff4c8'); fg.line(tx + 2, ty - 5, tx + 3, ty + 0, '#fff4c8');
+  sp.sparkle(tx + 6, ty - 8, '#fff4c8', true); sp.sparkle(tx - 14, ty - 6, '#ffcd75'); sp.sparkle(tx - 30, ty + 8, '#ffffff');
+} else {
+  seed = 13;
+  const bg = add(), tw = add('tw'), mid = add(), b1 = add('bob'), b2 = add('bob b2'), r1 = add('rise r1'), r2 = add('rise r2'), r3 = add('rise r3'), fg = add();
+  sky(bg, ['#0a1233', '#122468', '#1f3f92', '#3f6cc0', '#86aee0', '#cfdcf2', '#ffd9c0'], 48);
+  stars(bg, tw, 40, 24);
+  bg.circle(96, 49, 9, '#ffe9c8'); bg.circle(96, 49, 7, '#fff4dc');
+  ridge(mid, 46, 11, '#5a73b8', 0.045, 0.4);
+  ridge(mid, 52, 8, '#33498f', 0.07, 2.1);
+  ridge(mid, 58, 5, '#1c2b63', 0.1, 0.9);
+  mid.rect(0, 60, W, 4, '#101a45');
+  cloud(b1, 118, 22, 1.55);
+  cloud(b2, 148, 12, 0.7); cloud(b2, 70, 36, 0.6, '#cfe0ff', '#7f9bd6', '#eef5ff');
+  b1.stamp(113, 18, ARROW, { '#': '#2a4fa0' });
+  for (const [g, x] of [[r1, 104], [r2, 118], [r3, 132]] as [G, number][]) { g.rect(x, 54, 2, 2, '#ffe9c8'); g.rect(x, 48, 2, 2, '#bcd4ff'); g.rect(x, 42, 2, 2, '#ffe9c8'); }
+}
+
+const rendered = layers.map((l) => ({ cls: l.cls, paths: pointsToPaths(l.g.points()) }));
+---
+<svg class="cover" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  {rendered.map((l) => <g class={l.cls}>{l.paths.map((p) => <path fill={p.fill} d={p.d} />)}</g>)}
+</svg>
+
+<style>
+  .cover { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .tw { animation: tw 2.8s steps(1) infinite; }
+  .bob { animation: bob 4s steps(1) infinite; }
+  .b2 { animation-duration: 5.2s; animation-delay: -1.7s; }
+  .pkt { animation: mx 1.4s steps(14) infinite; }
+  .pb { animation-name: mx2; animation-duration: 1.7s; animation-timing-function: steps(17); animation-direction: reverse; }
+  .pc { animation-name: my; animation-timing-function: steps(10); animation-duration: 1.2s; }
+  .rise { animation: rise 2.4s steps(8) infinite; }
+  .r2 { animation-delay: -0.8s; } .r3 { animation-delay: -1.6s; }
+  @keyframes tw { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.45; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+  @keyframes mx { from { transform: translateX(0); } to { transform: translateX(14px); } }
+  @keyframes mx2 { from { transform: translateX(0); } to { transform: translateX(17px); } }
+  @keyframes my { from { transform: translateY(0); } to { transform: translateY(20px); } }
+  @keyframes rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .tw, .bob, .pkt, .rise { animation: none; } }
+</style>

@@ -45,12 +45,34 @@
         "value": "Spanish · English (intermediate)"
       }
     ],
-    "cv": "/cv/CV-Zahir-Aredo.pdf"
+    "cv": "/cv/CV-Zahir-Aredo.pdf",
+    "about": {
+      "p1": "I am a full stack software engineer, a graduate in Computer and Systems Engineering. My strength is the backend: C# and ASP.NET, Java with Spring Boot and Python with FastAPI, with interfaces in React and Angular and deployments on Azure. I have also worked as a Scrum Master, assigning tasks to a team of 4.",
+      "p2": "I care about systems where software helps real people: at Intellicare Perú I build HIS and RIS modules used by clinics and radiology centers, and my thesis, ITEL, is a tool that helps detect whether a child might have Specific Language Impairment.",
+      "facts": [
+        [
+          "Location",
+          "Trujillo, Peru"
+        ],
+        [
+          "Availability",
+          "Full time and freelance"
+        ],
+        [
+          "Languages",
+          "Spanish native, English intermediate"
+        ],
+        [
+          "Main stack",
+          "C#/.NET, Java/Spring, Python/FastAPI, React, Azure"
+        ]
+      ]
+    }
   },
   "work": [
     {
       "company": "Intellicare Perú",
-      "position": "Software Engineer",
+      "position": "Software Engineering Team Leader",
       "start": "2025-02",
       "end": null,
       "location": "Trujillo, Peru",
@@ -98,7 +120,8 @@
       "win": {
         "metric": null,
         "label": "REST API in Java and Spring Boot, Angular interfaces and Redis caching."
-      }
+      },
+      "case": "plenamente"
     }
   ],
   "projects": [
@@ -286,7 +309,7 @@
     "night": {
       "kicker": "Full Stack Developer"
     },
-    "headline": "I build custom systems, APIs and web applications: backend in .NET, Java and Python, and interfaces in React and Angular.",
+    "headline": "Full stack engineer. I build backends and APIs for digital health: HIS modules, HL7 integrations and systems for clinics, with .NET, Java and Python.",
     "tiles": [
       {
         "id": "health",
@@ -298,6 +321,11 @@
         "value": "{years}+ years",
         "label": "of professional backend experience (.NET and Java)"
       }
+    ],
+    "credentials": [
+      "{years}+ years in digital health",
+      "Intellicare Perú",
+      "Global nominee at NASA Space Apps 2026"
     ]
   },
   "recruiter": {
@@ -343,7 +371,7 @@
       },
       {
         "value": "100%",
-        "label": "of SLI cases detected"
+        "label": "sensitivity (54 of 54 SLI cases detected)"
       },
       {
         "value": "146",
@@ -375,7 +403,8 @@
       "mp4": "/media/itel.mp4",
       "poster": "/media/itel-poster.webp",
       "label": "Walkthrough of the ITEL web interface"
-    }
+    },
+    "metricsNote": "10-fold cross-validation, never repeating a child between training and testing, on 2,975 recordings from 98 Czech children (54 with SLI and 44 without). English is evaluated separately, with 48 children."
   },
   "cases": [
     {
@@ -383,7 +412,7 @@
       "icon": "cap",
       "color": "#41a6f6",
       "kind": "Thesis project",
-      "title": "ITEL · identifying SLI from voice",
+      "title": "ITEL: identifying SLI from voice",
       "subtitle": "A system that listens to a child's voice and helps detect whether they may have Specific Language Impairment (SLI).",
       "info": [
         [
@@ -419,7 +448,7 @@
         ],
         [
           "100%",
-          "of SLI cases detected"
+          "sensitivity (54 of 54 SLI cases detected)"
         ],
         [
           "146",
@@ -472,7 +501,8 @@
         "mp4": "/media/itel.mp4",
         "poster": "/media/itel-poster.webp",
         "label": "Walkthrough of the ITEL web interface"
-      }
+      },
+      "metricsNote": "10-fold cross-validation, never repeating a child between training and testing, on 2,975 recordings from 98 Czech children (54 with SLI and 44 without). English is evaluated separately, with 48 children."
     },
     {
       "slug": "cosmic-mail",
@@ -583,7 +613,8 @@
         "url": "https://www.youtube.com/watch?v=KFPxgI0mm8I",
         "poster": "/media/projects/cosmic-mail/promo.webp",
         "label": "Team promo video"
-      }
+      },
+      "role": "I built much of the game: the Mars exploration, the guided tutorial with PIP, the album, the story films, the audio and the 3D models in Blender, and I set up the deployment on Cloudflare Pages."
     },
     {
       "slug": "nawi",
@@ -743,7 +774,8 @@
         "mp4": "/media/nawi.mp4",
         "poster": "/media/nawi-poster.webp",
         "label": "Ñawi walkthrough: zone map, zone sheet and AI assistant"
-      }
+      },
+      "role": "I built the map interface (sidebar, zone sheets and detail panel), the assistant with map actions and the weekly plan, and the zone detail API. Data modeling was handled by another team member."
     },
     {
       "slug": "intellicare",
@@ -763,7 +795,7 @@
         ],
         [
           "Role",
-          "Software Engineer"
+          "Software Engineering Team Leader"
         ],
         [
           "Type",
@@ -809,15 +841,14 @@
       ],
       "flowCaption": "Simplified view of the stack, with no confidential client details.",
       "intro": [
-        "At Intellicare Perú I build and maintain HIS (hospital information) and RIS (radiology) systems for clients such as DPI del Perú and Clínica Ricardo Palma. I joined in February 2025 as a Software Engineer. I also act as Scrum Master and assign tasks to the team.",
+        "At Intellicare Perú I build and maintain HIS (hospital information) and RIS (radiology) systems for clients such as DPI del Perú and Clínica Ricardo Palma. I joined in February 2025 as a Software Engineer and have been Team Leader since May 2026. I also act as Scrum Master and assign tasks to the team.",
         "The work is mostly backend: business logic in C#, data access with Entity Framework and SQL Server, and integrations with external systems through REST APIs and HL7."
       ],
       "featuresTitle": "What I did",
       "features": [
-        "I build hospital-management and radiology modules.",
-        "I connect the systems with medical-imaging platforms and with a private hospital.",
-        "I made data-heavy features respond better by optimizing the queries.",
-        "I act as Scrum Master: Daily Scrum, tasks and code review in a team of 4."
+        "I developed and maintained HIS and RIS modules with C#, ASP.NET MVC and SQL Server for clients such as DPI del Perú and Clínica Ricardo Palma.",
+        "I connected the systems to medical imaging platforms (PACS, such as EDEN PACS and IMEXHS) and to a private hospital through REST APIs and HL7.",
+        "I optimized SQL queries with projections and pagination, and managed Azure deployments (App Service, Azure SQL and Blob Storage)."
       ],
       "metricsTodo": "TODO: añadir métricas (p. ej., % de mejora en consultas o nº de integraciones en producción).",
       "galleryNote": "Screenshots of the system are not shown to protect client confidentiality.",
@@ -830,6 +861,77 @@
         "REST APIs",
         "Azure",
         "Azure DevOps"
+      ],
+      "links": {}
+    },
+    {
+      "slug": "plenamente",
+      "icon": "heart",
+      "color": "#ff8f6b",
+      "kind": "Professional case",
+      "title": "Management system for a therapy center",
+      "subtitle": "I developed API endpoints and the interfaces of a therapy center's therapeutic management system.",
+      "info": [
+        [
+          "Status",
+          "Finished"
+        ],
+        [
+          "Period",
+          "Aug 2024 – Jan 2025"
+        ],
+        [
+          "Role",
+          "Full Stack Developer"
+        ],
+        [
+          "Type",
+          "Full stack"
+        ]
+      ],
+      "cover": "arch",
+      "arch": [
+        {
+          "layer": "Application",
+          "items": [
+            "Java",
+            "Spring Boot",
+            "Angular",
+            "TypeScript"
+          ]
+        },
+        {
+          "layer": "Performance",
+          "items": [
+            "Redis"
+          ]
+        },
+        {
+          "layer": "Infrastructure",
+          "items": [
+            "Docker"
+          ]
+        }
+      ],
+      "flowCaption": "Simplified stack diagram, without confidential details of the center.",
+      "intro": [
+        "At the PLENAMENTE therapy center I worked from August 2024 to January 2025 as a Full Stack Developer on the therapeutic management system.",
+        "The work was a monolithic REST API with Java and Spring Boot, interfaces with Angular and TypeScript, and a Redis cache to improve performance."
+      ],
+      "featuresTitle": "What I did",
+      "features": [
+        "I developed endpoints of a REST API with Java and Spring Boot and Angular interfaces for the therapeutic management system.",
+        "I helped implement a Redis cache to optimize the application's performance.",
+        "I took part in setting up the infrastructure with Docker, within a Scrum team."
+      ],
+      "galleryNote": "No public screenshots of the system.",
+      "tags": [
+        "Java",
+        "Spring Boot",
+        "Angular",
+        "TypeScript",
+        "Docker",
+        "Redis"
       ],
       "links": {}
     },
@@ -936,13 +1038,13 @@
       "slug": "ryumon",
       "icon": "code",
       "color": "#ef7d57",
-      "kind": "Featured project · in development",
-      "title": "Ryumon · your dev environment on your phone",
+      "kind": "Featured project · In development",
+      "title": "Ryūmon: your dev environment on your phone",
       "subtitle": "An app that lets you run your PC's projects from your phone: files, git, terminal and AI assistants, with no accounts and no cloud.",
       "info": [
         [
           "Status",
-          "In development · version 0.5 · private code"
+          "In development, version 0.5, private code"
         ],
         [
           "Year",
@@ -1062,9 +1164,9 @@
     }
   ],
   "star": {
-    "name": "Ryumon",
+    "name": "Ryūmon",
     "context": "Personal project · Android, Windows and Linux",
-    "status": "In development · v0.5",
+    "status": "Version 0.5, in development",
     "date": "2026",
     "title": "Your dev environment, in your pocket",
     "tags": [
@@ -1106,23 +1208,54 @@
       {
         "icon": "code",
         "name": "Web systems",
-        "text": "Made to fit, end to end."
+        "text": "Made to fit, end to end.",
+        "examples": [
+          "Hospital and radiology management modules in .NET",
+          "REST API in Java and Spring Boot with Angular interfaces",
+          "Recycling web platform with points and rewards"
+        ],
+        "file": "web.exe"
       },
       {
         "icon": "bolt",
         "name": "Connecting systems",
-        "text": "Your programs talking to each other."
+        "text": "Your programs talking to each other.",
+        "examples": [
+          "HL7 integrations between health systems",
+          "Connections to medical imaging platforms (PACS)",
+          "Independent services that talk to each other"
+        ],
+        "file": "conexion.exe"
       },
       {
         "icon": "chart",
         "name": "Improvements",
-        "text": "Faster, more stable, easier to maintain."
+        "text": "Faster, more stable, easier to maintain.",
+        "examples": [
+          "SQL queries tuned for data-heavy features",
+          "Redis cache to speed up an API",
+          "Incident analysis to improve processes"
+        ],
+        "file": "mejoras.exe"
       },
       {
         "icon": "cloud",
         "name": "In the cloud",
-        "text": "Published and updating itself."
+        "text": "Published and updating itself.",
+        "examples": [
+          "Azure deployments: App Service, Azure SQL and Blob Storage",
+          "Automatic deployment with GitHub Actions, Docker and Terraform",
+          "Monitoring with Application Insights"
+        ],
+        "file": "nube.exe"
       }
     ]
-  }
+  },
+  "skillsMain": [
+    "C#",
+    "Java",
+    "Python",
+    "React",
+    "Azure"
+  ]
 }
