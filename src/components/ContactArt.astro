@@ -1,0 +1,118 @@
+---
+/**
+ * Escena final de la página — «el final del sendero»: la misma noche del hero, unas horas después. Ya salió de la cabaña
+ * (se ve lejos, con la ventana encendida) y está junto a la fogata, con el laptop cerrado, su café y el pingüino; empieza a amanecer.
+ *
+ * Usa la misma rejilla (320×128 celdas de --c px; las define .footer en Portfolio.astro con los mismos puntos de corte que el hero) y
+ * reutiliza capas del hero: tres cordilleras, pinos (en espejo), pasto, luna, luciérnagas, chispas. Las capas propias salen de
+ * tools/hero/gen-contact-*.cjs → src/assets/contact/layers. Los estilos (.hero-art, .sp, hojas de cuadros) son los del hero.
+ *
+ * Movimiento: parallax de montañas y pinos con el scroll (un listener, solo transform), fuego de 3 cuadros, charco de luz que respira,
+ * chispas ocasionales y luciérnagas. Con prefers-reduced-motion queda todo quieto.
+ */
+import HeroSprite from './HeroSprite.astro';
+
+import mtnFar from '../assets/hero/layers/mountains-far.png';
+import mtnMid from '../assets/hero/layers/mountains-mid.png';
+import mtnNear from '../assets/hero/layers/mountains-near.png';
+import pines from '../assets/hero/layers/pines.png';
+import groundBase from '../assets/hero/layers/ground-base.png';
+import firefly from '../assets/hero/layers/firefly.png';
+import sparks from '../assets/hero/layers/sparks.png';
+
+import skyBands from '../assets/contact/layers/sky-bands.png';
+import stars from '../assets/contact/layers/stars.png';
+import farCabin from '../assets/contact/layers/far-cabin.png';
+import pathImg from '../assets/contact/layers/path.png';
+import deco from '../assets/contact/layers/ground-deco.png';
+import crewLow from '../assets/contact/layers/camp-crew-low.png';
+import crewUp from '../assets/contact/layers/camp-crew-up.png';
+import crewLegs from '../assets/contact/layers/camp-crew-legs.png';
+import campBase from '../assets/contact/layers/camp-base.png';
+import campFire from '../assets/contact/layers/camp-fire.png';
+import campFront from '../assets/contact/layers/camp-front.png';
+import campPool from '../assets/contact/layers/camp-pool.png';
+
+import groundMeta from '../assets/contact/layers/ground.meta.json';
+import crewMeta from '../assets/contact/layers/crew.meta.json';
+import farMeta from '../assets/contact/layers/far.meta.json';
+import fireMeta from '../assets/contact/layers/fire.meta.json';
+import lightMeta from '../assets/contact/layers/light.meta.json';
+
+const W = 320, H = 128;
+const { low, up, legs } = crewMeta;
+const g = groundMeta;
+---
+
+<div class="hero-art contact-art" data-contact-art aria-hidden="true">
+  <div class="world">
+    <span class="sky-ext"></span>
+    <HeroSprite src={skyBands.src} x={0} y={0} w={W} h={H} />
+    <HeroSprite src={stars.src} x={0} y={0} w={W} h={H} />
+
+    <!-- parallax: lejos se mueve poco, cerca más. La cabaña lejana va sobre la loma cercana; los pinos son los del hero, en espejo -->
+    <div class="par" data-f="0.1"><span class="mirror"><HeroSprite src={mtnFar.src} x={0} y={0} w={W} h={H} /></span><HeroSprite src={mtnFar.src} x={0} y={0} w={W} h={H} /></div>
+    <div class="par" data-f="0.2"><span class="mirror"><HeroSprite src={mtnMid.src} x={0} y={0} w={W} h={H} /></span><HeroSprite src={mtnMid.src} x={0} y={0} w={W} h={H} /></div>
+    <div class="par" data-f="0.35">
+      <span class="mirror"><HeroSprite src={mtnNear.src} x={0} y={0} w={W} h={H} /></span><HeroSprite src={mtnNear.src} x={0} y={0} w={W} h={H} />
+      <HeroSprite src={farCabin.src} x={farMeta.cabin.x} y={farMeta.cabin.y} w={farMeta.cabin.w} h={farMeta.cabin.h} />
+    </div>
+    <div class="par" data-f="0.45"><span class="flip"><HeroSprite src={pines.src} x={0} y={0} w={W} h={H} /></span></div>
+
+    <!-- suelo: pasto en dos tonos (a la izquierda de la rejilla se repite), charco de luz, sendero de losas y detalles -->
+    <span class="ground-ext" style={`--img:url(${groundBase.src})`}></span>
+    <HeroSprite src={groundBase.src} x={g.base.x} y={g.base.y} w={g.base.w} h={g.base.h} />
+    <HeroSprite src={campPool.src} x={lightMeta.pool.x} y={lightMeta.pool.y} w={lightMeta.pool.w} h={lightMeta.pool.h} n={lightMeta.pool.frames} class="anim" style="--d:1.5s" />
+    <HeroSprite src={pathImg.src} x={g.path.x} y={g.path.y} w={g.path.w} h={g.path.h} />
+    <HeroSprite src={deco.src} x={g.deco.x} y={g.deco.y} w={g.deco.w} h={g.deco.h} />
+
+    <!-- tronco, laptop cerrado y pingüino (atrás) → el personaje sentado de frente con la taza en las manos (3 cuadros: A reposo, B respira, C parpadeo) → sus piernas, delante del tronco.
+         El borde de luz naranja ya va dentro de los cuadros. Luego la fogata: tierra, piedras de atrás y leños, fuego de 3 cuadros, piedras de delante -->
+    <HeroSprite src={crewLow.src} x={low.x} y={low.y} w={low.w} h={low.h} />
+    <HeroSprite src={crewUp.src} x={up.x} y={up.y} w={up.w} h={up.h} n={up.frames} class="crew-up" />
+    <HeroSprite src={crewLegs.src} x={legs.x} y={legs.y} w={legs.w} h={legs.h} />
+    <HeroSprite src={campBase.src} x={fireMeta.base.x} y={fireMeta.base.y} w={fireMeta.base.w} h={fireMeta.base.h} />
+    <HeroSprite src={campFire.src} x={fireMeta.fire.x} y={fireMeta.fire.y} w={fireMeta.fire.w} h={fireMeta.fire.h} n={fireMeta.fire.frames} class="anim" style="--d:0.75s" />
+    <HeroSprite src={campFront.src} x={fireMeta.front.x} y={fireMeta.front.y} w={fireMeta.front.w} h={fireMeta.front.h} />
+
+    <!-- luciérnagas y chispas, igual que en el hero -->
+    {lightMeta.fireflies.map((f, i) => (
+      <span class="ff" style={`--x:${f.x - 1};--y:${f.y - 1};--dx:${f.dx};--dy:${f.dy};--t:${f.t}s;--st:${Math.max(Math.abs(f.dx), Math.abs(f.dy))}`}>
+        <HeroSprite src={firefly.src} x={0} y={0} w={3} h={3} n={2} class="anim" style={`--d:${(1.5 + (i % 3) * 0.4).toFixed(1)}s;--dl:${(-i * 0.7).toFixed(1)}s`} />
+      </span>
+    ))}
+    <span class="sparks"><HeroSprite src={sparks.src} x={fireMeta.sparks.x} y={fireMeta.sparks.y} w={fireMeta.sparks.w} h={fireMeta.sparks.h} n={fireMeta.sparks.frames} class="anim" style="--d:0.8s" /></span>
+  </div>
+</div>
+
+<script>
+  const art = document.querySelector<HTMLElement>('[data-contact-art]');
+  if (art && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let visible = false;
+    const layers = [...art.querySelectorAll<HTMLElement>('[data-f]')].map((el) => ({ el, f: Number(el.dataset.f) }));
+    let ticking = false;
+    // parallax inverso al del hero: cuanto menos escena queda por bajar, más se acomodan las capas lejanas. Al llegar al final están en su sitio (0 px).
+    function apply() {
+      ticking = false;
+      const left = Math.min(Math.max(art!.getBoundingClientRect().bottom - innerHeight, 0), art!.offsetHeight);
+      layers.forEach(({ el, f }) => { el.style.transform = `translate3d(0, ${Math.round(left * f)}px, 0)`; });
+    }
+    new IntersectionObserver((e) => { visible = e[0].isIntersecting; if (visible) apply(); }, { rootMargin: '100px 0px' }).observe(art);
+    addEventListener('scroll', () => { if (visible && !ticking) { ticking = true; requestAnimationFrame(apply); } }, { passive: true });
+    apply();
+  }
+</script>
+
+<style is:global>
+  /* a la izquierda de la rejilla (pantallas > 1920 px): el mismo cielo en bandas */
+  .contact-art .sky-ext { background: linear-gradient(#05050c 0 calc(12 * var(--c)), #0b0a1c 0 calc(26 * var(--c)), #13102e 0 calc(38 * var(--c)), #1e1844 0 calc(48 * var(--c)), #34265e 0 calc(58 * var(--c)), #58386e 0 calc(68 * var(--c)), #8a5160 0) bottom / 100% calc(128 * var(--c)) no-repeat; }
+  /* ciclo de 6 s con la hoja de 3 cuadros (0 = A reposo, 1 = B respira: cabeza y torso suben 1 celda, 2 = C parpadeo). step-end: cada cuadro se mantiene hasta el siguiente,
+     y el desplazamiento es siempre un tercio exacto del ancho de la hoja (sin cuadros a medias). Con movimiento reducido no hay animación y queda el cuadro A. */
+  .contact-art .crew-up img { animation: contact-crew 6s step-end infinite; }
+  @keyframes contact-crew {
+    0%, 50%, 76% { transform: translateX(0); }
+    25%, 80% { transform: translateX(-33.3333%); }
+    72% { transform: translateX(-66.6667%); }
+  }
+  .contact-art .flip { position: absolute; inset: 0; transform: scaleX(-1); pointer-events: none; }
+</style>
