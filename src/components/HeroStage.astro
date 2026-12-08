@@ -1,21 +1,11 @@
 ---
-/**
- * Escenario de la portada: cambia con el modo (ver DeskScene).
- *  - Día (trabajo): oficina de la clínica en corte, con monitor PACS y rack de servidores.
- *  - Noche (proyectos): cabaña con chimenea.
- */
+/** Escenario de la portada: la cabaña de noche con chimenea (ver DeskScene). */
 import DeskScene from './DeskScene.astro';
-
-interface Props {
-  bubbleDay: string;
-}
-const { bubbleDay } = Astro.props;
 
 ---
 
 <div class="stage">
-  <div class="when-day"><DeskScene variant="office" bubble={bubbleDay} /></div>
-  <div class="when-night"><DeskScene /></div>
+  <DeskScene />
 </div>
 
 <style>

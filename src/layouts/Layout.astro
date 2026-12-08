@@ -45,9 +45,9 @@ const { title, description, lang = 'es', alternates = { es: '/', en: '/en/' }, b
         function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
         // Día/noche: preferencia guardada o, si no hay, noche (más cómoda para la vista)
         var theme = get('theme-v2'); // v2: las preferencias guardadas antes del cambio a noche por defecto ya no aplican
-        if (theme !== 'light' && theme !== 'dark') theme = 'dark';
-        root.dataset.theme = theme;
         root.dataset.mode = get('mode') === 'recruiter' ? 'recruiter' : 'game';
+        // El juego es siempre de noche (modo "Proyectos"); la preferencia clara/oscura solo vale en la vista resumida
+        root.dataset.theme = root.dataset.mode === 'recruiter' && theme === 'light' ? 'light' : 'dark';
         root.dataset.crt = get('crt') === 'on' ? 'on' : 'off';
         // Pantalla de carga: solo la primera vez en la sesión y si no se pidió reducir el movimiento
         var seen = !boot;

@@ -287,19 +287,15 @@
     }
   ],
   "hero": {
-    "day": {
-      "kicker": "Full Stack Developer",
-      "bubble": "¡Hola! Soy Zahir"
-    },
     "night": {
       "kicker": "Full Stack Developer"
     },
     "headline": "Desarrollo sistemas, APIs y aplicaciones web a medida: backend en .NET, Java y Python, e interfaces en React y Angular.",
     "tiles": [
       {
-        "id": "lead",
-        "value": "Liderazgo",
-        "label": "Scrum Master y asignación de tareas"
+        "id": "health",
+        "value": "Salud digital",
+        "label": "Sistemas para clínicas, radiología y centros de terapia"
       },
       {
         "id": "backend",
@@ -311,8 +307,8 @@
   "recruiter": {
     "wins": [
       {
-        "metric": "Liderazgo",
-        "label": "Scrum Master y asignación de tareas en un equipo de 4, sin dejar el backend"
+        "metric": "Azure",
+        "label": "despliegues y operación de sistemas clínicos en la nube"
       },
       {
         "metric": "HL7",
@@ -1108,5 +1104,30 @@
       "poster": "/media/ryumon-poster.webp",
       "label": "Recorrido por la app: bienvenida, proyectos, git y terminal"
     }
+  },
+  "services": {
+    "intro": "Sistemas a medida: me adapto a lo que necesitas.",
+    "items": [
+      {
+        "icon": "code",
+        "name": "Sistemas web",
+        "text": "A tu medida, de punta a punta."
+      },
+      {
+        "icon": "bolt",
+        "name": "Conexión entre sistemas",
+        "text": "Que tus programas se hablen entre sí."
+      },
+      {
+        "icon": "chart",
+        "name": "Mejoras",
+        "text": "Más rápido, estable y fácil de mantener."
+      },
+      {
+        "icon": "cloud",
+        "name": "En la nube",
+        "text": "Publicado y actualizándose solo."
+      }
+    ]
   }
 }
