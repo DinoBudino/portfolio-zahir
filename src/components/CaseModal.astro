@@ -1,0 +1,220 @@
+---
+/**
+ * Ventana (modal) con el detalle de un proyecto. Se abre desde la portada con
+ * <button data-case-open="slug"> y también con el enlace /#caso-<slug>.
+ * El contenido sale de cv.json → cases. Los campos *Todo son pendientes y no se muestran.
+ */
+import PixelIcon from './PixelIcon.astro';
+import { useT, type Lang } from '../i18n/ui';
+
+interface Props { c: any; lang: Lang }
+const { c, lang } = Astro.props;
+const t = useT(lang);
+// Galería tipo tienda: el video va primero, luego las capturas y al final el diagrama.
+// Sin video, el diagrama va primero. Un solo elemento = sin tira de miniaturas.
+type Slide = { kind: 'video' | 'youtube' | 'image' | 'flow' | 'arch'; caption: string; [k: string]: any };
+const video: Slide | null = c.cover === 'video' && c.video
+  ? { kind: 'video', caption: c.video.label, poster: c.video.poster, webm: c.video.webm, mp4: c.video.mp4 }
+  : null;
+const youtube: Slide | null = c.youtube ? { kind: 'youtube', caption: c.youtube.label, id: c.youtube.id, poster: c.youtube.poster } : null;
+const images: Slide[] = (c.gallery ?? []).map((g: any) => ({ kind: 'image', caption: g.caption, src: g.src, w: g.w, h: g.h, paper: g.paper }));
+// El flujo simple siempre va; el esquema técnico de arquitectura solo si no hay video (para ir directo a lo importante)
+const diagram: Slide | null = c.flow ? { kind: 'flow', caption: t.caseHowItWorks } : c.arch && !video ? { kind: 'arch', caption: t.caseStack } : null;
+const firstSentence = (x: string) => x.split(/(?<=[.!?])\s/)[0];
+const hasLinks = !!(c.links.demo || c.links.repo || c.youtube);
+const slides: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []), ...(video ? [] : diagram ? [diagram] : []), ...images, ...(video && diagram ? [diagram] : [])];
+---
+<dialog class="case-modal" id={`case-${c.slug}`} aria-labelledby={`case-title-${c.slug}`} style={`--case:${c.color}`}>
+  <header class="cm-head">
+    <p class="cm-kind"><PixelIcon name={c.icon} size={16} /> {c.kind}</p>
+    <form method="dialog"><button class="cm-close" aria-label={t.close}>✕</button></form>
+  </header>
+
+  <div class:list={['cm-body', { 'no-media': slides.length === 0 }]}>
+    {slides.length > 0 && (
+      <div class="cm-media" data-gallery>
+        <div class="cm-stage">
+          {slides.map((sl, i) => (
+            <div class="cm-slide" data-caption={sl.caption} data-yt={sl.kind === 'youtube' ? sl.id : undefined} hidden={i !== 0}>
+              {sl.kind === 'video' && (
+                <video data-autoplay controls controlsList="nodownload" muted loop playsinline preload="none" width="1280" height="720" poster={sl.poster} aria-label={sl.caption}>
+                  <source src={sl.webm} type="video/webm" />
+                  <source src={sl.mp4} type="video/mp4" />
+                </video>
+              )}
+              {sl.kind === 'youtube' && (
+                <button class="cm-yt" type="button" data-yt-play={sl.id} data-title={sl.caption} aria-label={`${t.playVideo}: ${sl.caption}`}>
+                  <img src={sl.poster} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+                  <span class="cm-yt-btn" aria-hidden="true">▶</span>
+                </button>
+              )}
+              {sl.kind === 'image' && (
+                <img class:list={{ paper: sl.paper }} src={sl.src} alt={sl.caption} width={sl.w} height={sl.h} loading="lazy" decoding="async" />
+              )}
+              {sl.kind === 'flow' && (
+                <ol class="cm-flow">{c.flow.map((x: string) => <li>{x}</li>)}</ol>
+              )}
+              {sl.kind === 'arch' && (
+                <ol class="cm-arch">
+                  {c.arch.map((row: any) => (
+                    <li><span class="cm-layer">{row.layer}</span><span class="cm-items">{row.items.join(' · ')}</span></li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          ))}
+          {slides.length > 1 && (
+            <>
+              <button class="cm-nav prev" type="button" data-dir="-1" aria-label={t.prev}>‹</button>
+              <button class="cm-nav next" type="button" data-dir="1" aria-label={t.next}>›</button>
+            </>
+          )}
+        </div>
+        <p class="cm-caption" aria-live="polite">{slides[0].caption}</p>
+        {slides.length > 1 && (
+          <ul class="cm-strip">
+            {slides.map((sl, i) => (
+              <li>
+                <button class="cm-th" type="button" data-go={i} aria-label={sl.caption} aria-current={i === 0 ? 'true' : undefined}>
+                  {sl.kind === 'video' && <><img src={sl.poster} alt="" loading="lazy" decoding="async" /><span class="cm-play" aria-hidden="true">▶</span></>}
+                  {sl.kind === 'youtube' && <><img src={sl.poster} alt="" loading="lazy" decoding="async" /><span class="cm-play" aria-hidden="true">▶</span></>}
+                  {sl.kind === 'image' && <img src={sl.src} alt="" loading="lazy" decoding="async" />}
+                  {(sl.kind === 'flow' || sl.kind === 'arch') && <span class="cm-th-ico"><PixelIcon name="code" size={20} /></span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div class="cm-foot">
+        <ul class="tags">{c.tags.slice(0, 6).map((tg: string) => <li class="tag">{tg}</li>)}</ul>
+
+        {hasLinks && (
+          <div class="cm-actions">
+            {c.links.demo && <a class="btn small" href={c.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}<span class="sr-only"> {t.newTab}</span></a>}
+            {c.links.repo && <a class="btn small alt" href={c.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}<span class="sr-only"> {t.newTab}</span></a>}
+          {c.youtube && <a class="btn small alt" href={c.youtube.url} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.watchYoutube}<span class="sr-only"> {t.newTab}</span></a>}
+          </div>
+        )}
+        </div>
+      </div>
+    )}
+
+    <div class="cm-text">
+      <h3 id={`case-title-${c.slug}`}>{c.title}</h3>
+      <p class="cm-sub">{c.subtitle}</p>
+
+      {c.metrics && (
+        <ul class="cm-metrics">{c.metrics.slice(0, 3).map(([v, l]: [string, string]) => <li><strong>{v}</strong><span>{l}</span></li>)}</ul>
+      )}
+
+      <h4>{c.featuresTitle}</h4>
+      <ul class="cm-list">{c.features.slice(0, 4).map((f: string) => <li>{firstSentence(f)}</li>)}</ul>
+
+      {(c.note || c.galleryNote) && <p class="cm-note">{c.note ?? c.galleryNote}</p>}
+
+      {slides.length === 0 && (
+        <>
+      <ul class="tags">{c.tags.slice(0, 6).map((tg: string) => <li class="tag">{tg}</li>)}</ul>
+
+      {hasLinks && (
+        <div class="cm-actions">
+          {c.links.demo && <a class="btn small" href={c.links.demo} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.demo}<span class="sr-only"> {t.newTab}</span></a>}
+          {c.links.repo && <a class="btn small alt" href={c.links.repo} target="_blank" rel="noopener"><PixelIcon name="github" /> {t.repo}<span class="sr-only"> {t.newTab}</span></a>}
+          {c.youtube && <a class="btn small alt" href={c.youtube.url} target="_blank" rel="noopener"><PixelIcon name="play" /> {t.watchYoutube}<span class="sr-only"> {t.newTab}</span></a>}
+        </div>
+      )}
+        </>
+      )}
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .case-modal {
+    width: min(1040px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; margin: auto;
+    background: var(--surface); color: var(--text);
+    border: var(--px) solid var(--border); border-top: var(--px) solid var(--case);
+    box-shadow: 6px 6px 0 color-mix(in srgb, var(--c-ink) 55%, transparent);
+    overflow: hidden;
+  }
+  .case-modal[open] { display: flex; flex-direction: column; animation: cm-in 0.2s steps(4); }
+  .case-modal::backdrop { background: rgba(10, 12, 24, 0.78); }
+  @keyframes cm-in { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .case-modal[open] { animation: none; } }
+
+  .cm-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding: 0.6rem var(--s-3); background: var(--c-ink); color: var(--c-white); }
+  .cm-kind { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; font-size: var(--fs-meta); font-weight: 700; color: color-mix(in srgb, var(--case) 55%, #fff); }
+  .cm-head form { margin: 0; }
+  .cm-close { width: 36px; height: 36px; font: inherit; font-size: 1rem; cursor: pointer; color: var(--c-white); background: transparent; border: 2px solid var(--c-slate); }
+  .cm-close:hover, .cm-close:focus-visible { border-color: var(--amber); color: var(--amber); outline: none; }
+
+  .cm-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--s-3); padding: var(--s-3); overflow-y: auto; align-items: start; }
+  .cm-body.no-media { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
+  /* en pantallas angostas: galería, luego el texto y al final etiquetas y botones */
+  @media (max-width: 800px) {
+    .cm-body { grid-template-columns: minmax(0, 1fr); }
+    .cm-media { display: contents; }
+    .cm-stage, .cm-caption, .cm-strip { order: 1; }
+    .cm-text { order: 2; }
+    .cm-foot { order: 3; margin-top: 0; }
+    .cm-caption { margin-top: -6px; }
+  }
+
+  /* Galería: escenario 16:9 fijo (no salta al cambiar) + tira de miniaturas */
+  .cm-media { display: grid; gap: 6px; min-width: 0; }
+  /* en pantallas bajas el escenario se achica para que el modal quepa sin recortar texto */
+  @media (min-width: 801px) { .cm-stage { width: min(100%, calc((100dvh - 410px) * 16 / 9)); } }
+  .cm-stage { position: relative; aspect-ratio: 16 / 9; background: #0c0e1f; border: 2px solid var(--border); overflow: hidden; }
+  .cm-slide { position: absolute; inset: 0; display: grid; }
+  .cm-slide[hidden] { display: none; }
+  .cm-slide video, .cm-slide img { display: block; width: 100%; height: 100%; object-fit: contain; background: #0c0e1f; }
+  .cm-slide img.paper { background: #fff; }
+  .cm-slide :global(iframe) { display: block; width: 100%; height: 100%; border: 0; background: #000; }
+  .cm-yt { position: relative; display: block; width: 100%; height: 100%; padding: 0; cursor: pointer; background: #0c0e1f; border: 0; }
+  .cm-yt[hidden] { display: none; }
+  .cm-yt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cm-yt-btn { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 72px; height: 52px; font-size: 1.4rem; color: #fff; background: #d9382c; border: 3px solid #fff; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5); }
+  .cm-yt:hover .cm-yt-btn, .cm-yt:focus-visible .cm-yt-btn { background: #f04a3d; }
+  .cm-yt:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
+  .cm-nav { position: absolute; top: 50%; translate: 0 -50%; width: 32px; height: 44px; padding: 0 0 4px; font: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--c-white); background: rgba(12, 14, 31, 0.7); border: 2px solid var(--c-slate); }
+  .cm-nav.prev { left: 6px; } .cm-nav.next { right: 6px; }
+  .cm-nav:hover, .cm-nav:focus-visible { border-color: var(--amber); color: var(--amber); outline: none; }
+  .cm-caption { margin: 0; min-height: 1.4em; font-size: var(--fs-chip); line-height: 1.4; color: var(--text-muted); } /* el texto se lee completo (puede ocupar 2 líneas) */
+  .cm-strip { list-style: none; margin: 0; padding: 2px 0 6px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+  .cm-strip li { flex: none; }
+  .cm-th { position: relative; display: grid; place-items: center; width: 104px; height: 58px; padding: 0; overflow: hidden; cursor: pointer; background: #0c0e1f; color: var(--c-white); border: 2px solid var(--border); opacity: 0.7; }
+  .cm-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cm-th:hover { opacity: 1; }
+  .cm-th[aria-current='true'] { opacity: 1; border-color: var(--accent); }
+  .cm-th:focus-visible { opacity: 1; outline: 2px solid var(--amber); outline-offset: 1px; }
+  .cm-play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.9rem; color: var(--c-white); background: rgba(12, 14, 31, 0.35); text-shadow: 0 0 4px #000; }
+  .cm-th-ico { display: grid; place-items: center; color: var(--case); }
+
+  /* Diagramas dentro del escenario */
+  .cm-flow, .cm-arch { list-style: none; margin: 0; padding: var(--s-2) 52px; overflow: auto; align-content: center; } /* 52px: deja libres las flechas */
+  .cm-flow { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; }
+  .cm-arch { display: grid; gap: 8px; }
+  /* el escenario siempre es oscuro: los diagramas usan colores claros en día y en noche */
+  .cm-flow li { font-size: var(--fs-meta); font-weight: 600; padding: 0.3rem 0.6rem; color: #fff; background: #1e2340; border: 2px solid #3a4270; }
+  .cm-flow li:not(:last-child)::after { content: ' →'; color: color-mix(in srgb, var(--case) 55%, #fff); }
+  .cm-arch li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--s-1); align-items: baseline; font-size: var(--fs-meta); }
+  .cm-layer { font-weight: 800; color: color-mix(in srgb, var(--case) 55%, #fff); }
+  .cm-items { color: #c9d1e8; }
+
+  .cm-foot { display: grid; gap: var(--s-2); margin-top: var(--s-1); }
+  .cm-foot > * { margin: 0; }
+  .cm-text { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
+  .cm-text > * { margin: 0; }
+  .cm-text h3 { font-family: var(--font-body); font-weight: 800; font-size: 1.3rem; line-height: 1.25; color: var(--text); }
+  .cm-sub { color: var(--text-muted); line-height: 1.5; }
+  .cm-text h4 { font-family: var(--font-body); font-size: var(--fs-meta); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-top: var(--s-1); }
+  .cm-list { padding-left: 1.1rem; display: grid; gap: 6px; font-size: 0.875rem; line-height: 1.45; }
+  .cm-list li::marker { content: '▸ '; color: var(--case); }
+  .cm-metrics { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
+  .cm-metrics li { display: grid; gap: 2px; padding: 8px 10px; background: var(--surface-2); border-top: 4px solid var(--success); }
+  .cm-metrics strong { font-family: var(--font-title); font-size: 0.8125rem; color: var(--success); white-space: nowrap; }
+  .cm-metrics span { font-size: var(--fs-chip); line-height: 1.35; color: var(--text-muted); }
+  .cm-note { font-size: var(--fs-chip); color: var(--text-muted); }
+  .cm-text .tags { margin: 0; }
+  .cm-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+</style>

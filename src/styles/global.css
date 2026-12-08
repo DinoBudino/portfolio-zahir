@@ -195,6 +195,7 @@ h3 { font-size: var(--fs-pixel-h3); }
 :root:not([data-mode='recruiter']) .recruiter-only { display: none !important; }
 
 /* ---------- Secciones y bordes escalonados ---------- */
+html { scrollbar-gutter: stable; } /* la página no se mueve al abrir una ventana */
 section { position: relative; padding-block: var(--s-7); }
 .band { background: var(--bg-alt); }
 .band::before, .band::after {
@@ -205,7 +206,7 @@ section { position: relative; padding-block: var(--s-7); }
 }
 .band::before { top: -15px; }
 .band::after { bottom: -15px; transform: scaleY(-1); }
-:root[data-mode='recruiter'] .band::before, :root[data-mode='recruiter'] .band::after { display: none; }
+.band::before, .band::after { display: none; } /* bordes lisos: menos ruido visual */
 
 /* Título de sección tipo cinta */
 .section-title { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-5); flex-wrap: wrap; }

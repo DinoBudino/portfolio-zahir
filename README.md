@@ -1,22 +1,20 @@
 # Portafolio de Zahir Aredo
 
-Portafolio personal en pixel art de Zahir Mauricio Aredo Vejarano, Backend Developer (.NET y Java) y Team Leader (Trujillo, Perú). Está disponible en español (`/`) y en inglés (`/en/`).
+Portafolio personal de Zahir Mauricio Aredo Vejarano, Desarrollador Full Stack (Trujillo, Perú). Está disponible en español (`/`) y en inglés (`/en/`).
 
-Es un sitio estático hecho con [Astro](https://astro.build). No usa frameworks de interfaz ni librerías de animación: todas las ilustraciones son SVG generados a partir de cuadrículas de texto, y las animaciones usan solo CSS.
+Es un sitio estático hecho con [Astro](https://astro.build), sin frameworks de interfaz ni librerías de animación.
 
-## Características
+## Estructura del sitio
 
-- **Modo TRABAJO / PROYECTOS:** el interruptor de la portada cambia entre día y noche y cambia la escena. De día, el chibi está frente a la clínica; de noche, programa en una cabaña con chimenea. También reordena las secciones: de noche, Proyectos va antes que Experiencia. Por defecto se abre de noche, más cómoda para la vista; si el visitante cambia de modo, se recuerda.
-- **Páginas de proyecto:** cada proyecto tiene su página completa en `/proyectos/<slug>/` (y `/en/proyectos/<slug>/`): resumen, qué se construyó, resultados, galería con visor de imágenes, tecnologías y enlaces a los demás proyectos. Incluye un caso profesional del backend en Intellicare con un esquema del stack.
-- **Vista resumida:** un resumen de 30 segundos para reclutadores, con diseño sobrio y sin escenas.
-- **Bilingüe:** el selector ES | EN abre la otra versión en la sección que se está viendo.
-- **Escenas por sección ("biomas"):** el pasillo de clínica con el chibi caminando a Radiología, el espacio, el taller y el campamento.
-- **Detalles:** pantalla de carga tipo terminal con el pingüino de Linux (una vez por visita), música chiptune original sintetizada en el navegador (suena tras la primera interacción y se puede silenciar), efecto CRT opcional, sonidos 8-bit al interactuar, frases del chibi al hacer clic y un visor de certificados.
-- **Accesibilidad y rendimiento:**
-  - Respeta `prefers-reduced-motion` y pausa las animaciones que no están en pantalla.
-  - El orden del DOM coincide con el orden visual.
-  - Las imágenes llevan textos alternativos traducidos.
-  - El video solo se descarga cuando está a la vista.
+- **Página única (`/` y `/en/`):** diseño pixel art con día/noche, música, escenas y pantalla de carga. Secciones: portada, sobre mí, experiencia, hackatones, tesis, startups universitarias y habilidades y logros. Hay una "Vista resumida" para reclutadores. Componente: `src/components/Portfolio.astro`.
+- **Proyectos en ventanas (modales):** el botón "Ver detalle" de cada tarjeta abre un `<dialog>` con una galería tipo tienda (el video primero, luego las capturas y los diagramas; se elige con las miniaturas, las flechas o el teclado), métricas, tecnologías y enlaces. No hay páginas aparte. Un proyecto se puede enlazar con `/#caso-<slug>` (por ejemplo `/#caso-nawi`). Componente: `src/components/CaseModal.astro`.
+- **Contenido:** todo sale de `src/data/cv.json` (español) y `src/data/cv.en.json` (inglés). Los campos `*Todo` son pendientes y no se muestran.
+- **Video:** un proyecto o caso con `video: { webm, mp4, poster, label }` muestra un video en bucle (se reproduce al entrar en pantalla). Los proyectos con `hackathon: true` van en Hackatones; el resto, en Startups.
+- **Video de YouTube:** un caso con `youtube: { id, url, poster, label }` añade el video como segunda opción de la galería (justo después del video propio). Se muestra una miniatura local (`poster`) y el reproductor de YouTube (`youtube-nocookie.com`) se carga solo al hacer clic, así que no se descarga nada de YouTube antes. Cosmic Mail usa el video promocional del equipo.
+- **Foto:** guarda tu foto como `public/media/zahir.webp` (recomendado 560×672 px). Si existe, aparece en "Sobre mí" y en la vista resumida; si no, se usa el chibi.
+- **Contacto:** no hay sección aparte. El botón "Escríbeme" de la portada abre WhatsApp con un mensaje inicial, junto a íconos de correo, LinkedIn y GitHub; el pie repite WhatsApp y el correo. El número sale de `basics.whatsapp` (solo dígitos, con código de país) y `basics.phone` (formato visible) en los JSON; el mensaje está en `waMessage` de `src/i18n/ui.ts`.
+- **Portada:** solo muestra el rol (`hero.day.kicker`/`hero.night.kicker`) y dos datos (`hero.tiles`). El botón de CRT está en el pie.
+- **CV:** el botón "Descargar CV" aparece solo si existe `public/cv/CV-Zahir-Aredo.pdf`.
 
 ## Requisitos
 
@@ -48,20 +46,17 @@ Cada push a `main` se despliega automáticamente.
 src/
 ├── pages/
 │   ├── index.astro          # versión en español (/)
-│   ├── proyectos/[slug].astro  # páginas de proyecto en español
-│   └── en/                  # versión en inglés (/en/ y /en/proyectos/<slug>/)
+│   └── en/index.astro       # versión en inglés (/en/)
 ├── components/
-│   ├── Portfolio.astro      # la página completa; recibe el idioma de Astro.currentLocale
-│   ├── ProjectPage.astro    # página completa de un proyecto (datos en cv.json → cases)
+│   ├── Portfolio.astro      # la página principal; recibe el idioma de Astro.currentLocale
+│   ├── CaseModal.astro      # ventana de detalle de un proyecto (datos en cv.json → cases)
 │   ├── HeroScene.astro      # paisaje de la portada (cielo, montañas, ciudad, estrellas)
 │   ├── HeroStage.astro      # escena de día: clínica + chibi
 │   ├── DeskScene.astro      # escena de noche: cabaña con el chibi programando
 │   ├── HeroPlants.astro     # plantitas sobre el césped
-│   ├── Biome.astro          # fondo decorativo de cada sección
 │   ├── PixelSprite.astro    # el chibi (desde data/sprite.json)
 │   ├── PixelProp.astro      # utilería: café, pingüino, patito, laptop, disquete
 │   ├── PixelIcon.astro      # íconos pixel 8×8
-│   └── ProjectArt.astro     # ilustraciones de proyectos sin captura
 ├── data/
 │   ├── cv.json              # contenido en español
 │   ├── cv.en.json           # contenido en inglés
@@ -79,11 +74,11 @@ public/
 
 ## Editar el contenido
 
-- **Textos del CV:** experiencia, proyectos, logros, habilidades, tesis y titular de la portada están en `src/data/cv.json` (español) y `src/data/cv.en.json` (inglés). Las dos tienen la misma estructura, así que un cambio en una debe repetirse en la otra.
+- **Textos del CV:** experiencia (`work[].win` es la línea resumen), proyectos, logros, habilidades (`skillsCompact`), tesis y titular de la portada están en `src/data/cv.json` (español) y `src/data/cv.en.json` (inglés). Las dos tienen la misma estructura, así que un cambio en una debe repetirse en la otra.
 - **Textos de la interfaz:** botones, títulos de sección, etiquetas para lectores de pantalla y nombres de meses están en `src/i18n/ui.ts`.
 - **El chibi:** se dibuja desde `src/data/sprite.json`, donde cada carácter es un píxel y la paleta define los colores. Las escenas toman de `meta` las posiciones de manos, ojos y hombros, así que se adaptan si cambia el sprite.
 - **Colores:** los tokens están en `src/styles/global.css`, con un bloque para el día y otro para la noche. El color de acción (coral) es `--amber`.
-- **Páginas de proyecto:** el contenido está en `cases` dentro de los JSON. Las imágenes de la galería van en `public/media/projects/<slug>/` (WebP, 1280 px de ancho) y se listan en `gallery`.
+- **Detalle de proyecto (modal):** el contenido está en `cases` dentro de los JSON. Las imágenes de la galería van en `public/media/projects/<slug>/` (WebP, 1280 px de ancho) y se listan en `gallery`.
 - **Certificados e imágenes:** van en `public/certs/` o `public/media/`, en WebP, y se enlazan desde `achievements[].image` en los JSON.
 
 ## Pendientes
@@ -91,12 +86,11 @@ public/
 Los datos que faltan están marcados con `TODO` en `src/data/cv.json`:
 
 - [ ] Copiar el CV en PDF a `public/cv/CV-Zahir-Aredo.pdf`. El botón "Descargar CV" aparece solo cuando el archivo existe.
-- [ ] Confirmar los niveles de las habilidades principales.
+- [ ] Resultado de Ñawi en CAJATHON 2026 y qué partes desarrollaste (`resultTodo`, `contributionTodo`).
 - [ ] Añadir métricas de Intellicare y de PLENAMENTE.
-- [ ] Reemplazar las ilustraciones de los proyectos de startup por capturas reales (también para sus páginas de proyecto).
-- [ ] Añadir capturas de la interfaz web de ITEL.
+- [ ] Añadir capturas reales a los proyectos de startup.
 - [ ] Detallar qué partes de Cosmic Mail desarrollaste dentro del equipo.
-- [ ] Añadir una foto personal, si quieres mostrarla.
+- [ ] Guardar tu foto en `public/media/zahir.webp`.
 
 ## Créditos
 

@@ -1,7 +1,7 @@
 ---
 /**
  * Plantitas pixel sobre el césped de la portada (matas, brotes y flores).
- * Van delante del contenido para que crezcan al pie de la tarjeta y de la escena; no capturan clics.
+ * Van detrás de la tarjeta y de la escena (nunca tapan el contenido) y asoman por los huecos del césped; no capturan clics.
  */
 import { gridToPaths } from '../lib/pixels';
 
@@ -37,7 +37,7 @@ const plants = seq.map((name, i) => ({ left: (i * 100) / seq.length + ((i * 37) 
 
 <style>
   .plants {
-    position: absolute; left: 0; right: 0; bottom: 48px; height: 0; z-index: 2; pointer-events: none;
+    position: absolute; left: 0; right: 0; bottom: 48px; height: 0; z-index: 0; pointer-events: none;
     --plant-1: #3fae5a; --plant-2: #2a7d45; --plant-line: #1a4a34;
   }
   :global(:root[data-theme='dark']) .plants { --plant-1: #2f8a6a; --plant-2: #236660; --plant-line: #0f2a2c; }
