@@ -2,8 +2,8 @@
   "basics": {
     "name": "Zahir Aredo",
     "fullName": "Zahir Mauricio Aredo Vejarano",
-    "label": "Team Leader and Software Engineer",
-    "tagline": "I build custom systems, APIs and web applications: backend in .NET, Java and Python, and interfaces in React and Angular.",
+    "label": "Full Stack Developer · Custom Software",
+    "tagline": "Remote full stack developer: custom systems with backend in .NET, Java and Python and interfaces in React and Angular.",
     "location": "Trujillo, Peru",
     "email": "zaredov1@gmail.com",
     "phone": "+51 986 412 345",
@@ -21,8 +21,7 @@
     ],
     "cv": "/cv/CV-Zahir-Aredo.pdf",
     "about": {
-      "p1": "I am a full stack software engineer, a graduate in Computer and Systems Engineering. My strength is the backend: C# and ASP.NET, Java with Spring Boot and Python with FastAPI, with interfaces in React and Angular and deployments on Azure. I have also worked as a Scrum Master, assigning tasks to a team of 4.",
-      "p2": "I care about systems where software helps real people: at Intellicare Perú I build HIS and RIS modules used by clinics and radiology centers, and my thesis, ITEL, is a tool that helps detect whether a child might have Specific Language Impairment."
+      "p1": "I build custom solutions with maintainable code, applying SOLID principles. Outside work I keep learning: I take part in hackathons and build side projects."
     },
     "cvEn": "/cv/CV-Zahir-Aredo-EN.pdf"
   },
@@ -34,9 +33,10 @@
       "end": null,
       "location": "Trujillo, Peru",
       "highlights": [
-        "Scrum Master of a team of 4: tracking, Daily Scrum and code review.",
-        "I led the planning of an analytics project for DPI del Perú.",
-        "I keep developing HIS and RIS modules and integrations with a private hospital."
+        "Scrum Master of a team of 4 (3 reporting to me): I organize the weekly work, follow up and review code.",
+        "Led the planning of a data analysis project for DPI del Perú.",
+        "Integration with an external platform (automatic order sending) and a control panel to handle sending failures.",
+        "Fixes to billing files sent to insurers and a review of every report in the system, with standardized downloads."
       ],
       "tags": [
         "C#",
@@ -44,7 +44,7 @@
         "Azure"
       ],
       "win": {
-        "label": "Scrum Master and task assignment in a team of 4, with development of HIS modules and integrations."
+        "label": "I coordinate a team of 4 (3 reporting to me) and keep building billing, integrations and reports for a clinical system."
       },
       "case": "intellicare",
       "systems": "HIS, RIS, HL7 integrations, PACS and Azure"
@@ -56,9 +56,11 @@
       "end": "2026-04",
       "location": "Trujillo, Peru",
       "highlights": [
-        "Backend of HIS and RIS modules in C#, ASP.NET MVC and SQL Server, plus their web layer.",
-        "Integrations with REST APIs, HL7 and PACS platforms.",
-        "Deployments and operation on Azure: App Service, Azure SQL and Blob Storage."
+        "Internal workings of the medical record and radiology modules, and their web screens.",
+        "Study prices per insurer (bulk creation and copy), authorizations and patient diagnosis, cash desk and appointments with agreements.",
+        "Production and productivity reports with charts, payment settlements and collections.",
+        "Connection to medical imaging platforms and to other systems.",
+        "Putting the system online and keeping it running in the Microsoft cloud (Azure)."
       ],
       "tags": [
         "C#",
@@ -69,7 +71,7 @@
         "Azure"
       ],
       "win": {
-        "label": "HIS and RIS modules in .NET, HL7 integrations with PACS platforms and Azure deployments."
+        "label": "Medical record and radiology modules: prices per insurer, cash desk, appointments and reports; plus connections to medical imaging platforms and putting the system online in the cloud."
       },
       "systems": "HIS, RIS, HL7 integrations, PACS and Azure"
     },
@@ -80,9 +82,9 @@
       "end": "2025-01",
       "location": "Trujillo, Peru",
       "highlights": [
-        "REST API in Java and Spring Boot and Angular interfaces, in a Scrum team.",
-        "Redis cache to improve API performance.",
-        "Infrastructure setup with Docker."
+        "Internal part of the system and its screens, in a team using Scrum.",
+        "Speed improvement: the most requested data is kept in memory.",
+        "Environment setup so the system runs the same on any computer."
       ],
       "tags": [
         "Java",
@@ -92,7 +94,7 @@
         "Redis"
       ],
       "win": {
-        "label": "REST API in Java and Spring Boot, Angular interfaces and Redis caching."
+        "label": "Management system for a therapy center: the internal part that processes the information, its screens and speed improvements."
       },
       "case": "plenamente",
       "systems": "Management system for a therapy center"
@@ -267,7 +269,7 @@
       "area": "Computer and Systems Engineering",
       "start": "2021-04",
       "end": "2026-07",
-      "status": "Graduate · Bachelor’s degree and professional title in progress",
+      "status": "Graduate · Thesis approved · Bachelor’s degree and professional title in progress",
       "thesis": "Thesis: ITEL, identifying SLI from voice with deep learning"
     }
   ],
@@ -284,13 +286,25 @@
     }
   ],
   "hero": {
-    "headline": "I build and coordinate the development of systems for clinics and hospitals: medical records, HL7 integrations and medical imaging.",
-    "credentials": [
-      "Digital health: medical records, radiology, HL7 and PACS",
-      "Global nominee at NASA Space Apps 2026",
-      "Voice AI research (HuBERT)"
-    ],
-    "role": "Team Leader and Software Engineer in digital health"
+    "headline": "Today I build systems for clinics and hospitals at Intellicare Perú and lead 3 engineers.",
+    "role": "Full Stack Developer",
+    "subtitle": "Custom software, from the database to the interface.",
+    "stack": "C# · .NET · Java · Python · React · Angular",
+    "achievement": "★ NASA Space Apps 2026 global nominee",
+    "figures": [
+      {
+        "value": "167",
+        "label": "tasks completed on the production system"
+      },
+      {
+        "value": "15+",
+        "label": "reports improved and standardized"
+      },
+      {
+        "value": "3",
+        "label": "engineers on my team"
+      }
+    ]
   },
   "thesis": {
     "name": "ITEL",
@@ -442,15 +456,42 @@
       },
       "metricsNote": "10-fold cross-validation, never repeating a child between training and testing, on 2,975 recordings from 98 Czech children (54 with SLI and 44 without). English is evaluated separately, with 48 children.",
       "shortName": "ITEL",
-      "context": "UPAO thesis 2026",
+      "context": "Approved thesis · UPAO 2026",
       "roleShort": "Research and ML backend.",
       "keyResult": "AUC 0.97 in cross-validation on 98 children (research support, not a diagnosis)",
       "problem": "Detect whether a child might have Specific Language Impairment (SLI) from their voice.",
       "participation": "Thesis: research, HuBERT + BiLSTM model and ML backend.",
       "functions": [
-        "Analyzes several recordings and gives one result",
-        "Shows analysis progress in real time",
-        "Same result in tests and in the app"
+        "One result per child, from several recordings",
+        "Shows progress while analyzing the audio",
+        "No children's data included in the app"
+      ],
+      "techFeatures": [
+        {
+          "t": "Many recordings, one result",
+          "d": "Analyzes a child's recordings and returns a single prediction.",
+          "i": "wave"
+        },
+        {
+          "t": "Live progress",
+          "d": "Shows progress while the audio is analyzed.",
+          "i": "hourglass"
+        },
+        {
+          "t": "Same result everywhere",
+          "d": "Research tests and the app give the same result.",
+          "i": "check"
+        },
+        {
+          "t": "Children's privacy",
+          "d": "No children's data is included in the app.",
+          "i": "lock"
+        },
+        {
+          "t": "Controlled models",
+          "d": "Only models promoted in the registry can be deployed.",
+          "i": "shield"
+        }
       ],
       "result": "AUC 0.97 in cross-validation (98 children)",
       "method": [
@@ -603,11 +644,43 @@
       "keyResult": "Global nominee at NASA Space Apps 2026",
       "tagline": "A browser game to explore the Moon and Mars.",
       "problem": "Telling the story of NASA's exploration robots in a playable way.",
-      "participation": "Mars exploration, tutorial, album, audio, 3D models and deployment.",
+      "participation": "Developer: Mars exploration, tutorial, album, audio, 3D models and deployment.",
       "functions": [
-        "3D exploration of Mars",
-        "Guided tutorial with PIP",
-        "Album, audio and Blender 3D models"
+        "Explore the Moon and Mars in 3D",
+        "Scan real NASA spacecraft",
+        "Each explorer tells their story"
+      ],
+      "techFeatures": [
+        {
+          "t": "The Moon and Mars in 3D",
+          "d": "Explore both worlds in the browser, nothing to install.",
+          "i": "cube"
+        },
+        {
+          "t": "Real spacecraft",
+          "d": "Scan Surveyor 3, Apollo 11, Viking, Spirit and Opportunity.",
+          "i": "rocket"
+        },
+        {
+          "t": "NASA data",
+          "d": "See data and images from real missions.",
+          "i": "globe"
+        },
+        {
+          "t": "Explorers' stories",
+          "d": "Each robot tells its story, written with NASA material.",
+          "i": "scroll"
+        },
+        {
+          "t": "Tutorial with PIP",
+          "d": "A companion robot guides you through the game.",
+          "i": "chat"
+        },
+        {
+          "t": "Album, audio and custom models",
+          "d": "Recovered memories in an album; audio and 3D made by the team.",
+          "i": "star"
+        }
       ],
       "result": "Global nominee at NASA Space Apps 2026"
     },
@@ -782,6 +855,38 @@
         "Zone card with suggested sales actions",
         "AI assistant that explains and acts on the map"
       ],
+      "techFeatures": [
+        {
+          "t": "Prioritized map",
+          "d": "Ranks Trujillo zones from highest to lowest potential.",
+          "i": "map"
+        },
+        {
+          "t": "Zone sheet",
+          "d": "Clients to win, estimated margin and suggested actions.",
+          "i": "doc"
+        },
+        {
+          "t": "AI assistant",
+          "d": "Explains why a zone is good and acts on the map.",
+          "i": "chat"
+        },
+        {
+          "t": "Weekly visit plan",
+          "d": "Built around the advisors available.",
+          "i": "briefcase"
+        },
+        {
+          "t": "Per-zone explanation",
+          "d": "SHAP shows which factors drive the potential.",
+          "i": "chart"
+        },
+        {
+          "t": "City in hexagons",
+          "d": "Trujillo is split into H3 cells with their estimated potential.",
+          "i": "globe"
+        }
+      ],
       "result": "367 zones in Trujillo evaluated",
       "resultNote": "Signals based on public and synthetic data; they do not imply payment capacity or credit eligibility.",
       "techStack": [
@@ -882,11 +987,73 @@
       "shortName": "Intellicare Perú",
       "context": "Professional case",
       "problem": "Clinics and radiology centers need reliable systems to manage patients and medical images.",
-      "participation": "Backend of HIS and RIS modules and integrations; I lead a team of 4.",
+      "participation": "HIS and RIS backend and HL7 integrations; I lead 3 engineers.",
       "functions": [
         "HIS and RIS modules in C# and .NET",
-        "HL7 and PACS integrations via REST APIs",
-        "Optimized SQL queries and Azure deployments"
+        "PACS and hospital integrations via REST and HL7",
+        "Scheduling in one modal and Excel bulk upload"
+      ],
+      "techFeatures": [
+        {
+          "t": "Invoices and credit notes",
+          "d": "Issuing, voiding and re-issuing invoices and credit notes, including ones grouped by agreement.",
+          "i": "doc"
+        },
+        {
+          "t": "Submissions to insurers",
+          "d": "Billing files sent to each insurer, fixed so they are accepted without errors.",
+          "i": "code"
+        },
+        {
+          "t": "15+ reports",
+          "d": "Production, productivity, pending payments and appointments, with charts and Excel download.",
+          "i": "chart"
+        },
+        {
+          "t": "Cash desk and payments",
+          "d": "Cash and transfer payments, payment settlements and tracking of what was collected.",
+          "i": "coin"
+        },
+        {
+          "t": "Prices per insurer",
+          "d": "Each study's price by insurer: create them in bulk, copy them and search them.",
+          "i": "briefcase"
+        },
+        {
+          "t": "Appointments and orders",
+          "d": "Scheduling patients with agreements, changes and cancellations, calendar and studies assigned to each machine.",
+          "i": "hourglass"
+        },
+        {
+          "t": "Study tracking",
+          "d": "See which stage each study is in: scheduled, performed, not performed or released.",
+          "i": "cross"
+        },
+        {
+          "t": "Authorization and diagnosis",
+          "d": "Recording the insurer's authorization and the diagnosis, required or optional per clinic.",
+          "i": "shield"
+        },
+        {
+          "t": "Connection to other systems",
+          "d": "Orders are sent automatically to the external platform when created or edited.",
+          "i": "bolt"
+        },
+        {
+          "t": "Delivery control",
+          "d": "A panel to see what failed when sending data, diagnose it and resolve many cases at once.",
+          "i": "monitor"
+        },
+        {
+          "t": "A faster system",
+          "d": "Quick searches for orders, invoices to issue, pending appointments and the calendar.",
+          "i": "db"
+        },
+        {
+          "t": "Data analysis and cloud",
+          "d": "Analysis design for the business and the system running in the cloud (Azure).",
+          "i": "cloud"
+        }
       ],
       "result": "Team Leader since May 2026"
     },
@@ -964,9 +1131,31 @@
       "problem": "A therapy center needed a system to manage its therapeutic care.",
       "participation": "Full Stack Developer: REST API and interfaces, in a Scrum team.",
       "functions": [
-        "REST API endpoints with Java and Spring Boot",
-        "Angular interfaces",
-        "Redis cache to improve performance"
+        "REST API with Java and Spring Boot",
+        "Redis cache to improve performance",
+        "Docker infrastructure within a Scrum team"
+      ],
+      "techFeatures": [
+        {
+          "t": "REST API",
+          "d": "Endpoints with Java and Spring Boot.",
+          "i": "code"
+        },
+        {
+          "t": "Angular interfaces",
+          "d": "Screens of the therapy management system.",
+          "i": "eye"
+        },
+        {
+          "t": "Redis cache",
+          "d": "Improves the application performance.",
+          "i": "bolt"
+        },
+        {
+          "t": "Docker infrastructure",
+          "d": "Set up within a Scrum team.",
+          "i": "cube"
+        }
       ]
     },
     {
@@ -1017,9 +1206,31 @@
       "problem": "Caring well for a pet means coordinating many services; the platform brings them together in one place.",
       "participation": "Software Architect: microservices, CI/CD and infrastructure as code.",
       "functions": [
-        "Microservices with Java and Spring Boot",
-        "Automatic deployment with GitHub Actions and Docker",
-        "Infrastructure as code with Terraform"
+        "Architecture in independent services",
+        "Automatic deployment: every change is tested and published",
+        "Infrastructure created as code, repeatable"
+      ],
+      "techFeatures": [
+        {
+          "t": "Microservices",
+          "d": "Independent services with Java and Spring Boot.",
+          "i": "cube"
+        },
+        {
+          "t": "Serverless patterns",
+          "d": "Part of the architecture follows serverless patterns.",
+          "i": "cloud"
+        },
+        {
+          "t": "Automatic deployment",
+          "d": "Pipelines with GitHub Actions and Docker: every change is tested and published.",
+          "i": "rocket"
+        },
+        {
+          "t": "Infrastructure as code",
+          "d": "Terraform builds everything the same way every time.",
+          "i": "term"
+        }
       ]
     },
     {
@@ -1082,9 +1293,36 @@
       "problem": "Recycling rarely gives anything back; the platform turns each piece of waste into points and rewards.",
       "participation": "Full Stack Developer: backend, points and rewards, Angular interface.",
       "functions": [
-        "Users, secure login and points",
+        "Users and secure login",
         "Points and rewards system",
-        "Angular interface, designed in Figma"
+        "Angular interface with automated tests"
+      ],
+      "techFeatures": [
+        {
+          "t": "Users and secure sign-in",
+          "d": "Registration and login with JWT.",
+          "i": "lock"
+        },
+        {
+          "t": "Points and rewards",
+          "d": "Point and reward transactions for recycling.",
+          "i": "coin"
+        },
+        {
+          "t": "Waste management",
+          "d": "A modular web platform to log recycling.",
+          "i": "leaf"
+        },
+        {
+          "t": "Angular interface",
+          "d": "Designed beforehand in Figma.",
+          "i": "eye"
+        },
+        {
+          "t": "Automated tests",
+          "d": "Raised reliability by +30 %.",
+          "i": "check"
+        }
       ],
       "result": "MVP delivered in 4 months"
     },
@@ -1110,7 +1348,7 @@
         ],
         [
           "Type",
-          "Android app + Windows and Linux program"
+          "Android app + PC program (Linux ready, Windows in user validation)"
         ]
       ],
       "cover": "video",
@@ -1124,7 +1362,7 @@
       "metrics": [
         [
           "3",
-          "platforms: Android, Windows and Linux"
+          "platforms: Android and Linux ready, Windows in validation"
         ],
         [
           "0",
@@ -1169,20 +1407,77 @@
       },
       "shortName": "Ryūmon",
       "context": "Personal project",
-      "keyResult": "3 platforms: Android, Windows and Linux",
+      "keyResult": "Linux ready · Windows in user validation",
       "problem": "Manage your PC projects from your phone, with no accounts or cloud.",
       "participation": "Creator and owner: Android app and PC program.",
       "functions": [
-        "Finds and opens your PC projects",
-        "Git from your phone: branches, push and history",
-        "Real terminal and remote AI assistants"
+        "Opens your PC projects",
+        "Git on your phone: branches, pull, push",
+        "Real terminal and AI assistants from your PC"
       ],
-      "result": "3 platforms: Android, Windows and Linux"
+      "techFeatures": [
+        {
+          "t": "Several paired PCs",
+          "d": "Your phone remembers your PCs and protects them with an unlock.",
+          "i": "lock"
+        },
+        {
+          "t": "Projects",
+          "d": "Finds your PC projects and opens them with a tap.",
+          "i": "folder"
+        },
+        {
+          "t": "Files",
+          "d": "Browse, filter and read your PC files.",
+          "i": "doc"
+        },
+        {
+          "t": "Full git",
+          "d": "Branches, fetch, pull, push, commit, stash and history.",
+          "i": "branch"
+        },
+        {
+          "t": "Real terminal",
+          "d": "Your PC's terminal, with Ctrl, Esc, Tab and arrow keys.",
+          "i": "term"
+        },
+        {
+          "t": "Database",
+          "d": "Query the tables of your database.",
+          "i": "db"
+        },
+        {
+          "t": "Project commands",
+          "d": "Run your commands and see which one is running.",
+          "i": "play"
+        },
+        {
+          "t": "AI assistants",
+          "d": "Drive assistants that code for you, like Claude Code or OpenCode.",
+          "i": "chat"
+        },
+        {
+          "t": "Virtual machines",
+          "d": "Start and control your VMs: screen and snapshots.",
+          "i": "monitor"
+        },
+        {
+          "t": "Direct, encrypted connection",
+          "d": "Over your network or with Tailscale, no accounts or cloud.",
+          "i": "shield"
+        },
+        {
+          "t": "Signed updates",
+          "d": "The PC agent only installs versions with a valid signature and SHA-256.",
+          "i": "check"
+        }
+      ],
+      "result": "Linux ready · Windows in user validation"
     }
   ],
   "star": {
     "name": "Ryūmon",
-    "context": "Personal project · Android, Windows and Linux",
+    "context": "Personal project · Android, Linux and Windows (in validation)",
     "status": "Version 0.5, in development",
     "date": "2026",
     "title": "Your dev environment, in your pocket",
@@ -1197,15 +1492,15 @@
     "metrics": [
       {
         "value": "3",
-        "label": "platforms: Android, Windows and Linux"
+        "label": "platforms · Windows in validation"
       },
       {
         "value": "0",
-        "label": "accounts or servers in between"
+        "label": "accounts or servers"
       },
       {
         "value": "Encrypted",
-        "label": "direct connection between your phone and your PC"
+        "label": "direct phone–PC connection"
       }
     ],
     "links": {
@@ -1220,8 +1515,7 @@
     },
     "chips": [
       "Personal project",
-      "Android · Windows · Linux",
-      "v0.5 in development"
+      "Android · Linux · Windows (in validation)"
     ]
   },
   "skillsMain": [
