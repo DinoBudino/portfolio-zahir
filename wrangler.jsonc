@@ -1,0 +1,9 @@
+{
+  // Despliegue en Cloudflare Workers: el sitio es estático (Astro genera la carpeta dist)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zahir-aredo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
