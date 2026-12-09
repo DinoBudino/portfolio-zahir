@@ -10,8 +10,8 @@ const existe = (ruta) => existsSync(fileURLToPath(new URL(ruta, import.meta.url)
 
 // Español en / e inglés en /en/ (Astro.currentLocale indica el idioma en cualquier componente)
 export default defineConfig({
-  // Dirección pública del sitio (sirve para la imagen al compartir). Cámbiala si usas un dominio propio.
-  site: 'https://dinobudino.zahir-mauricio.workers.dev',
+  // Dirección pública del sitio (canonical, hreflang, imagen al compartir, robots y sitemap salen de aquí). Cámbiala si usas un dominio propio.
+  site: 'https://zahir-aredo.pages.dev',
   i18n: {
     locales: ['es', 'en'],
     defaultLocale: 'es',
