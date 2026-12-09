@@ -296,16 +296,17 @@
     "achievement": "★ Nominado global NASA Space Apps 2026",
     "figures": [
       {
-        "value": "167",
-        "label": "tareas completadas en el sistema de producción"
+        "value": "{years}+ años",
+        "label": "construyendo sistemas de salud en producción"
       },
       {
         "value": "15+",
         "label": "reportes mejorados y estandarizados"
       },
       {
-        "value": "3",
-        "label": "ingenieros a mi cargo"
+        "value": "Nominado",
+        "label": "global en NASA Space Apps 2026",
+        "icon": "medal"
       }
     ]
   },
