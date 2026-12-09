@@ -63,9 +63,9 @@ const canonical = abs(lang === 'en' ? alternates.en : alternates.es);
         // Sitio siempre de noche (la vista resumida y el tema claro ya no existen)
         root.dataset.theme = 'dark';
         root.dataset.crt = get('crt') === 'on' ? 'on' : 'off';
-        // Pantalla de carga: solo la primera vez en la sesión y si no se pidió reducir el movimiento
-        var seen = !boot;
-        if (boot) try { seen = sessionStorage.getItem('booted'); sessionStorage.setItem('booted', '1'); } catch (e) {}
+        // Intro de terminal: solo la primera visita (localStorage; si no está disponible, no se muestra) y si no se pidió reducir el movimiento
+        var seen = true;
+        if (boot) try { seen = localStorage.getItem('booted'); localStorage.setItem('booted', '1'); } catch (e) { seen = true; }
         var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
         root.dataset.loader = !seen && !still ? 'on' : 'off';
       })();
