@@ -7,6 +7,12 @@
  * La lógica (abrir/cerrar animado, pestañas, galería, hash) está en Portfolio.astro, junto al resto de ventanas.
  */
 import Px16 from './Px16.astro';
+import PixelIcon from './PixelIcon.astro';
+import wallImg from '../assets/ui/laptop-wall.png';
+// íconos a color del panel (tools/ui/gen-dock-icons.cjs)
+const dockImgs = import.meta.glob('../assets/ui/dock/*.png', { eager: true }) as Record<string, { default: { src: string } }>;
+const DOCK_ART: Record<string, string> = { home: 'inicio', play: 'demo', download: 'descargar', code: 'codigo', video: 'video', gallery: 'galeria', term: 'tecnico' };
+const dockSrc = (icon: string) => dockImgs[`../assets/ui/dock/${DOCK_ART[icon]}.png`]?.default.src;
 import CaseSlide from './CaseSlide.astro';
 import Ph from './Ph.astro';
 import { GRIDS } from '../lib/sprites16';
@@ -21,11 +27,12 @@ const youtube: Slide | null = c.youtube ? { kind: 'youtube', caption: c.youtube.
 const images: Slide[] = (c.gallery ?? []).map((g: any) => ({ kind: 'image', caption: g.caption, src: g.src, w: g.w, h: g.h, paper: g.paper }));
 const media: Slide[] = [...(video ? [video] : []), ...(youtube ? [youtube] : []), ...images];
 const hasMedia = media.length > 0;
-const hasGallery = media.length > 1;
+// la galería no repite el video de YouTube: ese tiene su propia vista (Video)
+const gmedia = media.filter((m) => m.kind !== 'youtube');
+const hasGallery = gmedia.length > 1;
 const id = c.slug;
 const name: string = c.shortName ?? c.title;
 const firstSentence = (x: string) => x.split(/(?<=[.!?])\s/)[0];
-const words = (x: string) => x.trim().split(/\s+/).length;
 const result: string | undefined = c.result;
 // Dock: cada botón es una vista dentro de la laptop (nada abre un enlace desde el dock). Inicio va siempre; la acción principal (Demo o Descargar) lleva el borde en --fuego
 type Dock = { icon: string; label: string; view: string; main?: boolean };
@@ -42,35 +49,29 @@ const firstMain = dock.findIndex((d) => d.main);
 dock.forEach((d, i) => { d.main = i === firstMain; });
 const hostOf = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const preview: { src: string; alt: string } | null = c.video?.poster ? { src: c.video.poster, alt: c.video.label } : images[0] ? { src: images[0].src, alt: images[0].caption } : null;
-// Técnico: como máximo 60 palabras (stack + una frase o los pasos de cómo funciona)
-const stack: string[] = c.techStack ?? c.tags.slice(0, 8);
-let budget = 60 - words(stack.join(' '));
-const howSource: string[] = c.techText ? [c.techText] : c.flow ?? (c.arch ? c.arch.map((r: any) => `${r.layer}: ${r.items.join(', ')}`) : c.features.map((f: string) => firstSentence(f)));
-const how: string[] = [];
-for (const item of howSource) {
-  const w = words(item);
-  if (w <= budget) { how.push(item); budget -= w; }
-  else if (!how.length && budget > 6) { how.push(item.split(/\s+/).slice(0, budget).join(' ') + '…'); break; }
-  else break;
-}
-const fullRole: string | undefined = c.role;
+// Técnico: una sola vista con el stack, el problema, cómo lo resuelve y las funcionalidades importantes
+const stack: string[] = c.techStack ?? c.tags.slice(0, 9);
 // Sin multimedia: diagrama pixel compacto (hasta 4 cajas con flechas): capas de la arquitectura o, si no hay, el stack en grupos
 const chunk = (xs: string[], n: number) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 const boxes: { t: string; items: string[] }[] = c.arch
   ? c.arch.slice(0, 4).map((r: any) => ({ t: r.layer, items: r.items.slice(0, 3) }))
   : chunk(stack, 3).slice(0, 4).map((items) => ({ t: '', items }));
 const archLabel = boxes.map((b) => `${b.t} ${b.items.join(', ')}`.trim()).join(' → ');
+// la URL de clonado nunca lleva /tree/<rama>: va como https://github.com/USUARIO/REPO.git
+const cloneUrl: string = c.links?.repo ? c.links.repo.replace(/\/(tree|blob)\/.*$/, '').replace(/\/$/, '').replace(/(?<!\.git)$/, '.git') : '';
 const icon = GRIDS[c.icon] ? c.icon : null;
 ---
 <dialog class="case-modal" id={`case-${id}`} role="dialog" aria-labelledby={`case-title-${id}`} aria-modal="true" data-view="sum">
   <div class="lap">
     <div class="lap-lid">
       <div class="lap-screen">
-        <div class="cm-ui">
+        <div class="cm-ui" style={`--wall: url(${wallImg.src})`}>
+          <div class="cm-app">
           <header class="cm-head">
             {icon && <Px16 name={icon} size={32} class="cm-ic" />}
             <div class="cm-id">
               <h3 class="cm-name" id={`case-title-${id}`}>{name}</h3>
+              {t.projectState[id] && <p class="state-tag">{t.projectState[id]}</p>}
               {c.context && <p class="cm-ctx">{c.context}</p>}
             </div>
             <button class="cm-close" type="button" data-cm-close aria-label={t.close}>✕</button>
@@ -127,48 +128,23 @@ const icon = GRIDS[c.icon] ? c.icon : null;
             <!-- TÉCNICO -->
             <section class="cm-panel cm-techp is-off" data-panel="tech">
               <div class="cm-tech" data-tech>
-                <h4 class="cm-k">{t.caseStack}</h4>
-                <p class="cm-stack">{stack.map((tg) => <span>{tg}</span>)}</p>
-                <h4 class="cm-k">{t.howWorks}</h4>
-                <ul class="cm-how">{how.map((x) => <li><Ph x={x} /></li>)}</ul>
-                <button class="tlink" type="button" data-full>{t.fullText}</button>
-              </div>
-              <div class="cm-full" data-fullview hidden>
-                <button class="tlink" type="button" data-fullback>← {t.backTech}</button>
-                <div class="cm-detail">
-                  <p class="cm-fulltitle">{c.title}</p>
-                  {c.intro?.length > 0 && (
-                    <section class="cm-sec">
-                      <h4 class="cm-label">{t.caseAbout}</h4>
-                      {c.intro.slice(0, 2).map((para: string) => <p class="cm-p"><Ph x={para} /></p>)}
-                    </section>
-                  )}
-                  {fullRole && <section class="cm-sec"><h4 class="cm-label">{t.caseFullRole}</h4><p class="cm-p"><Ph x={fullRole} /></p></section>}
-                  <section class="cm-sec">
-                    <h4 class="cm-label">{c.featuresTitle}</h4>
-                    <ul class="cm-list">{c.features.slice(0, 4).map((f: string) => <li><Ph x={firstSentence(f)} /></li>)}</ul>
+                <section class="cm-tcard cm-tstack">
+                  <h4 class="cm-th">{t.caseStack}</h4>
+                  <ul class="cm-chips">{stack.map((tg) => <li>{tg}</li>)}</ul>
+                </section>
+                {c.techFeatures?.length > 0 && (
+                  <section class="cm-tcard cm-tfun">
+                    <h4 class="cm-th">{t.techFeatures}</h4>
+                    <ul class:list={['cm-feat', { 'is-many': c.techFeatures.length > 8 }]}>
+                      {c.techFeatures.map((f: any) => (
+                        <li>
+                          <PixelIcon name={f.i} size={24} class="cm-fi" />
+                          <span><strong class="cm-ft">{f.t}</strong><span class="cm-fd">{f.d}</span></span>
+                        </li>
+                      ))}
+                    </ul>
                   </section>
-                  {c.metrics && (
-                    <section class="cm-sec">
-                      <h4 class="cm-label">{t.caseResults}</h4>
-                      <ul class="cm-metrics">{c.metrics.slice(0, 3).map(([v, l]: [string, string]) => <li><strong>{v}</strong><span><Ph x={l} /></span></li>)}</ul>
-                      {c.metricsNote && <p class="cm-p"><Ph x={c.metricsNote} /></p>}
-                    </section>
-                  )}
-                  {c.method && (
-                    <section class="cm-sec">
-                      <h4 class="cm-label">{t.caseMethod}</h4>
-                      <ul class="cm-archlist">{c.method.map((m: any) => <li><strong>{m.title}.</strong> {m.text}</li>)}</ul>
-                    </section>
-                  )}
-                  {(c.note || c.galleryNote) && <p class="cm-p">{c.note ?? c.galleryNote}</p>}
-                  {c.arch && (
-                    <section class="cm-sec">
-                      <h4 class="cm-label">{t.caseStack}</h4>
-                      <ul class="cm-archlist">{c.arch.map((row: any) => <li><strong>{row.layer}</strong> {row.items.join(', ')}</li>)}</ul>
-                    </section>
-                  )}
-                </div>
+                )}
               </div>
             </section>
 
@@ -194,7 +170,7 @@ const icon = GRIDS[c.icon] ? c.icon : null;
                 <div class="cm-win">
                   <div class="cm-wbar" aria-hidden="true"><i></i><i></i><i></i><span class="cm-addr">{hostOf(c.links.repo)}</span></div>
                   <div class="cm-wbody cm-term">
-                    <p class="cm-cmd"><span aria-hidden="true">$ </span>git clone {c.links.repo}</p>
+                    <p class="cm-cmd"><span aria-hidden="true">$ </span>git clone {cloneUrl}</p>
                     <p class="cm-cmd"><span aria-hidden="true">$ </span>cat stack.txt</p>
                     <p class="cm-out">{stack.join(' · ')}</p>
                     <div class="cm-wact">
@@ -236,7 +212,7 @@ const icon = GRIDS[c.icon] ? c.icon : null;
             {hasGallery && (
               <section class="cm-panel cm-galp is-off" data-panel="gal">
                 <ul class="cm-grid" data-grid>
-                  {media.map((sl, i) => (
+                  {gmedia.map((sl, i) => (
                     <li>
                       <button class="cm-gth" type="button" data-zoom={i} aria-label={sl.caption}>
                         <img src={sl.kind === 'image' ? sl.src : sl.poster} alt="" width="320" height="180" loading="lazy" decoding="async" />
@@ -246,11 +222,23 @@ const icon = GRIDS[c.icon] ? c.icon : null;
                   ))}
                 </ul>
                 <div class="cm-zoom" data-zoomview hidden>
-                  <button class="tlink" type="button" data-zback>← {t.zoomClose}</button>
-                  {media.map((sl) => (
+                  <div class="cm-ztools">
+                    <button class="btn alt small cm-zback" type="button" data-zback>✕ {t.zoomClose}</button>
+                    <p class="cm-zcap" data-zcap></p>
+                    <output class="cm-zcount" data-zcount aria-live="polite">1 / {gmedia.length}</output>
+                    <div class="cm-zctl" role="group" aria-label={t.zoomLabel} data-zctl hidden>
+                      <button class="btn alt small cm-zb" type="button" data-zout aria-label={t.zoomOut}>−</button>
+                      <output class="cm-zpct" data-zpct aria-live="off">100%</output>
+                      <button class="btn alt small cm-zb" type="button" data-zin aria-label={t.zoomIn}>+</button>
+                      <button class="btn alt small" type="button" data-zfit>{t.zoomFit}</button>
+                    </div>
+                  </div>
+                  <button class="cm-zarrow prev" type="button" data-zprev aria-label={t.zoomPrev}>‹</button>
+                  <button class="cm-zarrow next" type="button" data-znext aria-label={t.zoomNext}>›</button>
+                  {gmedia.map((sl) => (
                     <figure class="cm-zfig cm-slide" data-yt={sl.kind === 'youtube' ? sl.id : undefined} hidden>
-                      <div class="cm-zmedia"><CaseSlide sl={sl} lang={lang} /></div>
-                      <figcaption>{sl.caption}</figcaption>
+                      <div class="cm-zmedia" tabindex={sl.kind === 'image' ? 0 : undefined} role={sl.kind === 'image' ? 'group' : undefined} aria-label={sl.kind === 'image' ? `${sl.caption}. ${t.zoomHint}` : undefined}><CaseSlide sl={sl} lang={lang} /></div>
+                      <figcaption data-zfigcap>{sl.caption}</figcaption>
                     </figure>
                   ))}
                 </div>
@@ -258,12 +246,24 @@ const icon = GRIDS[c.icon] ? c.icon : null;
             )}
           </div>
 
+          </div>
+
           <div class="cm-dock" role="toolbar" aria-label={t.dockLabel}>
-            {dock.map((d) => (
-              <button class:list={['dk', { main: d.main }]} type="button" data-view-go={d.view} aria-pressed={d.view === 'sum' ? 'true' : 'false'}>
-                <span class="dk-box"><Px16 name={d.icon} size={32} hover /></span><span class="dk-lbl">{d.label}</span>
-              </button>
+            {dock.map((d, i) => (
+              <>
+                <button class:list={['dk', { main: d.main, launcher: i === 0 }]} type="button" data-view-go={d.view} aria-pressed={d.view === 'sum' ? 'true' : 'false'}>
+                  <img class="dk-ic" src={dockSrc(d.icon)} alt="" width="36" height="36" decoding="async" />
+                  <span class="dk-lbl">{d.label}</span>
+                </button>
+                {i === 0 && <span class="pl-sep" aria-hidden="true"></span>}
+              </>
             ))}
+            <div class="pl-tray" aria-hidden="true">
+              <svg viewBox="0 0 12 10" shape-rendering="crispEdges"><rect x="0" y="7" width="2" height="3" /><rect x="3" y="5" width="2" height="5" /><rect x="6" y="3" width="2" height="7" /><rect x="9" y="0" width="2" height="10" /></svg>
+              <svg viewBox="0 0 12 10" shape-rendering="crispEdges"><rect x="0" y="3" width="3" height="4" /><polygon points="3,3 6,0 6,10 3,7" /><rect x="8" y="3" width="1" height="4" /><rect x="10" y="1" width="1" height="8" /></svg>
+              <svg viewBox="0 0 14 8" shape-rendering="crispEdges"><path d="M0 0h12v8H0z M1 1v6h10V1z" fill-rule="evenodd" /><rect x="12" y="2" width="2" height="4" /><rect x="2" y="2" width="7" height="4" /></svg>
+              <time class="pl-clock" data-clock>--:--</time>
+            </div>
           </div>
         </div>
       </div>
@@ -281,19 +281,30 @@ const icon = GRIDS[c.icon] ? c.icon : null;
 
   /* laptop pixel: tapa con bisel de 14 px (#2e2a40) y borde de 4 px (#4a4466), cámara de 6 px, y base de 16 px más ancha que la tapa */
   /* diseño original de la laptop (la de Servicios): tapa de acero con relieve, cámara, pantalla con borde oscuro, bisagra y una base lisa con el touchpad (sin teclas) */
-  .lap { --steel: #333c57; --steel-hi: #566c86; --ink: #1a1c2c; --w: min(1000px, calc(100vw - 136px), calc((85vh - 258px) * 2.9)); width: var(--w); perspective: 2200px; transform-style: preserve-3d; image-rendering: pixelated; }
-  .lap-lid { position: relative; box-sizing: border-box; padding: 18px 16px 16px; background: var(--steel); box-shadow: inset 0 0 0 3px var(--steel-hi), inset 0 -6px 0 3px var(--ink); transform-origin: 50% 100%; backface-visibility: hidden; transform-style: preserve-3d; }
+  .lap { --steel: #333c57; --steel-hi: #566c86; --ink: #1a1c2c; --w: min(1240px, calc(100vw - 136px), calc((85vh - 262px) * 2.9)); width: var(--w); perspective: 2200px; image-rendering: pixelated; }
+  .lap-lid { position: relative; box-sizing: border-box; padding: 18px 16px 16px; background: var(--steel); box-shadow: inset 0 0 0 3px var(--steel-hi), inset 0 -6px 0 3px var(--ink); transform-origin: 50% 100%; backface-visibility: hidden; }
   .lap-lid::before { content: ''; position: absolute; top: 7px; left: 50%; width: 5px; height: 5px; margin-left: -2px; background: var(--ink); }
-  .lap-screen { position: relative; max-height: 85vh; background: #0b0a1e; border: 3px solid var(--ink); overflow: hidden; font-size: var(--t-sm); }
+  .lap-screen { position: relative; max-height: 85vh; background: #14121c; border: 3px solid var(--ink); overflow: hidden; font-size: var(--t-sm); }
   .lap-hinge { width: 22%; height: 8px; margin: 0 auto; background: var(--ink); box-shadow: inset 0 2px 0 var(--steel-hi); }
   .lap-base { position: relative; width: 108%; height: 30px; margin: 0 -4%; background: var(--steel-hi); box-shadow: inset 0 3px 0 #7d93ad, inset 0 -6px 0 var(--steel); }
   .lap-pad { position: absolute; left: 50%; bottom: 7px; width: 16%; height: 5px; margin-left: -8%; background: var(--steel); }
-  .cm-ui { display: grid; grid-template-rows: auto auto auto; background: var(--noche-2); }
+  /* escritorio Plasma (Breeze oscuro): fondo pixel con estrellas que titilan, una ventana y el panel flotante abajo */
+  .cm-ui { position: relative; display: grid; grid-template-rows: auto auto; gap: 10px; padding: 16px 20px 10px; background: #1b1e20 var(--wall) center bottom / cover no-repeat; image-rendering: pixelated; font-family: var(--font-body); }
+  .cm-ui::before, .cm-ui::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-repeat: no-repeat; background-size: 3px 3px; }
+  .cm-ui::before { background-image: linear-gradient(#dfe3ff, #dfe3ff), linear-gradient(#dfe3ff, #dfe3ff), linear-gradient(#dfe3ff, #dfe3ff), linear-gradient(#dfe3ff, #dfe3ff), linear-gradient(#dfe3ff, #dfe3ff), linear-gradient(#dfe3ff, #dfe3ff); background-position: 8% 7%, 24% 15%, 41% 5%, 57% 12%, 67% 4%, 91% 19%; animation: pl-twinkle 3.6s steps(1) infinite; }
+  .cm-ui::after { background-image: linear-gradient(#dfe3ff, #dfe3ff), linear-gradient(#dfe3ff, #dfe3ff), linear-gradient(#dfe3ff, #dfe3ff), linear-gradient(#dfe3ff, #dfe3ff), linear-gradient(#dfe3ff, #dfe3ff), linear-gradient(#dfe3ff, #dfe3ff); background-position: 15% 11%, 33% 6%, 49% 17%, 74% 9%, 83% 14%, 3% 20%; animation: pl-twinkle 3.6s steps(1) -1.8s infinite; }
+  @keyframes pl-twinkle { 0%, 100% { opacity: 0.1; } 35% { opacity: 0.95; } 70% { opacity: 0.3; } }
+  .cm-app { position: relative; z-index: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; color: #eff0f1; background: rgb(35 38 41 / 0.95); border: 1px solid rgb(0 0 0 / 0.6); border-radius: 7px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 30px rgb(0 0 0 / 0.55); overflow: hidden; image-rendering: auto; }
 
   /* abrir: base (150 ms) → tapa (550 ms) → contenido (150 ms). La pantalla es un rectángulo sólido desde el primer cuadro. Cerrar: la inversa, 300 ms */
   .case-modal[data-st='opening'] .lap-base { animation: lap-base-in 0.15s ease-out both; }
   .case-modal[data-st='opening'] .lap-lid { animation: lap-lid-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both; }
   .case-modal[data-st='opening'] .cm-ui { animation: lap-on 0.15s linear 0.65s both; }
+  .case-modal[data-st='opening'] .cm-app { animation: pl-win-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) 0.76s both; }
+  .case-modal[data-st='opening'] .cm-dock { animation: pl-panel-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s both; }
+  @keyframes pl-win-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+  @keyframes pl-panel-in { from { opacity: 0; transform: translateY(130%); } }
+  @keyframes pl-ind { from { transform: scaleX(0); } }
   .case-modal[data-st='closing'] .cm-ui { animation: lap-off 0.08s linear both; }
   .case-modal[data-st='closing'] .lap-lid { animation: lap-lid-out 0.22s cubic-bezier(0.4, 0, 1, 1) both; }
   /* cerrada: la laptop se queda cerrada unos segundos para que se note que es una laptop; después se desvanece entera */
@@ -314,30 +325,33 @@ const icon = GRIDS[c.icon] ? c.icon : null;
   @keyframes phone-in { from { transform: translateY(100%); } }
   @keyframes phone-out { to { transform: translateY(100%); } }
   @media (prefers-reduced-motion: reduce) {
-    .case-modal[data-st] :is(.lap-base, .lap-lid, .cm-ui) { animation: none !important; }
+    .case-modal[data-st] :is(.lap-base, .lap-lid, .cm-ui, .cm-app, .cm-dock) { animation: none !important; }
+    .cm-ui::before, .cm-ui::after { animation: none; opacity: 0.6; }
+    .dk[aria-pressed='true']::after { animation: none; }
     .case-modal[data-st='opening'] .lap { animation: cm-fade 0.15s linear both; }
     .case-modal[data-st='closing'] .lap { animation: cm-fade-out 0.15s linear both; }
   }
 
-  /* barra superior */
-  .cm-head { display: flex; align-items: center; gap: var(--s-2); padding: 6px 6px 6px var(--s-2); background: var(--noche-3); border-bottom: 1px solid var(--linea); }
+  /* barra de título (Breeze): ícono y título a la izquierda, botón de cerrar a la derecha */
+  .cm-head { display: flex; align-items: center; gap: var(--s-2); min-height: 46px; padding: 4px 8px 4px 12px; background: linear-gradient(#31363b, #2a2e32); border-bottom: 1px solid #1b1e20; }
   .cm-head :global(.cm-ic) { flex: none; }
   .cm-id { min-width: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); }
-  .cm-name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-1); line-height: 1.25; color: var(--luna); }
-  .cm-ctx { margin: 0; font-size: var(--t-sm); color: var(--text-muted); }
-  .cm-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; font: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; color: var(--text); background: transparent; border: 0; }
-  .cm-close:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
-  .cm-close:focus-visible, .cm-gth:focus-visible, .cm-nav:focus-visible { outline: 2px solid var(--lavanda); outline-offset: -2px; }
+  .cm-name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-1); line-height: 1.25; color: #eff0f1; }
+  .cm-ctx { margin: 0; font-size: var(--t-sm); color: #bdc3c7; }
+  .cm-close { flex: none; display: grid; place-items: center; width: 34px; height: 34px; font: inherit; font-size: 1rem; line-height: 1; cursor: pointer; color: #eff0f1; background: transparent; border: 0; border-radius: 6px; transition: background 0.12s, color 0.12s; }
+  .cm-close:hover { color: #fff; background: #da4453; }
+  .cm-close:active { background: #b3303e; }
+  .cm-close:focus-visible, .cm-gth:focus-visible, .cm-nav:focus-visible { outline: 2px solid #3daee9; outline-offset: -2px; }
 
   /* cuerpo: los tres paneles comparten la misma celda, así la pantalla no cambia de tamaño al cambiar de vista */
-  .cm-body { display: grid; position: relative; }
-  .cm-panel { grid-area: 1 / 1; position: relative; min-width: 0; padding: 0; transition: opacity 0.12s linear; }
-  .cm-panel.is-off { opacity: 0; visibility: hidden; pointer-events: none; }
-  @media (prefers-reduced-motion: reduce) { .cm-panel { transition: none; } }
-  .cm-slide[hidden], .cm-zoom[hidden], .cm-full[hidden], .cm-tech[hidden], .cm-grid[hidden] { display: none; }
+  .cm-body { display: grid; position: relative; min-height: 0; }
+  .cm-panel { grid-area: 1 / 1; position: relative; min-width: 0; padding: 0; transition: opacity 0.18s ease, transform 0.18s ease; }
+  .cm-panel.is-off { opacity: 0; transform: translateY(8px); visibility: hidden; pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s 0.18s; }
+  @media (prefers-reduced-motion: reduce) { .cm-panel, .cm-panel.is-off { transition: none; transform: none; } }
+  .cm-slide[hidden], .cm-zoom[hidden], .cm-grid[hidden] { display: none; }
 
-  /* resumen: media 55 % | texto 45 %, sin espacios vacíos */
-  .cm-sum { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); }
+  /* resumen: media 60 % | texto 40 %, sin espacios vacíos */
+  .cm-sum { display: grid; grid-template-columns: minmax(0, 60fr) minmax(0, 40fr); }
   .cm-left { min-width: 0; padding: var(--s-2); display: grid; align-content: start; gap: 10px; }
   .cm-media { display: grid; gap: 6px; }
   .cm-stage { position: relative; aspect-ratio: 16 / 10; width: 100%; background: #050507; overflow: hidden; border: 1px solid var(--linea); }
@@ -379,26 +393,29 @@ const icon = GRIDS[c.icon] ? c.icon : null;
   .cm-box:not(:last-child)::after { content: ''; position: absolute; right: -20px; top: 50%; width: 10px; height: 10px; margin-top: -5px; background: var(--lavanda); clip-path: polygon(0 35%, 55% 35%, 55% 0, 100% 50%, 55% 100%, 55% 65%, 0 65%); }
 
   /* técnico (≤60 palabras) y texto completo */
-  .cm-tech { padding: var(--s-3); display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-1); }
-  .cm-label { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-0); color: var(--luna); }
-  .cm-stack { display: flex; flex-wrap: wrap; gap: 2px var(--s-2); margin: 0 0 var(--s-1); color: var(--luna); }
-  .cm-how { margin: 0 0 var(--s-1); padding-left: 1.1rem; display: grid; gap: 4px; line-height: 1.45; color: var(--text-muted); }
-  .cm-how li::marker { content: '▸ '; color: var(--lavanda); }
-  .cm-full { position: absolute; inset: 0; padding: var(--s-2) var(--s-3); overflow-y: auto; overscroll-behavior: contain; background: var(--noche-2); }
-  .cm-detail { display: grid; gap: var(--s-2); padding-top: var(--s-1); }
-  .cm-detail > * { margin: 0; }
-  .cm-fulltitle { font-family: var(--font-display); font-weight: 600; font-size: var(--t-1); line-height: 1.25; color: var(--luna); }
-  .cm-sec { display: grid; gap: var(--s-1); padding: var(--s-2) 0 0; border-top: 1px solid var(--linea); }
-  .cm-sec > * { margin: 0; }
-  .cm-p { line-height: 1.55; color: var(--text-muted); max-width: 68ch; }
-  .cm-list, .cm-archlist { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; line-height: 1.5; }
-  .cm-archlist { list-style: none; padding: 0; color: var(--text-muted); }
-  .cm-archlist strong { color: var(--text); font-weight: 600; }
-  .cm-list li::marker { content: '▸ '; color: var(--lavanda); }
-  .cm-metrics { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
-  .cm-metrics li { display: grid; gap: 2px; }
-  .cm-metrics strong { font-size: var(--t-1); color: var(--lavanda); font-variant-numeric: tabular-nums; }
-  .cm-metrics span { color: var(--text-muted); line-height: 1.4; }
+  /* Técnico: una sola vista, un solo contenedor (la ventana); dentro, secciones separadas por líneas finas */
+  .cm-tech { padding: var(--s-2) var(--s-3); display: grid; align-content: start; }
+  .cm-tcard { display: grid; gap: 10px; align-content: start; padding: 14px 0; border-top: 1px solid var(--linea); }
+  .cm-tech > .cm-tcard:first-child { border-top: 0; }
+  .cm-th { margin: 0; display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: var(--t-0); color: var(--luna); }
+  .cm-th::before { content: ''; flex: none; width: 8px; height: 8px; background: var(--lavanda); box-shadow: 2px 2px 0 #0c0b12; }
+  .cm-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .cm-chips li { padding: 3px 10px; font-size: 13px; font-weight: 600; color: var(--luna); background: #26244a; border: 2px solid #3d3578; box-shadow: 2px 2px 0 #0c0b12; }
+  /* funcionalidades: dos columnas; ícono pixel a la izquierda, título en negrita y una línea de detalle */
+  .cm-feat { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px var(--s-4); }
+  .cm-feat li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .cm-feat :global(.cm-fi) { color: var(--lavanda); margin-top: 1px; }
+  @media (min-width: 1100px) { .cm-feat.is-many { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* pantallas bajas (portátiles 1366×768): lista algo más compacta para que no haya scroll */
+  @media (min-width: 768px) and (max-height: 820px) {
+    .cm-tech { padding-block: var(--s-1); }
+    .cm-tcard { padding: 10px 0; gap: 8px; }
+    .cm-feat { gap: 8px var(--s-4); }
+    .cm-feat li { gap: 10px; }
+    .cm-fd { font-size: 12.5px; line-height: 1.35; margin-top: 1px; }
+  }
+  .cm-ft { display: block; font-weight: 700; line-height: 1.25; color: var(--luna); }
+  .cm-fd { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--text-muted); }
 
   /* galería */
   .cm-galp { padding: var(--s-2); }
@@ -406,10 +423,39 @@ const icon = GRIDS[c.icon] ? c.icon : null;
   .cm-gth { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; cursor: pointer; background: #050507; border: 2px solid var(--edge-strong); }
   .cm-gth img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cm-gth:is(:hover, :focus-visible) { border-color: var(--lavanda); }
+  /* escritorio: las miniaturas reparten todo el alto de la pantalla en vez de dejar un hueco abajo */
+  @media (min-width: 768px) {
+    .cm-galp { display: grid; }
+    .cm-grid { height: 100%; grid-auto-rows: minmax(0, 1fr); align-content: stretch; }
+    .cm-grid > li { min-height: 0; }
+    .cm-gth { height: 100%; aspect-ratio: auto; }
+  }
   .cm-play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1rem; color: #fff; background: rgba(12, 11, 18, 0.4); }
-  .cm-zoom { position: absolute; inset: 0; padding: var(--s-2); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; justify-items: start; background: var(--noche-2); }
-  .cm-zfig { position: static; margin: 0; width: 100%; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
-  .cm-zfig[hidden] { display: none; }
+  /* vista ampliada: barra de herramientas arriba (cerrar, pie y zoom) y la media ocupa todo el resto del recuadro */
+  .cm-zoom { position: absolute; inset: 0; background: #050507; }
+  .cm-ztools { position: absolute; z-index: 4; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: var(--s-2); padding: 8px 12px; background: var(--noche-3); border-bottom: 1px solid var(--linea); }
+  .cm-zback { flex: none; white-space: nowrap; }
+  .cm-zcount { flex: none; min-width: 5ch; padding: 3px 8px; text-align: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--luna); background: #26244a; border: 2px solid #3d3578; }
+  .cm-zarrow { position: absolute; z-index: 3; top: calc(50% + 27px); translate: 0 -50%; display: grid; place-items: center; width: 52px; height: 64px; padding: 0 0 4px; font-size: 2.2rem; line-height: 1; font-weight: 700; color: var(--luna); cursor: pointer; background: #26244a; border: 2px solid #3d3578; box-shadow: 3px 3px 0 #0c0b12; }
+  .cm-zarrow.prev { left: 14px; }
+  .cm-zarrow.next { right: 14px; }
+  .cm-zarrow:is(:hover, :focus-visible) { color: #fff; background: #3d3578; border-color: var(--lavanda); }
+  .cm-zarrow:active { translate: 0 calc(-50% + 2px); }
+  .cm-zarrow:focus-visible { outline: 2px solid var(--lavanda); outline-offset: 2px; }
+  .cm-zcap { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 13px; color: var(--text-muted); }
+  .cm-zctl { flex: none; display: flex; align-items: center; gap: 6px; }
+  .cm-zctl[hidden] { display: none; }
+  .cm-zb { min-width: 40px; padding-inline: 0; justify-content: center; font-size: 1.1rem; line-height: 1; }
+  .cm-zpct { min-width: 4ch; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text); }
+  .cm-zoom .cm-zfig { position: absolute; inset: 54px 0 0 0; margin: 0; width: auto; display: block; }
+  .cm-zoom .cm-zfig figcaption { display: none; }
+  .cm-zoom .cm-zmedia { position: absolute; top: 12px; bottom: 12px; left: 50%; translate: -50% 0; justify-self: auto; width: auto; height: auto; max-width: calc(100% - 136px); aspect-ratio: 16 / 10; border: 0; border: 0; overflow: hidden; touch-action: none; }
+  .cm-zoom .cm-zmedia:focus-visible { outline: 2px solid var(--lavanda); outline-offset: -2px; }
+  .cm-zoom .cm-zmedia > :global(img) { transform-origin: 0 0; will-change: transform; user-select: none; -webkit-user-drag: none; }
+  .cm-zoom .cm-zmedia.is-zoomable > :global(img) { cursor: zoom-in; }
+  .cm-zoom .cm-zmedia.is-zoomed > :global(img) { cursor: grab; }
+  .cm-zoom .cm-zmedia.is-panning > :global(img) { cursor: grabbing; }
+  .cm-zfig[hidden], .cm-zoom .cm-zfig[hidden] { display: none; }
   .cm-zmedia { position: relative; justify-self: center; height: 100%; max-width: 100%; aspect-ratio: 16 / 10; background: #050507; border: 1px solid var(--linea); }
   .cm-zmedia > :global(video), .cm-zmedia > :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .cm-zmedia :global(.cm-yt) { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: #050507; }
@@ -418,32 +464,34 @@ const icon = GRIDS[c.icon] ? c.icon : null;
   .cm-zmedia :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .cm-zfig figcaption { text-align: center; color: var(--text-muted); font-size: 13px; }
 
-  /* dock de íconos (sustituye a la barra de pestañas y a los botones) */
-  .cm-dock { display: flex; justify-content: center; align-items: flex-start; flex-wrap: wrap; gap: 4px 18px; padding: 12px 12px 8px; background: var(--noche-3); border-top: 1px solid var(--linea); }
-  .dk { display: grid; justify-items: center; gap: 4px; padding: 0; font: inherit; color: var(--text-muted); text-decoration: none; background: none; border: 0; cursor: pointer; }
-  .dk-box { display: grid; place-items: center; width: 40px; height: 40px; box-sizing: border-box; background: var(--noche-2); border: 2px solid #3a3550; transition: transform 0.08s steps(2); }
-  .dk.main .dk-box { border-color: var(--fuego); }
-  .dk-lbl { font-size: 11px; line-height: 1.2; }
-  .dk:is(:hover, :focus-visible) { color: var(--luna); }
-  .dk:is(:hover, :focus-visible) .dk-box { transform: translateY(-3px); border-color: var(--lavanda); }
-  .dk:is(:hover, :focus-visible) :global(.lit) { opacity: 1; }
-  .dk:active .dk-box { transform: translateY(1px); }
-  .dk:focus-visible { outline: none; }
-  .dk:focus-visible .dk-box { outline: 2px solid var(--lavanda); outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { .dk-box { transition: none; } }
-  /* la vista abierta se marca: caja rellena con borde lavanda, ícono encendido y etiqueta subrayada (no depende solo del color) */
-  .dk[aria-pressed='true'] .dk-box { background: #3d3578; border-color: var(--lavanda); }
-  .dk[aria-pressed='true'] :global(.lit) { opacity: 1; }
-  .dk[aria-pressed='true'] .dk-lbl { color: var(--luna); font-weight: 700; text-decoration: underline; text-decoration-color: var(--lavanda); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  .dk[aria-pressed='true']:is(:hover, :focus-visible) .dk-box { transform: none; }
+  /* panel de Plasma flotante: lanzador (Inicio), tareas (las vistas) y bandeja con reloj */
+  .cm-dock { position: relative; z-index: 1; display: flex; align-items: center; gap: 2px; min-height: 52px; padding: 4px 8px; color: #eff0f1; background: rgb(35 38 41 / 0.9); border: 1px solid rgb(0 0 0 / 0.55); border-radius: 10px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 22px rgb(0 0 0 / 0.5); backdrop-filter: blur(6px); }
+  .dk { position: relative; display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 3px 14px 3px 8px; font: inherit; font-size: 13px; line-height: 1.2; color: #eff0f1; text-decoration: none; background: transparent; border: 0; border-radius: 7px; cursor: pointer; transition: background 0.12s; }
+  .dk-ic { display: block; width: 36px; height: 36px; image-rendering: pixelated; transition: transform 0.12s steps(3); }
+  .dk:is(:hover, :focus-visible) { background: rgb(255 255 255 / 0.09); }
+  .dk:is(:hover, :focus-visible) .dk-ic { transform: translateY(-3px); }
+  .dk:active .dk-ic { transform: translateY(1px); }
+  .dk:focus-visible { outline: 2px solid #3daee9; outline-offset: -2px; }
+  .dk.launcher { padding-right: 8px; }
+  .dk.launcher .dk-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* la acción principal (Demo o Descargar) lleva un puntito naranja, como una notificación */
+  .dk.main::before { content: ''; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; background: var(--fuego); box-shadow: 0 0 0 1px #1b1e20; }
+  /* la vista abierta: fondo azul tenue y la barra de acento de Breeze debajo (no depende solo del color: la etiqueta va en negrita) */
+  .dk[aria-pressed='true'] { background: rgb(61 174 233 / 0.18); }
+  .dk[aria-pressed='true'] .dk-lbl { font-weight: 700; }
+  .dk[aria-pressed='true']::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; background: #3daee9; border-radius: 3px 3px 0 0; transform-origin: center; animation: pl-ind 0.2s ease-out; }
+  .pl-sep { align-self: stretch; width: 1px; margin: 9px 6px; background: rgb(255 255 255 / 0.14); }
+  .pl-tray { display: flex; align-items: center; gap: 12px; margin-left: auto; padding: 0 10px; color: #eff0f1; font-size: 13px; }
+  .pl-tray svg { width: 14px; height: 12px; fill: currentColor; opacity: 0.85; }
+  .pl-clock { font-weight: 600; font-variant-numeric: tabular-nums; }
 
   /* vistas internas: ventana de navegador / terminal / descargas dentro de la pantalla (no cambian el tamaño de la laptop) */
   .cm-view { min-height: 300px; }
-  .cm-view > .cm-win, .cm-view > .cm-vfig { position: absolute; inset: var(--s-2); }
+  .cm-view > .cm-win, .cm-view > .cm-vfig { position: absolute; inset: 12px; }
   .cm-vfig { margin: 0; }
-  .cm-win { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; background: var(--noche); border: 2px solid var(--edge-strong); box-shadow: 3px 3px 0 #0c0b12; overflow: hidden; }
-  .cm-wbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #26244a; border-bottom: 2px solid var(--edge-strong); }
-  .cm-wbar i { width: 10px; height: 10px; background: #3d3578; }
+  .cm-win { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; background: #1b1e20; border: 1px solid #3b4045; border-radius: 5px; overflow: hidden; }
+  .cm-wbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #2a2e32; border-bottom: 1px solid #3b4045; }
+  .cm-wbar i { width: 10px; height: 10px; border-radius: 50%; background: #4d5359; }
   .cm-wbar i:first-child { background: var(--fuego); }
   .cm-addr { margin-left: 8px; min-width: 0; flex: 1; padding: 2px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 12px/1.5 ui-monospace, 'DejaVu Sans Mono', monospace; color: var(--text-muted); background: var(--noche); border: 1px solid var(--linea); }
   .cm-wbody { min-height: 0; display: grid; align-content: center; justify-items: center; gap: var(--s-2); padding: var(--s-2); text-align: center; }
@@ -458,7 +506,9 @@ const icon = GRIDS[c.icon] ? c.icon : null;
   .cm-cmd span { color: var(--lavanda); }
   .cm-out { margin: 0; line-height: 1.5; color: var(--text-muted); }
   .cm-term .cm-out { padding-left: 1.2ch; font-size: 13px; }
-  .cm-vfig .cm-zmedia { align-self: center; }
+  /* vista Video: ventana con el reproductor lo más grande posible (16:9) y el pie debajo */
+  .cm-view > .cm-vfig { padding: 8px 12px 6px; background: #1b1e20; border: 1px solid #3b4045; border-radius: 5px; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+  .cm-vfig .cm-zmedia { align-self: center; justify-self: center; height: 100%; width: auto; max-width: 100%; aspect-ratio: 16 / 9; }
 
   /* móvil: celular pixel que sube a pantalla completa; media arriba, texto debajo, dock abajo */
   @media (max-width: 767px) {
@@ -470,11 +520,13 @@ const icon = GRIDS[c.icon] ? c.icon : null;
     .lap-lid::before { display: none; }
     .lap-base { display: none; }
     .lap-screen { height: 100dvh; max-height: 100dvh; overflow-y: auto; }
-    .cm-ui { min-height: 100%; grid-template-rows: auto 1fr auto; }
+    .cm-ui { min-height: 100%; grid-template-rows: 1fr auto; gap: 0; padding: 0; }
+    .cm-ui::before, .cm-ui::after { display: none; }
+    .cm-app { border: 0; border-radius: 0; box-shadow: none; }
     .lap-screen::before { content: ''; position: absolute; z-index: 3; top: 5px; left: 50%; width: 48px; height: 6px; margin-left: -24px; background: #0c0b12; pointer-events: none; }
     .cm-head { padding-top: 14px; }
     .case-modal[data-st='opening'] .lap-lid { animation: phone-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-    .case-modal[data-st='opening'] :is(.lap-base, .cm-ui) { animation: none; }
+    .case-modal[data-st='opening'] :is(.lap-base, .cm-ui, .cm-app, .cm-dock) { animation: none; }
     .case-modal[data-st='closing'] .lap-lid { animation: phone-out 0.25s ease-in both; }
     .case-modal[data-st='closing'] :is(.lap-base, .cm-ui) { animation: none; }
     .cm-sum { grid-template-columns: 1fr; }
@@ -485,8 +537,20 @@ const icon = GRIDS[c.icon] ? c.icon : null;
     .cm-result { padding-inline: var(--s-2); }
     .cm-info { padding: 0 var(--s-2) var(--s-2); gap: 10px; }
     .cm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .cm-dock { padding-bottom: max(8px, env(safe-area-inset-bottom)); gap: 4px 10px; }
+    .cm-dock { justify-content: space-around; gap: 0; min-height: 0; padding: 4px 4px max(6px, env(safe-area-inset-bottom)); border-radius: 0; border-inline: 0; border-bottom: 0; box-shadow: none; }
+    .dk { flex-direction: column; gap: 2px; min-height: 0; padding: 4px 5px; font-size: 11px; }
+    .dk.launcher .dk-lbl { position: static; width: auto; height: auto; clip-path: none; }
+    .pl-sep, .pl-tray { display: none; }
     .cm-view { min-height: 340px; }
+    .cm-vfig .cm-zmedia { width: 100%; height: auto; max-width: 100%; aspect-ratio: 16 / 9; }
+    .cm-galp { min-height: 380px; }
+    .cm-zcap { display: none; }
+    .cm-feat { grid-template-columns: 1fr; }
+    .cm-zoom .cm-zmedia { max-width: 100%; left: 0; translate: 0 0; width: 100%; top: 8px; bottom: 8px; aspect-ratio: auto; border-inline: 0; }
+    .cm-zarrow { width: 40px; height: 52px; font-size: 1.8rem; opacity: 0.92; }
+    .cm-zarrow.prev { left: 6px; }
+    .cm-zarrow.next { right: 6px; }
+    .cm-ztools { flex-wrap: wrap; justify-content: space-between; }
     .cm-web { grid-template-columns: 1fr; grid-template-rows: auto; align-content: start; }
     .cm-wimg { height: auto; aspect-ratio: 16 / 10; }
   }

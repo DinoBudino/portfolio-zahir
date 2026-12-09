@@ -230,3 +230,6 @@ html, body { overflow-x: clip; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* etiqueta de estado de un proyecto (tarjetas y ventana del caso): mismo estilo en todos lados */
+.state-tag { display: block; width: fit-content; max-width: 100%; margin: 0 0 6px; padding: 1px 8px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--lavanda); border: 1px solid var(--lavanda); }

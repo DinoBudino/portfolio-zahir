@@ -8,6 +8,13 @@ import PixelIcon from './PixelIcon.astro';
 import PixelProp from './PixelProp.astro';
 import ContactArt from './ContactArt.astro';
 import moonImg from '../assets/hero/layers/moon.png';
+import uiEntiendo from '../assets/ui/entiendo.png';
+import uiDiseno from '../assets/ui/diseno.png';
+import uiConstruyo from '../assets/ui/construyo.png';
+import uiEntrego from '../assets/ui/entrego.png';
+import uiNasa from '../assets/ui/nasa.png';
+import uiTrofeo from '../assets/ui/trofeo.png';
+const howArt: Record<string, any> = { entiendo: uiEntiendo, diseno: uiDiseno, construyo: uiConstruyo, entrego: uiEntrego };
 import { getLang, getCv, useT, homePath } from '../i18n/ui';
 import { formatRange as fRange, formatPeriod as fPeriod, duration as fDuration } from '../lib/format';
 
@@ -23,7 +30,6 @@ const { basics, work, projects, achievements, education, languages, hero, thesis
 const current = work[0];
 // Años de experiencia profesional: desde el primer empleo hasta hoy
 const now = new Date();
-const creds: string[] = hero.credentials;
 // Experiencia: puestos agrupados por empresa (del más reciente al más antiguo)
 const companies: { company: string; location: string; jobs: typeof work }[] = [];
 for (const job of work) {
@@ -53,11 +59,14 @@ const jsonld = {
 const moonPaths = gridToPaths(['.wwwd.', 'wwdddd', 'wwdddd', 'wwdddd', 'wwdddd', '.wwwd.'], { w: '#eeeaf4', d: '#4b4768' });
 const hasCv = __HAS_CV__;
 const hasCvEn = __HAS_CV_EN__;
+// CV principal (hero y menú): el del idioma de la página; si solo existe el otro, ese
+const cvMain = lang === 'en' ? (hasCvEn ? basics.cvEn : hasCv ? basics.cv : null) : (hasCv ? basics.cv : hasCvEn ? basics.cvEn : null);
+const mailHref = `mailto:${basics.email}?subject=${encodeURIComponent(t.mailSubject)}`;
 // "Sobre mí": años en salud digital desde el primer empleo y empresa del puesto actual
 const firstStart = work.map((w: any) => w.start).sort()[0];
 const [fsY, fsM] = firstStart.split('-').map(Number);
 const healthYears = Math.max(1, Math.floor(((now.getFullYear() - fsY) * 12 + (now.getMonth() + 1 - fsM)) / 12));
-const aboutFacts: string[] = [`${t.factRole} ${current.company.replace(/\s+Per[uú]$/, '')}`, t.factSoftware, basics.location];
+const aboutFacts: string[] = [t.factReviews, t.factScrum, t.factLang, t.factThesis];
 const courses = achievements.filter((a: any) => a.kind === 'course');
 const awards = achievements.filter((a: any) => a.kind !== 'course');
 // Foto personal: solo se muestra si existe public/media/zahir.webp
@@ -94,8 +103,8 @@ const nav = [
 ---
 
 <Layout
-  title={`${basics.name} · ${basics.label} · ${t.portfolio}`}
-  description={`${basics.fullName}: ${basics.label}. ${t.description}`}
+  title={`${basics.name} · ${basics.label}`}
+  description={t.description}
   lang={lang}
   boot
   jsonld={jsonld}
@@ -147,7 +156,7 @@ const nav = [
             ),
           )}
         </div>
-        {hasCv && <a class="toggle cv-btn" href={basics.cv} download><PixelIcon name="doc" /> <span class="tx">{t.cvShort}</span></a>}
+        {cvMain && <a class="toggle cv-btn" href={cvMain} download><PixelIcon name="doc" /> <span class="tx">{t.cvShort}</span></a>}
         <button class="toggle music-btn" id="toggle-music" type="button" aria-pressed="false" aria-label={t.musicOn} title={t.music} data-on={t.musicOff} data-off={t.musicOn}>
           <svg class="note" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h5v2h-4v4h-1zM1 5h3v3h-3zM6 2h1v3h-1zM5 4h2v2h-2z" fill="currentColor" /></svg>
           <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -166,26 +175,45 @@ const nav = [
     <!-- ============ PORTADA ============ -->
     <section id="inicio" class="hero" aria-labelledby="hero-title">
       <div class="container hero-inner">
+        {hasPhoto && (
+          <figure class="hero-pola">
+            <span class="hero-tape" aria-hidden="true"></span>
+            <div class="hero-pola-frame">
+              <img src="/media/zahir.webp" alt={t.aboutPhotoAlt} width="200" height="250" fetchpriority="high" decoding="async" />
+              <figcaption>{t.photoCaption}</figcaption>
+            </div>
+          </figure>
+        )}
         <div class="hero-text">
           <p class="hero-open"><i class="hero-dot" aria-hidden="true"></i>{t.available}</p>
-          <h1 class="hero-name" id="hero-title" tabindex="-1" aria-label={basics.fullName}><span aria-hidden="true">{basics.name}</span></h1>
-          <div class="seps hero-meta"><p class="row"><span>{basics.fullName}</span><span>{basics.location}</span></p></div>
-          <p class="hero-role">{hero.role}</p>
-          <p class="hero-headline">{hero.headline}</p>
-          <ul class="hero-creds">
-            {creds.map((c) => <li>{c}</li>)}
-          </ul>
-          <div class="actions">
-            <a class="btn-px" href="#proyectos"><span class="face">{t.seeProjects}</span></a>
+          <div class="hero-id">
+            <h1 class="hero-name" id="hero-title" tabindex="-1" aria-label={basics.fullName}><span aria-hidden="true">{basics.name}</span></h1>
+            <p class="hero-role">{hero.role}</p>
+            <p class="hero-sub">{hero.subtitle}</p>
           </div>
-          <ul class="hero-links">
-            <li><a class="hero-link" href={waHref} target="_blank" rel="noopener"><PixelIcon name="whatsapp" size={16} /> {t.contactBtn}<span class="sr-only"> WhatsApp {t.newTab}</span></a></li>
-            {hasCv && <li><a class="hero-link" href={basics.cv} download><PixelIcon name="download" size={16} /> {t.downloadCv}</a></li>}
-            <li><a class="hero-link" href={`mailto:${basics.email}`}><PixelIcon name="mail" size={16} /> {t.emailShort}</a></li>
-            {basics.profiles.map((p) => (
-              <li><a class="hero-link" href={p.url} target="_blank" rel="noopener"><PixelIcon name={p.network.toLowerCase()} size={16} /> {p.network}<span class="sr-only"> {t.newTab}</span></a></li>
-            ))}
+          <div class="hero-xp">
+            <p class="hero-headline">{hero.headline}</p>
+            <p class="hero-stack">{hero.stack}</p>
+          </div>
+          <ul class="hero-figs">
+            {hero.figures.map((f: { value: string; label: string }) => <li><strong>{f.value}</strong><span>{f.label}</span></li>)}
           </ul>
+          <div class="hero-cta">
+            <div class="actions">
+              <a class="btn-px" href="#proyectos"><span class="face">{t.seeProjects}</span></a>
+              {cvMain
+                ? <a class="btn alt" href={cvMain} download>{t.downloadCv}</a>
+                : <span class="btn alt cv-pending" role="note">{t.downloadCv} <span>[[CV PENDIENTE]]</span></span>}
+            </div>
+            <ul class="hero-links">
+              <li><a class="hero-link" href={waHref} target="_blank" rel="noopener"><PixelIcon name="whatsapp" size={16} /> {t.contactBtn}<span class="sr-only"> WhatsApp {t.newTab}</span></a></li>
+              <li><a class="hero-link" href={mailHref}><PixelIcon name="mail" size={16} /> {t.emailShort}</a></li>
+              {basics.profiles.map((p) => (
+                <li><a class="hero-link" href={p.url} target="_blank" rel="noopener"><PixelIcon name={p.network.toLowerCase()} size={16} /> {p.network}<span class="sr-only"> {t.newTab}</span></a></li>
+              ))}
+            </ul>
+            <p class="hero-win-tag">{hero.achievement}</p>
+          </div>
         </div>
         <div class="hero-win">
           <HeroArt />
@@ -200,20 +228,23 @@ const nav = [
           <h2 id="about-title">{t.nav.about}</h2>
         </div>
         <div class="about-grid">
-          {hasPhoto && (
-            <figure class="polaroid">
-              <span class="tape" aria-hidden="true"></span>
-              <div class="polaroid-frame"><img src="/media/zahir.webp" alt={t.aboutPhotoAlt} width="208" height="260" loading="lazy" decoding="async" /><figcaption>{t.photoCaption}</figcaption></div>
-            </figure>
-          )}
-          <div class:list={['about-text', { 'no-photo': !hasPhoto }]}>
+          <div class="about-text">
             <p>{basics.about.p1}</p>
-            <p>{basics.about.p2}</p>
-            <ul class="about-facts">
-              {aboutFacts.map((f) => <li>{f}</li>)}
-            </ul>
           </div>
+          <ul class="about-facts">
+            {aboutFacts.map((f) => <li>{f}</li>)}
+          </ul>
         </div>
+        <h3 class="sub-h how-h">{t.howTitle}</h3>
+        <ol class="how">
+          {t.howSteps.map((x: { t: string; d: string; i: string }) => (
+            <li>
+              <img class="how-art" src={howArt[x.i].src} alt="" width="102" height="102" loading="lazy" decoding="async" />
+              <h4 class="how-t">{x.t}</h4>
+              <p>{x.d}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
 
@@ -249,7 +280,7 @@ const nav = [
                     <details class="xp-more">
                       <summary><span class="m-open">{t.seeMore}</span><span class="m-close">{t.seeLess}</span><span class="sr-only"> {job.position}</span></summary>
                       <div class="xp-detail">
-                        <ul>{job.highlights.slice(0, 3).map((h: string) => <li>{h}</li>)}</ul>
+                        <ul>{job.highlights.slice(0, 5).map((h: string) => <li>{h}</li>)}</ul>
                         <p class="xp-stack">{job.tags.join(', ')}</p>
                       </div>
                     </details>
@@ -285,6 +316,7 @@ const nav = [
             </div>
           </div>
           <div class="feat-body">
+            {t.projectState[star.case] && <p class="state-tag">{t.projectState[star.case]}</p>}
             <div class="feat-head">
               <PixelIcon name={starCase.icon} size={20} class="card-ic" />
               <h3 class="pname pname-lg" id="pc-star"><button class="stretch" type="button" data-case-open={star.case} aria-label={t.openCase(star.name)}>{star.name}</button></h3>
@@ -309,7 +341,6 @@ const nav = [
             return (
               <article class="rel" aria-labelledby={`pc-${h.case}`}>
                 <div class="rel-media">
-                  {h.status && <span class="badge-px"><PixelIcon name="medal" size={18} /> {h.status}</span>}
                   {h.video ? (
                     <>
                     <img class="vposter" src={h.video.poster} alt="" width="1280" height="720" loading="lazy" decoding="async" />
@@ -324,10 +355,11 @@ const nav = [
                   <span class="open-badge" aria-hidden="true"><Px16 name={h.video ? 'play' : 'expand'} size={16} /></span>
                 </div>
                 <div class="rel-body">
-                  <p class="rel-ctx">{c.context}</p>
+                  {t.projectState[h.case] && <p class="state-tag">{t.projectState[h.case]}</p>}
                   <h3 class="pname" id={`pc-${h.case}`}><button class="stretch" type="button" data-case-open={h.case} aria-label={t.openCase(c.shortName ?? h.name)}>{c.shortName ?? h.name}</button></h3>
+                  <p class="rel-ctx">{c.context}</p>
                   <p class="rel-line">{c.tagline ?? c.subtitle}</p>
-                  <p class="rel-line rel-role"><strong>{t.caseRole}</strong> {c.roleShort ?? c.role}</p>
+                  <p class="rel-role"><strong>{t.caseRole}</strong> {c.roleShort ?? c.role}</p>
                   {(c.result ?? c.keyResult) && <p class="res-badge"><PixelIcon name="star" size={16} /> <span>{c.result ?? c.keyResult}</span></p>}
                 </div>
               </article>
@@ -342,6 +374,7 @@ const nav = [
             <li class="crow">
               <p class="crow-when"><PixelIcon name={p.icon} size={18} class="card-ic" /> <span>{formatPeriod(p.date)}</span></p>
               <div class="crow-what">
+                {t.projectState[p.case] && <p class="state-tag">{t.projectState[p.case]}</p>}
                 <h4 id={`pc-${p.case}`}><button class="stretch" type="button" data-case-open={p.case} aria-label={t.openCase(p.name)}>{p.name}</button></h4>
                 <p>{caseOf(p.case).subtitle}</p>
               </div>
@@ -361,7 +394,8 @@ const nav = [
         </div>
         <article class="res" aria-labelledby="pc-thesis">
           <header class="res-head">
-            <h3 class="pname pname-lg" id="pc-thesis">{thesis.name}</h3>
+            {t.projectState[thesis.case] && <p class="state-tag">{t.projectState[thesis.case]}</p>}
+            <h3 class="pname pname-lg" id="pc-thesis"><button class="tbtn" type="button" data-case-open={thesis.case} aria-label={t.openCase(thesis.name)}>{thesis.name}</button></h3>
             <p>{thesis.title}</p>
           </header>
           <div class="flow">
@@ -397,7 +431,7 @@ const nav = [
           <p class="res-note"><span aria-hidden="true">ⓘ</span> {thesis.note}</p>
         </article>
 
-        <p class="also">{t.alsoPrefix} <a href="#pc-cosmic-mail">{t.alsoGlobal}</a> {t.alsoAnd} <a href="#pc-nawi">{t.alsoParticipant}</a>.</p>
+        <p class="also">{t.alsoPrefix} <a href="#caso-cosmic-mail">{t.alsoGlobal}</a> {t.alsoAnd} <a href="#caso-nawi">{t.alsoParticipant}</a>.</p>
       </div>
     </section>
 
@@ -441,50 +475,66 @@ const nav = [
           ))}
         </ol>
         <div class="edu-grid">
-          <div class="edu-col">
-            <h3 class="sub-h">{t.formation}</h3>
-            {education.map((e: any) => (
-              <article class="edu-item">
-                <h4>{e.institution}</h4>
-                <p class="edu-when">{e.start.slice(0, 4)}–{e.end.slice(0, 4)}</p>
-                <p>{e.area}</p>
-                {e.status.split(' · ').map((x: string) => <p class="edu-note">{x}</p>)}
-                <p class="edu-note">{e.thesis} <a class="inline-link" href="#investigacion">{t.thesisLink}</a></p>
-              </article>
-            ))}
-            {courses.map((a: any) => (
-              <article class="edu-item">
-                <h4>{a.title}</h4>
-                <p class="edu-when">{formatPeriod(a.date)}</p>
-                {a.issuer.split(' · ').map((x: string) => <p class="edu-note">{x}</p>)}
-                {a.image && <button class="link-btn" type="button" data-cert={a.image} data-cert-alt={a.imageAlt}>{a.imageLabel}<span class="sr-only">: {a.title}</span></button>}
-              </article>
-            ))}
-            <div class="edu-item">
-              <h4>{t.languagesLine}</h4>
-              <ul class="lang-badges">
-                {languages.map((l: any) => <li><span aria-hidden="true">{langCode(l.language)} · {l.fluency}</span><span class="sr-only">{l.language}: {l.fluency}</span></li>)}
-              </ul>
+          <div class="edu-main">
+            <h3 class="sub-h sr-only">{t.formation}</h3>
+            <div class="edu-cards">
+              {education.map((e: any) => (
+                <article class="ecard">
+                  <header class="ecard-h">
+                    <Px16 name="cap" size={32} />
+                    <div>
+                      <h4>{e.institution}</h4>
+                      <p class="ecard-meta">{e.area} · {e.start.slice(0, 4)}–{e.end.slice(0, 4)}</p>
+                    </div>
+                  </header>
+                  <ul class="ecard-status">
+                    {e.status.split(' · ').map((x: string, i: number) => <li class:list={{ done: !/trámite|progress/i.test(x) }}>{x}</li>)}
+                  </ul>
+                  <p class="ecard-note">{e.thesis} <a class="inline-link" href="#investigacion">{t.thesisLink}</a></p>
+                </article>
+              ))}
+              {courses.map((a: any) => (
+                <article class="ecard">
+                  <header class="ecard-h">
+                    <Px16 name="chip" size={32} />
+                    <div>
+                      <h4>{a.title}</h4>
+                      <p class="ecard-meta">{a.issuer.split(' · ').join(' · ')} · {formatPeriod(a.date)}</p>
+                    </div>
+                  </header>
+                  {a.image && <button class="btn alt small ecard-btn" type="button" data-cert={a.image} data-cert-alt={a.imageAlt}>{a.imageLabel}<span class="sr-only">: {a.title}</span></button>}
+                </article>
+              ))}
             </div>
           </div>
-          <div class="edu-col">
-            <h3 class="sub-h">{t.recognitions}</h3>
+          <div class="edu-side">
+            <h3 class="sub-h sr-only">{t.recognitions}</h3>
             <ul class="achv-list">
               {awards.map((a: any) => (
                 <li class="achv">
-                  <span class="medal"><Px16 name={a.icon === 'medal' ? 'trophy' : 'rocket'} size={48} /></span>
+                  <span class="medal"><img src={(a.icon === 'medal' ? uiTrofeo : uiNasa).src} alt="" width="68" height="68" loading="lazy" decoding="async" /></span>
                   <div class="achv-body">
                     <p class="achv-lbl">{t.achvLabel}</p>
                     <h4>{a.title}</h4>
-                    <p class="edu-when">{formatPeriod(a.date)}</p>
-                    <p class="edu-note">{a.issuer}</p>
-                    {a.image && <button class="tlink" type="button" data-cert={a.image} data-cert-alt={a.imageAlt}>{a.imageLabel}<span class="sr-only">: {a.title}</span></button>}
+                    <p class="edu-note">{a.issuer} · {formatPeriod(a.date)}</p>
+                    {a.image && <button class="btn alt small ecard-btn" type="button" data-cert={a.image} data-cert-alt={a.imageAlt}>{a.imageLabel}<span class="sr-only">: {a.title}</span></button>}
                   </div>
                 </li>
               ))}
             </ul>
           </div>
         </div>
+      <article class="ecard ecard-wide">
+        <header class="ecard-h">
+          <PixelIcon name="globe" size={32} />
+          <div>
+            <h4>{t.languagesLine}</h4>
+            <ul class="lang-badges">
+              {languages.map((l: any) => <li><span aria-hidden="true">{langCode(l.language)} · {l.fluency}</span><span class="sr-only">{l.language}: {l.fluency}</span></li>)}
+            </ul>
+          </div>
+        </header>
+      </article>
       </div>
     </section>
   </main>
@@ -495,13 +545,17 @@ const nav = [
     <div class="container contact">
       <div class="contact-lead">
         <h2 class="contact-h" id="contact-title">{t.contactLead}</h2>
+        <p class="contact-sub">{t.contactSub}</p>
         <img class="contact-moon" src={moonImg.src} alt="" width="16" height="16" aria-hidden="true" decoding="async" />
       </div>
       <ul class="contact-rows">
         <li class="contact-row">
           <span class="cr-k">{t.emailShort}</span>
-          <a class="cr-v" href={`mailto:${basics.email}`}>{basics.email}</a>
-          <button class="btn alt small" type="button" id="copy-email" data-email={basics.email} data-done={t.emailCopied}><PixelIcon name="mail" size={16} /> <span class="copy-label">{t.copyEmail}</span></button>
+          <a class="cr-v" href={mailHref}>{basics.email}</a>
+          <span class="cr-btns">
+            <a class="btn alt small" href={mailHref}><PixelIcon name="mail" size={16} /> {t.writeEmail}</a>
+            <button class="btn alt small" type="button" id="copy-email" data-email={basics.email} data-done={t.emailCopied}><PixelIcon name="doc" size={16} /> <span class="copy-label">{t.copyEmail}</span></button>
+          </span>
         </li>
         <li class="contact-row">
           <span class="cr-k">WhatsApp</span>
@@ -849,16 +903,16 @@ const nav = [
       closed = true;
       clearTimeout(fallback);
       loader.classList.add('done');
-      setTimeout(() => { root.dataset.loader = 'off'; }, 700);
+      setTimeout(() => { root.dataset.loader = 'off'; }, 600);
     };
     // respaldo por si la animación no llega a terminar (pestaña en segundo plano, etc.)
-    const fallback = setTimeout(close, 5500);
+    const fallback = setTimeout(close, 2500);
     const run = loader.querySelector<HTMLElement>('.ld-run');
     run?.addEventListener('animationend', (e) => {
-      if (e.target === e.currentTarget) setTimeout(close, 350);
+      if (e.target === e.currentTarget) setTimeout(close, 100);
     });
     // si el JS de la página llegó tarde y el pingüino ya terminó, cerrar ya
-    if (run?.getAnimations().some((an) => an.playState === 'finished')) setTimeout(close, 350);
+    if (run?.getAnimations().some((an) => an.playState === 'finished')) setTimeout(close, 150);
     loader.addEventListener('pointerdown', close);
     addEventListener('keydown', close, { once: true });
   }
@@ -1027,7 +1081,11 @@ const nav = [
       }, 600));
     }, 220));
   };
+  // reloj del panel de la laptop: la hora local, al abrir y cada 30 s mientras haya un caso abierto
+  const tickClock = () => { const hm = new Date().toLocaleTimeString(document.documentElement.lang || 'es', { hour: '2-digit', minute: '2-digit' }); document.querySelectorAll<HTMLElement>('[data-clock]').forEach((el) => { el.textContent = hm; }); };
+  window.setInterval(() => { if (document.querySelector('dialog.case-modal[open]')) tickClock(); }, 30000);
   const animateOpen = (d: HTMLDialogElement) => {
+    tickClock();
     stopTimer(d);
     d.dataset.st = 'opening';
     timers.set(d, window.setTimeout(() => d.removeAttribute('data-st'), reduced ? 150 : 800));
@@ -1038,24 +1096,34 @@ const nav = [
     g?.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => showSlide(g, Number(b.dataset.go))));
     g?.querySelectorAll<HTMLElement>('[data-dir]').forEach((b) => b.addEventListener('click', () => showSlide(g, slideIndex(g) + Number(b.dataset.dir))));
 
-    // Técnico → "Texto completo": vista de lectura (la única que puede hacer scroll, solo si se pide)
-    const tech = d.querySelector<HTMLElement>('[data-tech]');
-    const full = d.querySelector<HTMLElement>('[data-fullview]');
-    const showFull = (on: boolean, focus = true) => {
-      if (!tech || !full) return;
-      tech.hidden = on; full.hidden = !on;
-      if (focus) (on ? full.querySelector<HTMLElement>('[data-fullback]') : tech.querySelector<HTMLElement>('[data-full]'))?.focus();
-    };
-    d.querySelector('[data-full]')?.addEventListener('click', () => showFull(true));
-    d.querySelector('[data-fullback]')?.addEventListener('click', () => showFull(false));
-
-    // Galería: rejilla de miniaturas; un clic amplía dentro de la pantalla
+    // Galería: rejilla de miniaturas; un clic amplía dentro de la pantalla. Las imágenes se pueden acercar (botones, rueda, +/−, doble clic) y mover arrastrando
     const grid = d.querySelector<HTMLElement>('[data-grid]');
     const zoom = d.querySelector<HTMLElement>('[data-zoomview]');
-    let zi = -1;
+    const zctl = zoom?.querySelector<HTMLElement>('[data-zctl]');
+    const zpct = zoom?.querySelector<HTMLElement>('[data-zpct]');
+    const zcap = zoom?.querySelector<HTMLElement>('[data-zcap]');
+    const zcount = zoom?.querySelector<HTMLElement>('[data-zcount]');
+    let zi = -1, zs = 1, ztx = 0, zty = 0;
+    const zMedia = () => zoom?.querySelector<HTMLElement>('.cm-zfig:not([hidden]) .cm-zmedia') ?? null;
+    const zImg = () => zMedia()?.querySelector<HTMLImageElement>(':scope > img') ?? null;
+    const zApply = () => {
+      const m = zMedia(), img = zImg(); if (!m || !img) return;
+      const r = m.getBoundingClientRect();
+      ztx = Math.min(0, Math.max(r.width * (1 - zs), ztx)); zty = Math.min(0, Math.max(r.height * (1 - zs), zty));
+      img.style.transform = zs === 1 ? '' : `translate(${ztx}px, ${zty}px) scale(${zs})`;
+      m.classList.toggle('is-zoomed', zs > 1);
+      if (zpct) zpct.textContent = `${Math.round(zs * 100)}%`;
+    };
+    const zReset = () => { zs = 1; ztx = 0; zty = 0; zApply(); };
+    const zAt = (ns: number, cx: number, cy: number) => {
+      ns = Math.min(6, Math.max(1, ns)); const k = ns / zs;
+      ztx = cx - (cx - ztx) * k; zty = cy - (cy - zty) * k; zs = ns; zApply();
+    };
+    const zCenter = () => { const r = zMedia()?.getBoundingClientRect(); return r ? [r.width / 2, r.height / 2] : [0, 0]; };
     const showZoom = (i: number, focus = true) => {
       if (!grid || !zoom) return;
       const figs = [...zoom.querySelectorAll<HTMLElement>('.cm-zfig')];
+      zReset();
       if (i < 0) {
         figs.forEach((f) => { f.hidden = true; f.querySelectorAll('video').forEach((v) => v.pause()); });
         resetYt(zoom);
@@ -1064,19 +1132,54 @@ const nav = [
         zi = -1;
         return;
       }
+      figs.forEach((f) => f.querySelectorAll('video').forEach((v) => v.pause()));
+      resetYt(zoom);
       zi = i; grid.hidden = true; zoom.hidden = false;
+      if (zcount) zcount.textContent = `${i + 1} / ${figs.length}`;
       figs.forEach((f, k) => { f.hidden = k !== i; });
+      if (zcap) zcap.textContent = figs[i]?.querySelector('[data-zfigcap]')?.textContent ?? '';
+      if (zctl) zctl.hidden = !zImg();
       if (focus) zoom.querySelector<HTMLElement>('[data-zback]')?.focus();
     };
     d.querySelectorAll<HTMLElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => showZoom(Number(b.dataset.zoom))));
     d.querySelector('[data-zback]')?.addEventListener('click', () => showZoom(-1));
+    const zGo = (dlt: number) => { const n = zoom?.querySelectorAll('.cm-zfig').length ?? 0; if (n > 1 && zi >= 0) showZoom((zi + dlt + n) % n, false); };
+    zoom?.querySelector('[data-zprev]')?.addEventListener('click', () => zGo(-1));
+    zoom?.querySelector('[data-znext]')?.addEventListener('click', () => zGo(1));
+    zoom?.addEventListener('keydown', (e) => {
+      const tg = e.target as HTMLElement;
+      if (tg.closest('video, iframe') || (zs > 1 && tg.classList.contains('cm-zmedia'))) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); zGo(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); zGo(1); }
+    });
+    zoom?.querySelector('[data-zin]')?.addEventListener('click', () => { const [cx, cy] = zCenter(); zAt(zs * 1.4, cx, cy); });
+    zoom?.querySelector('[data-zout]')?.addEventListener('click', () => { const [cx, cy] = zCenter(); zAt(zs / 1.4, cx, cy); });
+    zoom?.querySelector('[data-zfit]')?.addEventListener('click', zReset);
+    zoom?.querySelectorAll<HTMLElement>('.cm-zmedia').forEach((m) => {
+      const img = m.querySelector<HTMLImageElement>(':scope > img'); if (!img) return;
+      m.classList.add('is-zoomable');
+      const pos = (e: MouseEvent) => { const r = m.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      m.addEventListener('wheel', (e) => { e.preventDefault(); const [cx, cy] = pos(e); zAt(zs * (e.deltaY < 0 ? 1.18 : 1 / 1.18), cx, cy); }, { passive: false });
+      m.addEventListener('dblclick', (e) => { const [cx, cy] = pos(e); if (zs > 1) zReset(); else zAt(2.5, cx, cy); });
+      let drag: { x: number; y: number; tx: number; ty: number } | null = null;
+      m.addEventListener('pointerdown', (e) => { if (zs <= 1 || e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, tx: ztx, ty: zty }; m.setPointerCapture(e.pointerId); m.classList.add('is-panning'); });
+      m.addEventListener('pointermove', (e) => { if (!drag) return; ztx = drag.tx + e.clientX - drag.x; zty = drag.ty + e.clientY - drag.y; zApply(); });
+      const end = () => { drag = null; m.classList.remove('is-panning'); };
+      m.addEventListener('pointerup', end); m.addEventListener('pointercancel', end);
+      m.addEventListener('keydown', (e) => {
+        const [cx, cy] = zCenter();
+        if (e.key === '+' || e.key === '=') { e.preventDefault(); zAt(zs * 1.4, cx, cy); }
+        else if (e.key === '-' || e.key === '_') { e.preventDefault(); zAt(zs / 1.4, cx, cy); }
+        else if (e.key === '0') { e.preventDefault(); zReset(); }
+        else if (zs > 1 && e.key.startsWith('Arrow')) { e.preventDefault(); const st = 60; if (e.key === 'ArrowLeft') ztx += st; if (e.key === 'ArrowRight') ztx -= st; if (e.key === 'ArrowUp') zty += st; if (e.key === 'ArrowDown') zty -= st; zApply(); }
+      });
+    });
 
     // Vistas: cada botón del dock abre una vista dentro de la laptop (Inicio, Demo, Código, Video, Galería, Técnico…); la abierta queda marcada con aria-pressed
     const panels = [...d.querySelectorAll<HTMLElement>('[data-panel]')];
     const setView = (v: string, focus = true) => {
       const from = d.dataset.view ?? 'sum';
       if (v === from) return;
-      showZoom(-1, false); showFull(false, false);
+      showZoom(-1, false);
       d.dataset.view = v;
       panels.forEach((pn) => pn.classList.toggle('is-off', pn.dataset.panel !== v));
       d.querySelectorAll<HTMLElement>('[data-view-go]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewGo === v)));
@@ -1098,7 +1201,6 @@ const nav = [
       e.preventDefault();
       if (closing(d)) { stopTimer(d); d.close(); return; } // un segundo Esc o un clic termina el cierre al instante
       if (zi >= 0) return showZoom(-1);
-      if (full && !full.hidden) return showFull(false);
       if (d.dataset.view !== 'sum') return setView('sum');
       requestClose(d);
     });
@@ -1116,7 +1218,7 @@ const nav = [
       d.removeAttribute('data-st');
       d.querySelectorAll('video').forEach((v) => v.pause());
       resetYt(d); // al cerrar, el video de YouTube se detiene
-      showZoom(-1, false); showFull(false, false); setView('sum', false);
+      showZoom(-1, false); setView('sum', false);
       if (opener && opener.isConnected) { opener.focus({ preventScroll: true }); opener = null; }
       if (g) showSlide(g, 0, false); // al volver a abrir, empieza otra vez por el video
       if (location.hash === `#caso-${d.id.replace('case-', '')}`) history.replaceState(null, '', location.pathname + location.search);
@@ -1154,7 +1256,7 @@ const nav = [
   :root[data-loader='on'], :root[data-loader='on'] body { overflow: hidden; }
   :root[data-loader='on'] :is(header, main, footer) * { animation-play-state: paused !important; }
   /* respaldo: si el JavaScript fallara, la pantalla se oculta sola a los 6 s */
-  :root[data-loader='on'] .loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; cursor: pointer; animation: ld-gone 0.01s steps(1) 6s forwards; }
+  :root[data-loader='on'] .loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; cursor: pointer; animation: ld-gone 0.01s steps(1) 3s forwards; }
   @keyframes ld-gone { to { visibility: hidden; }}
   .ld-blinds { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(8, 1fr); }
   .ld-blinds i { background: #08080b; }
@@ -1172,13 +1274,13 @@ const nav = [
      una sola animación de transform, igual que la barra, así ninguna línea se adelanta ni se atrasa */
   .ld-log { position: relative; overflow: hidden; list-style: none; margin: 0 0 var(--s-1); padding: 0; height: 100px; display: grid; grid-auto-rows: 20px; row-gap: 5px; align-content: start; font-family: ui-monospace, 'DejaVu Sans Mono', monospace; font-size: var(--t-sm); line-height: 15px; white-space: nowrap; }
   .ld-log li.ld-hide { position: absolute; inset: 0; background: #12152a; }
-  .go .ld-log li.ld-hide { animation: ld-lines 2.8s steps(4, jump-start) 0.2s both; }
+  .go .ld-log li.ld-hide { animation: ld-lines 0.8s steps(4, jump-start) 0.1s both; }
   @keyframes ld-lines { from { transform: translateY(0); } to { transform: translateY(100%); }}
   .ld-log li:first-child { color: var(--c-celeste); }
   .ld-log b { color: #5ee6a8; font-weight: 400; }
   .ld-track { height: 65px; margin-bottom: calc(-1 * var(--s-2) - 5px); } /* apoyado sobre la barra (5 px = contorno inferior del sprite) */
   .ld-run { width: 100%; }
-  .go .ld-run { animation: ld-run 3s steps(24) 0.2s both; }
+  .go .ld-run { animation: ld-run 0.8s steps(24) 0.1s both; }
   /* el pingüino de Linux avanza contoneándose sobre la barra */
   .ld-run :global(.ld-penguin) { display: block; transform-origin: 50% 100%; animation: waddle 0.36s steps(1) infinite; }
   .ld-run :global(.ld-penguin svg) { display: block; }
@@ -1191,13 +1293,13 @@ const nav = [
   .ld-bar i { position: absolute; inset: 4px 0 4px 4px; --blk: repeating-linear-gradient(to right, var(--b) 0 calc(100% / 12 - 4px), transparent calc(100% / 12 - 4px) calc(100% / 12)); }
   .ld-lit { --b: var(--amber); background: var(--blk); }
   .ld-cover { --b: #2e2432; background: var(--blk), #12152a; }
-  .go .ld-cover { animation: ld-fill 3s steps(12) 0.2s both; }
+  .go .ld-cover { animation: ld-fill 0.8s steps(12) 0.1s both; }
   @keyframes ld-fill { to { transform: translateX(100%); }}
   .ld-skip { margin: 0; font-size: var(--fs-chip); color: #8a90b8; text-align: center; }
   /* salida: el texto se apaga y las franjas se recogen alternando lados (persianas) */
   .loader.done { pointer-events: none; }
   .loader.done .ld-center, .loader.done::after { opacity: 0; transition: opacity 0.15s steps(2); }
-  .loader.done .ld-blinds i { transform: scaleX(0); transition: transform 0.45s steps(6) calc(var(--k) * 0.03s); }
+  .loader.done .ld-blinds i { transform: scaleX(0); transition: transform 0.35s steps(6) calc(var(--k) * 0.03s); }
   /* botón de música: ecualizador y notas que salen mientras suena; pulso mientras espera el primer clic */
   .music-btn { position: relative; display: inline-flex; align-items: center; gap: 5px; }
   .note { display: block; }
@@ -1328,18 +1430,22 @@ const nav = [
   .contact-moon { display: block; width: calc(var(--c) * 16); height: calc(var(--c) * 16); margin: calc(var(--c) * 4) 0 0 calc(var(--c) * 14); image-rendering: pixelated; pointer-events: none; }
   @media (max-width: 960px) { .contact-moon { position: absolute; right: 0; top: 0; margin: 0; } }
   .contact-h { margin: 0; font-size: clamp(var(--t-3), 4.4vw, var(--t-5)); line-height: 1.1; letter-spacing: -0.015em; color: var(--text); }
-  .contact-rows { list-style: none; margin: 0; padding: 0; border-top: var(--px) solid var(--edge-strong); }
-  .contact-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: var(--s-2); align-items: center; padding: var(--s-2) 0; border-bottom: var(--px) solid var(--edge); }
-  .cr-k { font-weight: 600; font-size: var(--t-sm); color: #e8e4f4; text-shadow: 1px 1px 0 #05050c, -1px 1px 0 #05050c; }
-  .cr-v { min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-body); color: var(--text); text-decoration: none; text-shadow: 1px 1px 0 #05050c; }
+  .contact-rows { list-style: none; margin: 0; padding: 0 var(--s-3); background: rgb(20 18 28 / 0.9); border: 1px solid var(--edge-strong); box-shadow: 0 0 0 4px rgb(5 5 12 / 0.35); }
+  .contact-row:last-child { border-bottom: 0; }
+  .contact-row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; gap: var(--s-2); align-items: center; padding: var(--s-2) 0; border-bottom: var(--px) solid var(--edge); }
+  .cr-k { font-weight: 700; font-size: var(--t-sm); color: var(--lavanda); }
+  .cr-v { min-width: 0; overflow-wrap: break-word; font-size: var(--fs-body); color: var(--luna); text-decoration: none; }
   a.cr-v { display: inline-block; padding-block: 8px; }
   a.cr-v:hover { color: var(--luna); text-decoration: underline; }
   .contact-row .btn { white-space: nowrap; }
+  .cr-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-1); }
   @media (max-width: 960px) { .contact { grid-template-columns: 1fr; gap: var(--s-4); padding-top: 9rem; } }
   @media (max-width: 560px) {
     .contact { padding-top: 7rem; }
     .contact-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .contact-row .btn { justify-self: start; margin-top: 6px; }
+    .cr-btns { justify-content: flex-start; margin-top: 6px; }
+    .cr-btns .btn { margin-top: 0; }
   }
 
   /* ============ Fase 3: portada ============ */
@@ -1351,12 +1457,48 @@ const nav = [
   .hero-open { display: flex; align-items: center; gap: 0.65rem; margin: 0 0 var(--s-3); font-weight: 700; font-size: var(--t-sm); line-height: 1.3; color: var(--text); }
   .hero-dot { flex: none; width: 10px; height: 10px; background: var(--c-lime); box-shadow: 0 0 0 2px var(--noche), 0 0 0 4px color-mix(in srgb, var(--c-lime) 35%, transparent); animation: open-pulse 2.4s steps(4) infinite; }
   @keyframes open-pulse { 50% { opacity: 0.35; } }
-  .hero-name { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(var(--t-1), 2.4vw, var(--t-3)); line-height: 1.3; color: var(--luna); white-space: nowrap; }
+  .hero-id { margin: 0 0 var(--s-3); }
+  .hero-name { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(1.25rem, 8.2vw, var(--t-5)); line-height: 1.2; color: var(--luna); white-space: nowrap; }
   .hero-name:focus { outline: none; }
-  .hero-role { margin: 0 0 var(--s-2); font-family: var(--font-display); font-weight: 600; font-size: clamp(var(--t-1), 2.4vw, var(--t-3)); line-height: 1.2; color: var(--text); }
-  .hero-headline { max-width: 54ch; margin: 0 0 var(--s-3); font-size: var(--t-1); line-height: 1.55; color: var(--text-muted); }
+  .hero-role { margin: 8px 0 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(var(--t-2), 7vw, var(--t-4)); line-height: 1.15; color: var(--text); }
+  .contact-lead .contact-sub { max-width: 34ch; margin: var(--s-3) 0 0; font-size: var(--t-sm); line-height: 1.5; color: #e8e4f4; text-shadow: 1px 1px 0 #05050c, -1px 1px 0 #05050c; }
+  .how-h { margin-top: var(--s-5); }
+  .how { counter-reset: how; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); margin: var(--s-3) 0 0; padding: 0; list-style: none; }
+  .how li { counter-increment: how; position: relative; display: grid; gap: 8px; align-content: start; padding: var(--s-2) var(--s-2) var(--s-3); background: var(--noche-3); border: 1px solid var(--edge); }
+  .how-art { display: block; width: 102px; height: 102px; image-rendering: pixelated; }
+  .how-t { margin: 0; font-family: var(--font-display); font-size: var(--t-1); font-weight: 600; line-height: 1.2; color: var(--luna); }
+  .how-t::before { content: counter(how) ' '; color: var(--fuego); }
+  .how li p { margin: 0; font-size: var(--t-0); line-height: 1.5; color: var(--text); }
+  .how li:not(:last-child)::after { content: ''; position: absolute; top: 66px; left: 100%; width: var(--s-4); height: 2px; background: var(--lavanda); box-shadow: calc(var(--s-4) - 8px) -4px 0 -0px transparent; }
+  .how li:not(:last-child)::before { content: ''; position: absolute; top: 62px; left: calc(100% + var(--s-4) - 6px); width: 6px; height: 10px; background: linear-gradient(var(--lavanda), var(--lavanda)) 0 0 / 2px 100% no-repeat, linear-gradient(var(--lavanda), var(--lavanda)) 2px 2px / 2px calc(100% - 4px) no-repeat, linear-gradient(var(--lavanda), var(--lavanda)) 4px 4px / 2px calc(100% - 8px) no-repeat; }
+  @media (max-width: 860px) {
+    .how { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+    .how li:not(:last-child)::after { top: 100%; left: 66px; width: 2px; height: var(--s-4); }
+    .how li:not(:last-child)::before { top: calc(100% + var(--s-4) - 6px); left: 61px; width: 12px; height: 6px; background: linear-gradient(var(--lavanda), var(--lavanda)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--lavanda), var(--lavanda)) 2px 2px / calc(100% - 4px) 2px no-repeat, linear-gradient(var(--lavanda), var(--lavanda)) 4px 4px / calc(100% - 8px) 2px no-repeat; }
+  }
+  .hero-sub { max-width: 36ch; text-wrap: balance; margin: 12px 0 0; font-size: var(--t-1); line-height: 1.4; color: var(--text); }
+  .hero-xp { margin: 0 0 var(--s-3); max-width: 52ch; }
+  .hero-xp p { margin: 0; font-size: var(--t-0); line-height: 1.5; color: var(--niebla); }
+  .hero-headline { color: var(--text) !important; }
+  .hero-stack { margin-top: 4px !important; font-size: var(--t-sm) !important; }
+  .hero-figs { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); max-width: 520px; margin: 0 0 var(--s-3); padding: var(--s-2) 0 0; border-top: 1px solid var(--linea); }
+  .hero-figs li { display: grid; gap: 4px; align-content: start; }
+  .hero-figs strong { font-family: var(--font-display); font-weight: 600; font-size: var(--t-2); line-height: 1.1; color: var(--text); }
+  .hero-figs span { font-size: 13px; line-height: 1.35; color: var(--text-muted); }
+  .hero-cta { display: grid; gap: 12px; }
+  .hero-win-tag { margin: 0; font-size: var(--t-sm); font-weight: 600; color: #ffb48f; }
+  .cv-pending { border-style: dashed; cursor: default; color: var(--niebla); }
+  .cv-pending span { color: var(--fuego); }
+  /* polaroid grande en el espacio entre el texto y la cabaña: marco claro con esquinas en escalera, cinta pixel y +3° */
+  .hero-pola { --notch: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); position: absolute; z-index: 4; top: 60px; left: calc(50% - min(600px, 50% - var(--m)) + 626px); width: clamp(180px, 14vw, 210px); margin: 0; transform: rotate(3deg); }
+  .hero-pola::before { content: ''; position: absolute; inset: 0; transform: translate(6px, 6px); background: var(--noche-3); clip-path: var(--notch); }
+  .hero-pola-frame { position: relative; padding: 8px 8px 30px; background: rgb(238 234 244 / 0.94); clip-path: var(--notch); }
+  .hero-pola img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; background: var(--noche-3); }
+  .hero-pola figcaption { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; display: grid; place-items: center; font-size: var(--t-sm); font-weight: 700; color: var(--noche); }
+  .hero-tape { position: absolute; z-index: 2; top: -9px; left: 50%; width: 64px; height: 18px; margin-left: -32px; background: rgb(156 139 224 / 0.7); transform: rotate(-4deg); }
   .actions { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-2); }
   .hero-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0 var(--s-3); margin: var(--s-2) 0 0; padding: 0; }
+  .hero-links { margin-top: 0 !important; }
   .hero-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--t-sm); font-weight: 600; color: var(--text-muted); text-decoration: none; }
   .hero-link:hover { color: var(--luna); text-decoration: underline; }
   /* ventana de la cabaña: escena completa, movimiento mínimo (fuego y humo) */
@@ -1369,49 +1511,68 @@ const nav = [
   @media (prefers-reduced-motion: reduce) { .hero-dot { animation: none; } }
 
   /* ============ Fase 4: proyectos e investigación ============ */
-  .pname { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: var(--t-0); line-height: 1.5; color: var(--luna); }
-  .pname-lg { font-size: var(--t-2); }
+  .pname { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-2); line-height: 1.15; letter-spacing: -0.01em; color: var(--luna); }
+  .pname-lg { font-size: var(--t-3); }
   .sub-h { margin: var(--s-6) 0 var(--s-2); font-size: var(--t-1); }
   .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-2); }
   .card-top :global(.card-ic), .crow-when :global(.card-ic) { flex: none; color: var(--lavanda); }
   .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font: inherit; font-size: var(--t-sm); font-weight: 700; color: var(--lavanda); background: none; border: 0; cursor: pointer; text-decoration: none; text-underline-offset: 3px; }
   .link-btn:is(:hover, :focus-visible) { color: var(--luna); text-decoration: underline; }
   /* ============ Fase 5: capacidades, formación y contacto ============ */
-  .edu-col .sub-h { margin-top: 0; }
-  .edu-item { padding: var(--s-2) 0; border-top: 1px solid var(--linea); }
-  .edu-item h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-1); line-height: 1.3; }
-  .edu-item p { margin: 2px 0 0; line-height: 1.55; }
+  .edu-main .sub-h, .edu-side .sub-h:first-child { margin-top: 0; }
   .edu-when { font-size: var(--t-sm); color: var(--text-muted); }
   .edu-note { font-size: var(--t-sm); color: var(--text-muted); }
-  .edu-item :global(.card-ic) { flex: none; color: var(--lavanda); }
+  .edu-cards { display: grid; }
+  .ecard { display: grid; gap: var(--s-2); padding: var(--s-3); background: var(--surface); border: 1px solid var(--linea); }
+  .ecard-h { display: flex; gap: var(--s-2); align-items: flex-start; }
+  .ecard-h :global(.px16), .ecard-h :global(svg) { flex: none; color: var(--lavanda); }
+  .ecard .lang-badges { margin-top: 8px; }
+  .ecard h4 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-1); line-height: 1.3; }
+  .ecard-meta { margin: 4px 0 0; font-size: var(--t-sm); color: var(--text-muted); }
+  .ecard-status { list-style: none; display: flex; flex-wrap: wrap; gap: 6px var(--s-3); margin: 0; padding: 0; font-size: var(--t-sm); font-weight: 600; color: var(--text); }
+  .ecard-status li { position: relative; padding-left: 16px; }
+  .ecard-status li::before { content: ''; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; border: 2px solid var(--lavanda); box-sizing: border-box; }
+  .ecard-status li.done::before { background: var(--lavanda); }
+  .ecard-note { margin: 0; font-size: var(--t-sm); line-height: 1.55; color: var(--text-muted); }
+  .ecard-btn { justify-self: start; }
   .inline-link { color: var(--lavanda); text-decoration: underline; text-underline-offset: 3px; }
   .lang-badges { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s-1); margin: var(--s-1) 0 0; padding: 0; }
   .lang-badges li { padding: 4px 12px; font-size: var(--t-sm); font-weight: 700; color: var(--luna); background: var(--noche-3); border: 2px solid var(--edge-strong); }
   /* ruta académica 2021 → 2026 (vertical en móvil) */
   .route { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin: 0 0 var(--s-5); padding: 0; }
-  .route-step { position: relative; display: grid; gap: 2px; align-content: start; min-width: 0; }
+  .route-step { position: relative; display: grid; gap: 2px; align-content: start; justify-items: center; text-align: center; min-width: 0; }
   .route-step :global(.px16) { margin-bottom: 6px; }
-  .route-step:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: 44px; width: calc(100% - 44px + var(--gap) - 12px); height: 2px; background: repeating-linear-gradient(90deg, var(--niebla) 0 4px, transparent 4px 8px); }
+  .route-step:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: calc(50% + 28px); width: calc(100% + var(--gap) - 56px); height: 2px; background: repeating-linear-gradient(90deg, var(--niebla) 0 4px, transparent 4px 8px); }
   .route-year { margin: 0; font-family: var(--font-title); font-size: 0.7rem; line-height: 1.4; color: var(--lavanda); }
   .route-label { margin: 0; font-weight: 600; line-height: 1.4; text-wrap: balance; }
+  /* ruta: el primer paso queda al borde izquierdo y el último al derecho (como las tarjetas de abajo); los del medio, centrados */
+  @media (min-width: 701px) {
+    .route-step:first-child { justify-items: start; text-align: left; }
+    .route-step:last-child { justify-items: end; text-align: right; }
+    .route-step:first-child::after { left: 40px; width: calc(150% + var(--gap) - 64px); }
+    .route-step:nth-child(2)::after { left: calc(50% + 24px); width: calc(100% + var(--gap) - 48px); }
+    .route-step:nth-child(3)::after { left: calc(50% + 24px); width: calc(150% + var(--gap) - 64px); }
+  }
   @media (max-width: 700px) {
     .route { grid-template-columns: 1fr; gap: var(--s-3); }
-    .route-step { padding-left: 48px; min-height: 32px; }
+    .route-step { padding-left: 48px; min-height: 32px; justify-items: start; text-align: left; }
     .route-step :global(.px16) { position: absolute; left: 0; top: 0; }
     .route-step:not(:last-child)::after { top: 38px; left: 15px; width: 2px; height: calc(100% - 38px + var(--s-3) - 6px); background: repeating-linear-gradient(180deg, var(--niebla) 0 4px, transparent 4px 8px); }
   }
   /* logros desbloqueados */
   .achv-list { list-style: none; margin: 0; padding: 0; }
-  .achv { display: flex; gap: var(--s-2); padding: var(--s-2) 0; border-top: 1px solid var(--linea); }
-  .medal { position: relative; flex: none; width: 48px; height: 48px; }
+  .achv { display: flex; gap: var(--s-2); align-items: flex-start; padding: var(--s-3); background: var(--surface); border: 1px solid var(--linea); }
+  .medal { position: relative; flex: none; width: 68px; height: 68px; }
+  .medal img { display: block; width: 68px; height: 68px; image-rendering: pixelated; }
   .medal::after { content: ''; position: absolute; top: 2px; right: -2px; width: 4px; height: 4px; background: #fff; box-shadow: -4px 0 #fff, 4px 0 #fff, 0 -4px #fff, 0 4px #fff; opacity: 0; }
   .achv.shine .medal::after { animation: sparkle 0.9s steps(1) 1 both; }
   @keyframes sparkle { 0% { opacity: 0; } 20%, 60% { opacity: 1; } 40% { opacity: 0.4; } 80%, 100% { opacity: 0; } }
   .achv-body { min-width: 0; }
-  .achv-body > :not(.achv-lbl) { margin: 2px 0 0; }
+  .achv-body > :not(.achv-lbl) { margin: 4px 0 0; }
+  .achv-body .ecard-btn { margin-top: var(--s-2); }
   .achv-lbl { margin: 0 !important; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--lavanda); }
   .achv h4 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-1); line-height: 1.3; }
-  .contact-h { font-family: var(--font-display); font-weight: 600; max-width: 14ch; }
+  .contact-h { font-family: var(--font-display); font-weight: 600; font-size: clamp(var(--t-2), 3.2vw, var(--t-4)); max-width: 17ch; text-wrap: balance; }
   .footer { text-align: left; }
   .foot-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-1) var(--s-3); }
   .foot-right { display: flex; align-items: center; gap: var(--s-2); }
@@ -1439,6 +1600,8 @@ const nav = [
     .hero { display: block; min-height: 0; padding-block: var(--s-5) 0; }
     main > .hero { padding-block: var(--s-5) 0; }
     .hero-inner { width: min(1200px, 100% - 2 * var(--m)); }
+    .hero-pola { position: relative; top: auto; left: auto; width: 140px; margin: 0 auto var(--s-4); transform: none; }
+    .hero-pola::before { transform: translate(4px, 4px); }
     .hero-win { position: relative; inset: auto; height: calc(var(--c) * 118); margin: var(--s-5) 0 0 calc(50% - 50vw); width: 100vw; }
     .hero-win::after { background: linear-gradient(180deg, rgba(20, 18, 28, 0.55) 0, rgba(20, 18, 28, 0) 40%); }
   }
@@ -1471,33 +1634,18 @@ const nav = [
   .seps > .row > *::before { content: ''; position: absolute; left: 6px; top: 50%; width: 4px; height: 4px; margin-top: -2px; background: var(--edge-strong); }
 
   /* --- Portada: sin foto, estrellas fuera de la zona del texto, credenciales en lista --- */
-  .hero-open { margin-bottom: var(--s-2); }
-  .hero-meta { margin: 8px 0 var(--s-3); font-size: var(--t-sm); color: var(--text-muted); }
-  .hero-role { text-wrap: balance; }
-  .hero-creds { list-style: none; display: grid; gap: 8px; margin: 0 0 var(--s-4); padding: 0; font-size: var(--t-0); font-weight: 600; color: var(--text); }
-  .hero-creds li { position: relative; padding-left: var(--s-3); }
-  .hero-creds li::before { content: ''; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; background: var(--lavanda); }
+  .hero-open { margin-bottom: var(--s-4); }
 
-  /* --- Sobre mí: banda --noche-2 con la foto como una polaroid pixel --- */
+  /* --- Sobre mí: banda --noche-2, sin foto (ya está en el hero): un párrafo, datos rápidos y "Cómo trabajo" --- */
   .about-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s-4); align-items: start; }
-  /* polaroid pixel: marco --luna al 90 % (8 px a los lados y arriba, 28 px abajo), foto 4:5, cinta lavanda y -2° solo en pantallas grandes */
-  .polaroid { --notch: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
-    position: relative; grid-column: 1 / span 3; width: 224px; margin: 0; transform: rotate(-2deg); }
-  .polaroid::before { content: ''; position: absolute; inset: 0; transform: translate(6px, 6px); background: var(--noche-3); clip-path: var(--notch); }
-  .polaroid-frame { position: relative; padding: 8px 8px 28px; background: rgb(238 234 244 / 0.9); clip-path: var(--notch); line-height: 0; }
-  .polaroid img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; background: var(--noche-3); }
-  .polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; display: grid; place-items: center; font-family: var(--font-title); font-size: 8px; line-height: 1; color: var(--noche); }
-  .tape { position: absolute; z-index: 2; top: -9px; right: 20px; width: 56px; height: 18px; background: rgb(156 139 224 / 0.6); transform: rotate(8deg); }
-  .about-text { grid-column: 4 / span 8; display: grid; gap: var(--s-2); min-width: 0; }
-  .about-text.no-photo { grid-column: 1 / span 8; }
-  .about-text p { margin: 0; max-width: 68ch; line-height: 1.65; }
-  .about-facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px var(--s-4); margin: var(--s-1) 0 0; padding: var(--s-2) 0 0; border-top: 1px solid var(--linea); font-weight: 600; font-size: var(--t-0); }
+  .about-text { grid-column: 1 / span 7; display: grid; gap: var(--s-2); min-width: 0; }
+  .about-text p { margin: 0; max-width: 60ch; line-height: 1.65; }
+  .about-facts { grid-column: 8 / span 5; list-style: none; display: grid; gap: 10px; margin: 0; padding: 0 0 0 var(--s-3); border-left: 1px solid var(--linea); font-weight: 600; font-size: var(--t-0); }
   .about-facts li { position: relative; padding-left: var(--s-2); }
   .about-facts li::before { content: ''; position: absolute; left: 0; top: 50%; width: 6px; height: 6px; margin-top: -3px; background: var(--lavanda); }
   @media (max-width: 860px) {
-    .polaroid, .about-text, .about-text.no-photo { grid-column: 1 / -1; }
-    .polaroid { width: 224px; margin-inline: auto; transform: none; }
-    .polaroid::before { display: none; }
+    .about-text, .about-facts { grid-column: 1 / -1; }
+    .about-facts { padding: var(--s-2) 0 0; border-left: 0; border-top: 1px solid var(--linea); }
   }
 
   /* --- Experiencia: solo el letrero de la empresa, una línea de 2 px y los nodos (fogata de 16 px en el puesto actual, cuadrado de 8 px en los anteriores) --- */
@@ -1505,7 +1653,7 @@ const nav = [
   .xp::before { content: ''; position: absolute; top: 40px; bottom: 0; left: calc((100% + var(--gap)) / 4 + 7px); width: 2px; background: linear-gradient(var(--linea) calc(100% - 120px), transparent); }
   .xp-co { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding-block: var(--s-4); border-top: 1px solid var(--linea); }
   .xp-co:last-child { border-bottom: 1px solid var(--linea); }
-  .xp-co-h { grid-column: 1 / span 3; position: sticky; top: 88px; align-self: start; justify-self: start; max-width: 100%; box-sizing: border-box; padding: 6px 10px; background: #6e4630; border: 3px solid #4a2e1f; box-shadow: 3px 3px 0 #0c0b12; }
+  .xp-co-h { grid-column: 1 / span 3; position: sticky; top: 88px; align-self: start; justify-self: stretch; display: flex; flex-direction: column; justify-content: center; min-height: 84px; max-width: 100%; box-sizing: border-box; padding: 6px 10px; background: #6e4630; border: 3px solid #4a2e1f; box-shadow: 3px 3px 0 #0c0b12; }
   .xp-co-h.has-case { padding-right: 38px; }
   .xp-co-h::before, .xp-co-h::after { content: ''; position: absolute; top: 3px; width: 4px; height: 4px; background: #d8cfa8; }
   .xp-co-h::before { left: 3px; } .xp-co-h::after { right: 3px; }
@@ -1543,6 +1691,9 @@ const nav = [
   }
 
   /* --- Proyectos --- */
+  .tbtn { padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+  .tbtn:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+  .tbtn:focus-visible { outline: 2px solid var(--lavanda); outline-offset: 4px; }
   .stretch { padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
   .stretch::after { content: ''; position: absolute; inset: 0; z-index: 2; }
   .stretch:focus-visible { outline: 2px solid var(--lavanda); outline-offset: 4px; }
@@ -1562,26 +1713,23 @@ const nav = [
   .feat-head :global(.card-ic) { flex: none; color: var(--lavanda); }
   .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; }
   .chips li { padding: 2px 8px; font-size: 13px; line-height: 1.5; color: var(--text-muted); border: 1px solid var(--edge-strong); border-radius: var(--r-ui); white-space: nowrap; }
-  .feat-lead { margin: 0; font-size: var(--t-1); line-height: 1.45; color: var(--text-muted); }
+  .feat-lead { margin: 0; font-size: var(--t-0); line-height: 1.55; color: var(--text); }
   .figs { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin: var(--s-1) 0 0; padding: var(--s-2) 0 0; border-top: 1px solid var(--linea); }
   .figs li { display: grid; gap: 4px; align-content: start; }
-  .figs strong { font-family: var(--font-display); font-weight: 600; font-size: 2rem; line-height: 1.1; color: var(--text); overflow-wrap: anywhere; }
-  .figs span { font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+  .figs strong { font-family: var(--font-display); font-weight: 600; font-size: var(--t-2); line-height: 1.1; color: var(--text); overflow-wrap: anywhere; }
+  .figs span { font-size: 13px; line-height: 1.35; color: var(--text-muted); }
   .feat .btn { position: relative; z-index: 3; justify-self: start; }
   /* Cosmic Mail y Ñawi: dos tarjetas a la misma altura, imagen 16:9 */
   .rel-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s-4); margin-top: var(--s-6); align-items: stretch; }
   .rel { grid-column: span 6; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--linea); }
   .rel-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; line-height: 0; background: #050507; }
-  .badge-px { position: absolute; top: 12px; left: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 36px; white-space: nowrap; font-family: var(--font-title); font-size: 0.7rem; line-height: 1.3; color: var(--noche); background: var(--fuego); border: 2px solid var(--noche); box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5); }
   .rel-body { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; padding: var(--s-3); }
-  .rel-ctx { margin: 0; font-size: var(--t-sm); color: var(--text-muted); }
-  .rel-line { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.5; }
-  .rel-role { color: var(--text-muted); }
+  .rel-ctx { margin: 0; font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+  .rel-line { margin: 6px 0 0; line-height: 1.5; color: var(--text); }
+  .rel-role { margin: 0; font-size: var(--t-sm); line-height: 1.45; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .rel-role strong { color: var(--text); }
   .res-badge { display: flex; align-items: flex-start; gap: 8px; align-self: flex-start; margin: auto 0 0; padding: 6px 10px; font-size: var(--t-sm); font-weight: 600; line-height: 1.35; color: var(--luna); background: color-mix(in srgb, var(--lavanda) 12%, transparent); border: 1px solid var(--lavanda); border-radius: var(--r-ui); }
   .res-badge :global(svg) { flex: none; margin-top: 1px; color: var(--lavanda); }
-  .rel-body > h3 { margin-top: 2px; }
-  .rel-body > .rel-line:first-of-type { margin-top: 0; }
   /* Startups: lista compacta sobre la misma retícula */
   .compact { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
   .crow { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; padding: var(--s-2) 0; border-bottom: 1px solid var(--linea); }
@@ -1613,9 +1761,7 @@ const nav = [
     .crow { row-gap: 4px; }
   }
   @media (max-width: 560px) {
-    .figs strong { font-size: 1.625rem; }
-    .rel-line:not(.rel-role) { white-space: normal; }
-  }
+    }
 
   /* --- Investigación: sin banda; ITEL con la onda en una franja, pasos en dos columnas y la captura a lo ancho --- */
   .res { position: relative; overflow: hidden; background: var(--noche); border: 1px solid var(--edge); padding: var(--s-5); }
@@ -1684,14 +1830,25 @@ const nav = [
   .caps-ask a:is(:hover, :focus-visible) { color: var(--luna); }
 
   /* --- Formación y contacto sobre la misma retícula --- */
-  .edu-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s-4); align-items: start; }
-  .edu-col:nth-child(1) { grid-column: 1 / span 5; }
-  .edu-col:nth-child(2) { grid-column: 7 / span 5; }
+  /* Dos mitades iguales (coinciden con las columnas 1–2 y 3–4 de la ruta); cada tarjeta de Formación comparte fila con su par de Reconocimientos */
+  .edu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto; column-gap: var(--gap); row-gap: var(--s-2); }
+  .edu-main, .edu-side { grid-row: 1 / span 3; display: grid; grid-template-rows: subgrid; row-gap: var(--s-2); }
+  .edu-cards, .achv-list { grid-row: span 2; display: grid; grid-template-rows: subgrid; row-gap: var(--s-2); }
+  .edu-grid .sub-h { margin: 0; }
+  .ecard, .achv { align-content: start; }
+  .ecard-wide { margin-top: var(--s-2); }
+  .ecard-wide .ecard-h { align-items: center; }
+  .ecard-wide .ecard-h > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
+  .ecard-wide .lang-badges { margin: 0; }
   .contact { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
-  .contact-lead { grid-column: 1 / span 5; }
-  .contact-rows { grid-column: 6 / span 7; }
+  .contact-lead { grid-column: 1 / span 4; }
+  .contact-rows { grid-column: 5 / span 8; }
   @media (max-width: 960px) {
-    .edu-col:nth-child(n), .contact-lead, .contact-rows { grid-column: 1 / -1; }
+    .contact-lead, .contact-rows { grid-column: 1 / -1; }
+    .edu-grid { grid-template-columns: 1fr; grid-template-rows: none; row-gap: var(--s-4); }
+    .edu-main, .edu-side, .edu-cards, .achv-list { grid-row: auto; grid-template-rows: none; }
+    .edu-main, .edu-side { row-gap: var(--s-2); }
+    .edu-cards, .achv-list { row-gap: var(--s-2); }
   }
 
   /* --- Detalles finos: enlaces de texto con subrayado en hover y foco; en párrafos se mantiene siempre (el color solo no basta) --- */
