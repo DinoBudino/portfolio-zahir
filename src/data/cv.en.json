@@ -3,7 +3,7 @@
     "name": "Zahir Aredo",
     "fullName": "Zahir Mauricio Aredo Vejarano",
     "label": "Full Stack Developer · Custom Software",
-    "tagline": "Remote full stack developer: custom systems with backend in .NET, Java and Python and interfaces in React and Angular.",
+    "tagline": "Full stack developer: custom systems with backend in .NET, Java and Python and interfaces in React and Angular.",
     "location": "Trujillo, Peru",
     "email": "zaredov1@gmail.com",
     "phone": "+51 986 412 345",
@@ -34,7 +34,7 @@
       "location": "Trujillo, Peru",
       "highlights": [
         "Scrum Master of a team of 4 (3 reporting to me): I organize the weekly work, follow up and review code.",
-        "Led the planning of a data analysis project for DPI del Perú.",
+        "Led the planning of a data analysis project in the healthcare sector.",
         "Integration with an external platform (automatic order sending) and a control panel to handle sending failures.",
         "Fixes to billing files sent to insurers and a review of every report in the system, with standardized downloads."
       ],
@@ -948,8 +948,7 @@
           "items": [
             "REST APIs",
             "HL7",
-            "EDEN PACS",
-            "IMEXHS"
+            "PACS"
           ]
         },
         {
@@ -963,13 +962,13 @@
         }
       ],
       "intro": [
-        "At Intellicare Perú I build and maintain HIS (hospital information) and RIS (radiology) systems for clients such as DPI del Perú and Clínica Ricardo Palma. I joined in February 2025 as a Junior Software Engineer and have been Team Leader since May 2026. I also act as Scrum Master and assign tasks to the team.",
+        "At Intellicare Perú I build and maintain HIS (hospital information) and RIS (radiology) systems for clinics and diagnostic imaging centers. I joined in February 2025 as a Junior Software Engineer and have been Team Leader since May 2026. I also act as Scrum Master and assign tasks to the team.",
         "The work is mostly backend: business logic in C#, data access with Entity Framework and SQL Server, and integrations with external systems through REST APIs and HL7."
       ],
       "featuresTitle": "What I did",
       "features": [
-        "I developed and maintained HIS and RIS modules with C#, ASP.NET MVC and SQL Server for clients such as DPI del Perú and Clínica Ricardo Palma.",
-        "I connected the systems to medical imaging platforms (PACS, such as EDEN PACS and IMEXHS) and to a private hospital through REST APIs and HL7.",
+        "I developed and maintained HIS and RIS modules with C#, ASP.NET MVC and SQL Server for clinics and diagnostic imaging centers.",
+        "I connected the systems to medical imaging platforms (PACS) and to hospitals through REST APIs and HL7.",
         "I optimized SQL queries with projections and pagination, and managed Azure deployments (App Service, Azure SQL and Blob Storage)."
       ],
       "metricsTodo": "TODO: añadir métricas (p. ej., % de mejora en consultas o nº de integraciones en producción).",

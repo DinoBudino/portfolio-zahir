@@ -3,7 +3,7 @@
     "name": "Zahir Aredo",
     "fullName": "Zahir Mauricio Aredo Vejarano",
     "label": "Desarrollador full stack · Sistemas a medida",
-    "tagline": "Desarrollador full stack en remoto: sistemas a medida con backend en .NET, Java y Python e interfaces en React y Angular.",
+    "tagline": "Desarrollador full stack: sistemas a medida con backend en .NET, Java y Python e interfaces en React y Angular.",
     "location": "Trujillo, Perú",
     "email": "zaredov1@gmail.com",
     "phone": "+51 986 412 345",
@@ -34,7 +34,7 @@
       "location": "Trujillo, Perú",
       "highlights": [
         "Scrum Master de un equipo de 4 (3 a mi cargo): organizo el trabajo semanal, hago seguimiento y reviso el código.",
-        "Lideré la planificación de un proyecto de análisis de datos para DPI del Perú.",
+        "Lideré la planificación de un proyecto de análisis de datos en el área de salud.",
         "Integración con una plataforma externa (envío automático de órdenes) y un panel de control para atender fallos de envío.",
         "Corrección de los archivos de cobro a aseguradoras y revisión de todos los reportes del sistema, con descarga estandarizada."
       ],
@@ -951,8 +951,7 @@
           "items": [
             "APIs REST",
             "HL7",
-            "EDEN PACS",
-            "IMEXHS"
+            "PACS"
           ]
         },
         {
@@ -966,13 +965,13 @@
         }
       ],
       "intro": [
-        "En Intellicare Perú desarrollo y mantengo sistemas HIS (información hospitalaria) y RIS (radiología) para clientes como DPI del Perú y Clínica Ricardo Palma. Entré en febrero de 2025 como Ingeniero de Software Junior y desde mayo de 2026 soy Team Leader. También hago de Scrum Master y asigno tareas al equipo.",
+        "En Intellicare Perú desarrollo y mantengo sistemas HIS (información hospitalaria) y RIS (radiología) para clínicas y centros de diagnóstico por imagen. Entré en febrero de 2025 como Ingeniero de Software Junior y desde mayo de 2026 soy Team Leader. También hago de Scrum Master y asigno tareas al equipo.",
         "El trabajo es sobre todo de backend: lógica de negocio en C#, acceso a datos con Entity Framework y SQL Server, e integraciones con sistemas externos mediante APIs REST y HL7."
       ],
       "featuresTitle": "Qué hice",
       "features": [
-        "Desarrollé y mantuve módulos HIS y RIS con C#, ASP.NET MVC y SQL Server para clientes como DPI del Perú y Clínica Ricardo Palma.",
-        "Conecté los sistemas con plataformas de imágenes médicas (PACS, como EDEN PACS e IMEXHS) y con un hospital privado mediante APIs REST y HL7.",
+        "Desarrollé y mantuve módulos HIS y RIS con C#, ASP.NET MVC y SQL Server para clínicas y centros de diagnóstico por imagen.",
+        "Conecté los sistemas con plataformas de imágenes médicas (PACS) y con hospitales mediante APIs REST y HL7.",
         "Optimicé consultas SQL con proyecciones y paginación, y gestioné despliegues en Azure (App Service, Azure SQL y Blob Storage)."
       ],
       "metricsTodo": "TODO: añadir métricas (p. ej., % de mejora en consultas o nº de integraciones en producción).",
