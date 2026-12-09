@@ -35,7 +35,7 @@ Es un sitio estático hecho con [Astro](https://astro.build), sin frameworks de 
 - **Despliegue y dirección:** Cloudflare Pages conectado a GitHub (rama `main`, build `npm run build`, salida `dist`); proyecto `zahir-aredo` → https://zahir-aredo.pages.dev. `robots.txt` y `sitemap.xml` se generan en el build (`src/pages/robots.txt.ts` y `sitemap.xml.ts`) con la dirección de `site`, así que cambian solos al cambiar el dominio. Para un dominio propio: Custom domains en el proyecto de Pages y actualizar `site`.
 - **SEO y compartir:** `Layout.astro` pone título y descripción por idioma, `canonical`, `hreflang` absolutos (se construyen con `site` de `astro.config.mjs`), Open Graph y Twitter con `public/og-image.jpg`, y datos estructurados `Person` (schema.org, JSON-LD) que `Portfolio.astro` arma con los datos de los JSON (nombre, puesto, perfiles, universidad, idiomas y habilidades principales). El favicon (`public/favicon.svg`) son las letras "ZA" en pixel art.
 - **Accesibilidad y movimiento:** con `prefers-reduced-motion` no hay pantalla de carga, se detienen todas las animaciones (estrellas, fogata, punto verde de la portada) y los videos quedan quietos con controles. Las ventanas son `<dialog>` nativos: Esc cierra y el foco vuelve al botón que las abrió. Hay enlace "Saltar al contenido", foco visible y los enlaces externos llevan `noopener` y aviso de pestaña nueva para lectores de pantalla.
-- **Calidad (Lighthouse medido en diciembre 2026, antes del rediseño "Bitácora nocturna"; hay que volver a medir):** accesibilidad, buenas prácticas y SEO 100 en móvil y escritorio, español e inglés; rendimiento 95 en móvil y 100 en escritorio (LCP móvil 3,0 s, CLS 0). Peso transferido: unos 394 KiB. Para repetirlo: `npx lighthouse http://localhost:4321 --view` con Chrome instalado.
+- **Calidad (Lighthouse medido el 2026-12-09 sobre el build actual, con `astro preview`):** rendimiento, accesibilidad, buenas prácticas y SEO 100 en móvil (español) y en escritorio (inglés); LCP móvil 1,4 s, CLS 0. La escena decorativa de la portada no lleva `aria-hidden` en la raíz (contiene elementos enfocables: la repisa, el pingüino y el botón del escritorio); sus imágenes llevan `alt=""` y los globos de texto visual van ocultos para lectores. Para repetirlo: `npx lighthouse http://localhost:4321 --view` con Chrome instalado.
 - **Contacto (datos):** el número sale de `basics.whatsapp` (solo dígitos, con código de país) y `basics.phone` (formato visible); los enlaces, de `basics.profiles`; el mensaje, de `waMessage` en `src/i18n/ui.ts`; los CV, de `basics.cv` y `basics.cvEn`.
 - **CV:** los botones "Descargar CV" aparecen solo si existen `public/cv/CV-Zahir-Aredo.pdf` (español) y `public/cv/CV-Zahir-Aredo-EN.pdf` (inglés). Que existan la foto y los CV se comprueba en `astro.config.mjs` (constantes `__HAS_PHOTO__`, `__HAS_CV__` y `__HAS_CV_EN__`), no dentro de las páginas: en Cloudflare, comprobarlo con `fs` al generar el HTML daba "no existe" y se mostraba el chibi en vez de la foto.
 
@@ -110,12 +110,12 @@ public/
 
 ## Pendientes
 
-- [ ] Copiar los CV en PDF a `public/cv/CV-Zahir-Aredo.pdf` (español) y `public/cv/CV-Zahir-Aredo-EN.pdf` (inglés). Cada botón "Descargar CV" aparece solo cuando su archivo existe.
+- [x] CV en PDF (español e inglés) generados con `tools/cv/gen-cv.py` (`uv run --offline --no-project --with pymupdf python tools/cv/gen-cv.py es|en`): sin nombres de clientes ni plataformas de terceros, con el trabajo de Intellicare como Team Leader (desde mayo de 2026) e Ingeniero de Software Junior (feb 2025–abr 2026). El contenido está en ese script: edítalo ahí y vuelve a generar. Cada botón "Descargar CV" aparece solo cuando su archivo existe.
 - [ ] Ñawi: resultado en CAJATHON 2026 (`resultTodo`).
 - [ ] Añadir cifras de Intellicare y PLENAMENTE si las tienes (sedes, integraciones, mejora de rendimiento): hoy las viñetas no llevan números inventados.
 - [ ] Añadir capturas reales a los proyectos de startup.
 - [ ] Ryūmon: indicar con qué tecnologías está hecho (las etiquetas hoy son solo plataformas y funciones, porque el repositorio público no lo muestra).
-- [ ] Actualizar el CV en PDF antes de subirlo: debe decir que sigues en Intellicare como Team Leader (hoy termina en 09/2026) y que el Elevator Pitch fue **tercer puesto** (el cheque de la foto lo confirma; el CV dice segundo).
+- [x] CV actualizado: sigue en Intellicare como Team Leader (Mayo 2026–Actualidad) y el Elevator Pitch figura como tercer puesto.
 
 Los textos que falten por completar se marcan con `[[ ]]` y se ven resaltados (`.ph`); hoy no queda ninguno.
 
