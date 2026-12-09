@@ -1459,8 +1459,7 @@ const nav = [
   .hero-inner { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-6); align-items: center; }
   .hero-text { min-width: 0; }
   .hero-open { display: flex; align-items: center; gap: 0.65rem; margin: 0 0 var(--s-3); font-weight: 700; font-size: var(--t-sm); line-height: 1.3; color: var(--text); }
-  .hero-dot { flex: none; width: 10px; height: 10px; background: var(--c-lime); box-shadow: 0 0 0 2px var(--noche), 0 0 0 4px color-mix(in srgb, var(--c-lime) 35%, transparent); animation: open-pulse 2.4s steps(4) infinite; }
-  @keyframes open-pulse { 50% { opacity: 0.35; } }
+  .hero-dot { flex: none; width: 10px; height: 10px; background: var(--lavanda); box-shadow: 0 0 0 2px var(--noche), 0 0 0 4px color-mix(in srgb, var(--lavanda) 35%, transparent); }
   .hero-id { margin: 0 0 var(--s-3); }
   .hero-name { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(1.25rem, 8.2vw, var(--t-5)); line-height: 1.2; color: var(--luna); white-space: nowrap; }
   .hero-name:focus { outline: none; }
@@ -1526,7 +1525,6 @@ const nav = [
     .hero-win { aspect-ratio: 4 / 3; max-width: 460px; width: 100%; }
     .actions .btn { flex: 1 1 auto; justify-content: center; text-align: center; }
   }
-  @media (prefers-reduced-motion: reduce) { .hero-dot { animation: none; } }
 
   /* ============ Fase 4: proyectos e investigación ============ */
   .pname { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-2); line-height: 1.15; letter-spacing: -0.01em; color: var(--luna); }
@@ -1861,6 +1859,22 @@ const nav = [
   .contact { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
   .contact-lead { grid-column: 1 / span 4; }
   .contact-rows { grid-column: 5 / span 8; }
+  /* escritorio: el titular y su frase van centrados entre sí, en su columna y a la altura media de la tarjeta; la luna cuelga ENCIMA del titular (centrada, con un hueco fijo), así no baja con el texto ni lo pisa */
+  @media (min-width: 961px) {
+    .contact-lead { align-self: center; text-align: center; }
+    .contact-lead .contact-h { margin-inline: auto; }
+    .contact-moon { position: absolute; bottom: 100%; left: 50%; margin: 0 0 calc(var(--c) * 5); transform: translateX(-50%); }
+  }
+  /* la frase destaca: más grande y cálida, con un brillo que respira a saltos (como la medalla) y dos destellos pixel que se alternan */
+  .contact-lead .contact-sub { position: relative; display: inline-block; font-size: var(--t-0); font-weight: 600; letter-spacing: 0.01em; color: #ffe2c8; animation: sub-glow 3.2s steps(4) infinite; }
+  .contact-sub::before, .contact-sub::after { content: ''; position: absolute; width: 3px; height: 3px; background: #fff; box-shadow: -3px 0 #fff, 3px 0 #fff, 0 -3px #fff, 0 3px #fff; opacity: 0; animation: fig-sparkle 3.2s steps(1) infinite; pointer-events: none; }
+  .contact-sub::after { top: -7px; right: -12px; }
+  .contact-sub::before { bottom: -5px; left: -12px; animation-delay: 1.6s; }
+  @keyframes sub-glow {
+    0%, 100% { text-shadow: 1px 1px 0 #05050c, -1px 1px 0 #05050c, 0 0 5px rgb(241 138 98 / 0.25); }
+    50% { text-shadow: 1px 1px 0 #05050c, -1px 1px 0 #05050c, 0 0 14px rgb(241 138 98 / 0.65), 0 0 3px rgb(255 226 200 / 0.55); }
+  }
+  @media (prefers-reduced-motion: reduce) { .contact-lead .contact-sub, .contact-sub::before, .contact-sub::after { animation: none; } }
   @media (max-width: 960px) {
     .contact-lead, .contact-rows { grid-column: 1 / -1; }
     .edu-grid { grid-template-columns: 1fr; grid-template-rows: none; row-gap: var(--s-4); }
