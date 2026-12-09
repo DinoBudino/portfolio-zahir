@@ -17,16 +17,27 @@ Estas decisiones mandan sobre cualquier otra parte del documento que las contrad
 | Luna de Contacto | Es un elemento de la página (`.contact-moon`) **bajo el titular** (a su derecha en ≤960 px), no parte de la escena. Medido sin solapes en 375, 768, 1024, 1440 y 1920 px. | Chocaba con el botón de WhatsApp. |
 | Etiquetas de Contacto | Color `#e8e4f4` con sombra oscura de 1 px (y sombra en los valores). | Perdían contraste sobre las montañas. |
 | Solo modo noche | No hay modo claro ni "Vista resumida". | Decisión previa del usuario. |
-| Cargo público | **Abierto.** El repo hoy usa "Team Leader y Software Engineer" como `basics.label`; la sección 1.1 pide el titular "Desarrollador full stack · Sistemas a medida" y no usar "Team Leader" en hero, `<title>` ni meta descripciones. Hay que decidirlo antes de la Fase B. | Contradicción entre el estado actual y la guía. |
+| Cargo público | **Resuelto:** titular "Desarrollador full stack · Sistemas a medida" (EN: "Full Stack Developer · Custom Software") en hero, `<title>`, meta descripciones, Open Graph y JSON-LD. "Team Leader" solo aparece en Experiencia y en los casos, como prueba. | El usuario lo aprobó al empezar la Fase B. |
+| Hero (ronda del 2026-12-08) | Jerarquía: nombre pixel ~49px → "Desarrollador full stack" ~39px pegado al nombre → subtítulo 20px → stack (`.NET · Java · Python · React · Angular`) y "Hoy, sistemas para clínicas y hospitales en Intellicare Perú." en 16px `--niebla`. Sin chips, sin "Trujillo, Perú · UTC−5" bajo el nombre, sin HL7/PACS/HIS/RIS en el hero (van en Experiencia, Capacidades y modales). Polaroid de 180–210px a +3° con cinta pixel y pie "Trujillo, 2026" en el espacio entre el texto y la cabaña (en móvil: arriba, 140px, sin inclinar). Logro en una línea `#ffb48f`. Botones: "Ver proyectos" y "Descargar CV" (con `[[CV PENDIENTE]]` mientras no exista `public/cv/*.pdf`). 32px entre grupos, 8–12px dentro. | Pedido del usuario. Sobre mí (un párrafo, 4 datos, "Cómo trabajo") se mantiene como estaba.
+| Ilustraciones de "Cómo trabajo" y Reconocimientos (2026-12-08) | 6 piezas pixel de 34×34 celdas (4 pasos, medalla NASA y trofeo del "3"), dibujadas en código con codixel y aprobadas en silueta y color. Generador: `node tools/ui/gen-ui-icons.cjs write` → `src/assets/ui/*.png`; se muestran a ×3 (pasos) y ×2 (medallas) con `image-rendering: pixelated`. Idiomas pasó a ser una tarjeta dentro de Formación. | Pedido del usuario; reemplaza los íconos 8×8 de esos bloques.
+| Modal laptop más amplio y galería con zoom (2026-12-09) | Laptop hasta 1240 px de ancho y reparto 60/40 (media/texto). Galería: miniaturas que reparten todo el alto; la vista ampliada ocupa toda la pantalla con barra superior (botón «✕ Cerrar vista ampliada», pie y controles −/%/+/Ajustar). Las imágenes se acercan con botones, rueda, doble clic, teclado (+, −, 0, flechas) y se mueven arrastrando; hasta 600 %. Videos y YouTube no llevan zoom. | Pedido del usuario; sin cambiar la distribución del resumen.
+| Galería con navegación y Técnico en pixel art (2026-12-09) | La vista ampliada es un marco 16:10 centrado (no a todo el ancho), con flechas ‹ › (también ←/→ del teclado, circulan), contador «n / total» en la barra y los controles de zoom. Técnico: tarjetas con borde y sombra de píxel (stack en fichas, pasos numerados) y «Texto completo» con secciones en tarjetas. Pendiente de aprobación: fondo de pantalla pixel para la laptop (`tools/ui/gen-laptop-wall.cjs`, vista previa en silueta y color). | Pedido del usuario.
+| Fondo de la laptop y vista Video (2026-12-09) | Fondo pixel aprobado: la noche del hero en 240×120 celdas (`tools/ui/gen-laptop-wall.cjs write` → `src/assets/ui/laptop-wall.png`) detrás de las vistas, que son ventanas translúcidas con borde y sombra de píxel; el dock queda sobre el suelo del paisaje. La galería ya no repite el video de YouTube (tiene su vista Video) y esa vista muestra el reproductor 16:9 lo más grande posible. | Pedido del usuario.
+| Técnico unificado y menos contenedores (2026-12-09) | Una sola vista Técnico (sin «texto completo»): Stack en fichas, Problema, Cómo lo soluciona (campo nuevo `solution` en cada caso, ES/EN, armado con texto ya publicado) y Funcionalidades importantes (`functions`). Un solo contenedor por vista (la ventana translúcida) con secciones separadas por líneas finas; se quitaron tarjetas y cajas anidadas y el marco del visor ampliado. | Pedido del usuario.
+| La laptop como escritorio KDE Plasma (2026-12-09) | Pantalla = escritorio Breeze oscuro: fondo pixel con estrellas que titilan, UNA ventana con barra de título (ícono, título, cerrar en rojo al pasar) y un panel flotante abajo: lanzador = Inicio, tareas = vistas (ícono a color + etiqueta, la abierta con fondo azul y barra de acento, la acción principal con puntito naranja), bandeja con señal/volumen/batería y reloj real. Íconos 16×16 a color generados con `tools/ui/gen-dock-icons.cjs write` → `src/assets/ui/dock/`. Animaciones: ventana y panel entran tras encenderse la pantalla, las vistas se deslizan al cambiar, el indicador de la tarea crece; todo se apaga con movimiento reducido. En móvil: ventana a pantalla completa y panel de íconos abajo (sin bandeja). Solo cierra la ventana (sin botones de minimizar/maximizar que no hagan nada). | Pedido del usuario.
+| Técnico = Stack + Funcionalidades (2026-12-09) | Se quitaron Problema y «Cómo lo soluciona» de Técnico (el problema ya está en Inicio) y se retiró el campo `solution`. La lista sale de `techFeatures` en cada caso (ES/EN): `{t, d, i}` = título, detalle e ícono pixel 8×8, en dos columnas. Ryumon tiene 11 (proyectos, archivos, git, terminal, base de datos, comandos, IA, máquinas virtuales, varias PCs, conexión cifrada, actualizaciones firmadas), tomadas de lo publicado, de las notas de diseño `~/Descargas/ryumon-ui-redesign.md` y del README de releases; confirmar con el usuario los puntos que salen de ahí. | Pedido del usuario.
+| Funcionalidades de Intellicare desde el backlog (2026-12-09) | `techFeatures` de `intellicare` pasó de 5 a 12 ítems (ES/EN), agrupando las 167 tareas completadas del responsable «Zahir» en el backlog (hoja «Backlog Go Live», sprints 99–149): facturación y comprobantes, tramas para aseguradoras, reportes, caja y cobranzas, tarifas, agendamiento, flujo clínico, acreditaciones/CIE-10, integración externa, centro de control operativo, rendimiento y analítica/Azure. **Sin nombres de clientes, aseguradoras ni plataformas de terceros** (confidencialidad). **Tono: hablarle al visitante (tú / «hablamos»), nunca «el cliente» en tercera persona** (p. ej. «Cómo trabajo»). **Lenguaje para una clínica, no jerga interna** (p. ej. «Precios por aseguradora», no «Tarifas y financiadores»; «Autorización y diagnóstico», no «Acreditaciones y CIE-10»; sin «tramas», «REST» ni «HL7» en los títulos) —aplica también a los resúmenes de Experiencia. Con más de 8 ítems la lista pasa a 3 columnas (≥1100 px) y se compacta en pantallas bajas. | Pedido del usuario; pendiente de que confirme el contenido.
+| «Sobre mí» y «Formación y reconocimientos» (2026-12-09) | **Sobre mí:** se quitó lo propio del trabajo actual (mentoría, code reviews, Scrum Master y «lidero técnicamente a mi equipo»); los 4 datos ahora son hackatones (nominado global y finalista), remoto desde Trujillo · UTC−5, idiomas y tesis de IA de voz; el párrafo cierra con «Fuera del trabajo sigo aprendiendo: participo en hackatones y desarrollo proyectos propios». **No decir «proyectos con IA» en el sitio: se puede leer como «lo hace la IA» (decisión del usuario).** **Formación y reconocimientos:** la ruta de arriba va del borde izquierdo (primer paso) al derecho (último) como las tarjetas; sin los subtítulos visibles «Formación» y «Reconocimientos» (redundantes; quedan como `sr-only` para lectores de pantalla), solo espacio entre la ruta y las tarjetas; dos mitades iguales alineadas con las columnas de la ruta (CSS subgrid): cada tarjeta de Formación comparte fila y altura con su par de Reconocimientos; Idiomas pasa a franja ancha debajo; en móvil una columna. | Pedido del usuario.
+| Home y línea de tiempo con datos del backlog (2026-12-09) | **Home:** la prueba pasa a «Hoy desarrollo sistemas para clínicas y hospitales en Intellicare Perú y lidero a 3 ingenieros.» (titular sigue «Desarrollador full stack», sin «Team Leader» en el hero); stack del hero ahora «C# · .NET · Java · Python · React · Angular»; orden: nombre → rol → subtítulo → prueba (texto normal) + stack (pequeño) → fila de 3 cifras (`hero.figures`) → botones → enlaces → logro. **Cifras (recuentos reales del backlog, no métricas de impacto):** 167 tareas completadas, 15+ reportes mejorados, 3 ingenieros a cargo. **Experiencia:** resúmenes y viñetas de Team Leader y Junior reescritos con lo hecho en cada periodo (corte aproximado: sprints 99–117 ≈ dic 2025–abr 2026 como Junior, 118–149 como Team Leader); el «Ver más» muestra hasta 5 viñetas (antes 3). Sin nombres de clientes ni plataformas de terceros. **Experiencia en lenguaje claro** (también PLENAMENTE): la jerga técnica (HIS/RIS, HL7, PACS, APIs REST, App Service) queda solo en la línea de tecnologías de cada cargo. | Pedido del usuario; confirmar las cifras.
 
 ---
 
 ## 1. Quién soy y para qué existe el sitio
 
 - **Zahir Mauricio Aredo Vejarano.** Desarrollador full stack que construye **sistemas a medida**, de la base de datos a la interfaz. Backend en C#/.NET, Java/Spring y Python/FastAPI; frontend en React y Angular; despliegues en Azure.
-- **Experiencia actual:** Intellicare Perú, en salud digital (HIS, RIS, integraciones HL7 y PACS). Empecé como Ingeniero de Software Junior y hoy también coordino un equipo de 4.
+- **Experiencia actual:** Intellicare Perú, en salud digital (HIS, RIS, integraciones HL7 y PACS). Empecé como Ingeniero de Software Junior y hoy también lidero a 3 ingenieros (somos 4 contando conmigo).
 - Tesis **ITEL**: IA que analiza la voz de niños para estimar riesgo de Trastorno Específico del Lenguaje (HuBERT + BiLSTM).
-- **Nominado global** en NASA Space Apps 2026 (Cosmic Mail) y participante en CAJATHON 2026 (Ñawi).
+- **Nominado global** en NASA Space Apps 2026 (Cosmic Mail) y finalista en CAJATHON 2026 (Ñawi).
 - **Ubicación:** Trujillo, Perú (UTC−5). **Trabajo en remoto para cualquier parte del mundo.**
 - **Qué busco (las dos cosas):**
   1. **Empleo** como desarrollador frontend, backend o full stack, en remoto.
@@ -38,7 +49,7 @@ Estas decisiones mandan sobre cualquier otra parte del documento que las contrad
 
 ### 1.1 Posicionamiento (cómo me presento)
 - **Fórmula:** qué construyo + para quién + con qué + una prueba.
-- **Me presento por lo que hago, no por mi cargo.** El titular es "Desarrollador full stack". El liderazgo de equipo es una **prueba** dentro del texto ("hoy coordino un equipo de 4"), nunca el titular. No usar "Team Leader" en el hero, en el `<title>` ni en las meta descripciones.
+- **Me presento por lo que hago, no por mi cargo.** El titular es "Desarrollador full stack". El liderazgo de equipo es una **prueba** dentro del texto ("hoy lidero a 3 ingenieros"), nunca el titular. No usar "Team Leader" en el hero, en el `<title>` ni en las meta descripciones.
 - **Salud digital es mi diferencial, no mi límite.** Lo menciono como especialidad y experiencia, pero dejando claro que construyo sistemas a medida para cualquier rubro.
 - **Remoto global:** el sitio debe dejar claro en el primer pantallazo que trabajo en remoto con clientes y equipos de cualquier país. La zona horaria UTC−5 es compatible con EE. UU. y con toda Latinoamérica: es un argumento de venta.
 - **Bilingüe de verdad:** como busco clientes y empleo en el extranjero, la versión EN debe estar tan cuidada como la ES (no una traducción literal).
@@ -141,7 +152,7 @@ Menú: `Experiencia · Proyectos · Investigación · Capacidades · Contacto` +
 - Estado ampliado: "Abierto a nuevas oportunidades · Remoto, para cualquier país".
 - Rol (titular): **"Desarrollador full stack · Sistemas a medida"**.
 - Propuesta: "Construyo sistemas web a medida, de la base de datos a la interfaz: backend en .NET, Java y Python y frontend en React y Angular. Especializado en salud digital."
-- Prueba (una línea discreta bajo la propuesta): "Hoy desarrollo sistemas para clínicas y hospitales en Intellicare Perú y coordino un equipo de 4."
+- Prueba (una línea discreta bajo la propuesta): "Hoy desarrollo sistemas para clínicas y hospitales en Intellicare Perú y lidero a 3 ingenieros."
 - Credenciales:
   - "Sistemas a medida: frontend, backend, APIs e integraciones"
   - "Salud digital: historias clínicas, radiología, HL7 y PACS"
@@ -166,7 +177,7 @@ Menú: `Experiencia · Proyectos · Investigación · Capacidades · Contacto` +
   - "Salud digital en Intellicare Perú"
   - "Remoto desde Trujillo, Perú (UTC−5)"
   - "Español nativo · Inglés intermedio"
-- Opcional, si sale de la entrevista: un bloque "Cómo trabajo" en 3–4 pasos (equivalente a una checklist de proceso), en un estilo pixel coherente.
+- Bloque "Cómo trabajo" (incluido, 4 pasos) (equivalente a una checklist de proceso), en un estilo pixel coherente.
 
 ### 5.3 Experiencia
 - Columna izquierda: letrero de madera pixel con la empresa y la ciudad. Columna derecha: los puestos.
@@ -184,7 +195,7 @@ Menú: `Experiencia · Proyectos · Investigación · Capacidades · Contacto` +
 **Etiqueta de estado** en cada tarjeta y modal (mismo estilo):
 - Ryūmon: `En desarrollo · v0.5`
 - Cosmic Mail: `Hackatón · Nominado global`
-- Ñawi: `Hackatón · Prototipo funcional`
+- Ñawi: `Hackatón · Finalista`
 - Startups: `Startup universitaria`
 
 Tarjetas medianas: media 16:9 con la insignia de 5.0, contexto, nombre (pixel), 1 línea de qué es, "Mi rol" en 1 línea (truncado) y la insignia de resultado. Nada más.
@@ -230,7 +241,7 @@ Tarjetas medianas: media 16:9 con la insignia de 5.0, contexto, nombre (pixel), 
 - Métricas grandes: **0,97 AUC** (validación cruzada) · **100% sensibilidad** (54 de 54 casos con TEL) · **98 niños** (validación cruzada, checo).
 - Miniatura del video (16:9, colores reales, insignia ▶) que abre el modal laptop de ITEL. La metodología completa va en "Técnico".
 - Nota: "Herramienta de apoyo, no diagnóstico clínico".
-- Línea final: "También: nominado global en NASA Space Apps 2026 y participante en CAJATHON 2026", con enlaces que abren esos modales.
+- Línea final: "También: nominado global en NASA Space Apps 2026 y finalista en CAJATHON 2026", con enlaces que abren esos modales.
 
 ### 5.7 Capacidades
 - Una tira de 5 fichas iguales en una fila (desktop), de unos 150px de alto: Sistemas empresariales · Integraciones y APIs · Datos e IA · Cloud y despliegues · Arquitectura y backend.
@@ -281,22 +292,24 @@ Tarjetas medianas: media 16:9 con la insignia de 5.0, contexto, nombre (pixel), 
 ## 7. Pendientes actuales (en este orden)
 
 ### Fase A: acabado (lo más urgente)
-- [ ] Botón "Descargar CV" en el hero (ES y EN). *(Los PDFs `public/cv/CV-Zahir-Aredo.pdf` y `…-EN.pdf` todavía no existen: sin ellos el botón no se ve.)*
-- [ ] Etiquetas de estado en proyectos (5.4).
-- [ ] Anchors rotos: `#pc-cosmic-mail`, `#pc-nawi`, `#pc-thesis` y `#pc-cuidado-de-mascotas` deben abrir su modal. Agrega un script de verificación que falle si un `href="#..."` no tiene destino.
-- [ ] Enlaces de "Ver certificado" y "Ver foto" con destino real.
-- [ ] `git clone` sin URLs `/tree/`.
-- [ ] "Ver más / Ver menos" en su propia línea.
-- [ ] Botón "Escribir correo" con asunto prellenado.
-- [ ] Intro terminal solo en la primera visita (5.10).
+- [x] Botón "Descargar CV" en el hero (ES y EN): usa el PDF del idioma de la página (`cvMain` en `Portfolio.astro`). *(Los PDFs `public/cv/CV-Zahir-Aredo.pdf` y `…-EN.pdf` todavía no existen: sin ellos el botón no se ve.)*
+- [x] Etiquetas de estado en proyectos (5.4): `projectState` en `ui.ts`, clase `.state-tag` en `global.css`, en tarjetas y en el modal.
+- [x] Anchors: `.also` enlaza a `#caso-cosmic-mail` / `#caso-nawi` (abren su modal) y el título de ITEL (`#pc-thesis`) es un botón que abre el suyo. Verificación: `npm run build && npm run check` (`scripts/check-links.mjs`: anchors, ventanas de caso, archivos locales, placeholders y `git clone` con `/tree/`).
+- [x] Enlaces de "Ver certificado" y "Ver foto": los tres archivos existen (`public/certs/*`, `public/media/elevator-pitch-2024.webp`); el script de verificación falla si alguno falta.
+- [x] `git clone` sin URLs `/tree/` (se calcula en `CaseModal.astro`; el enlace de código sigue apuntando a la rama).
+- [x] "Ver más / Ver menos" en su propia línea (ya lo estaba; comprobado en pantalla).
+- [x] Botón "Escribir correo" con asunto prellenado (`mailSubject`), también en el enlace del hero y de la fila de correo.
+- [x] Intro terminal solo en la primera visita (`localStorage`, ~1 s de animación, se salta con clic o tecla, `reduced-motion` la omite).
 
 ### Fase B: confianza y consistencia
-- [ ] **Posicionamiento:** reemplazar "Team Leader" por "Desarrollador full stack · Sistemas a medida" en el hero, el `<title>`, las meta descripciones, Open Graph y JSON-LD (secciones 1.1, 5.1 y 6). *(Decisión abierta; ver sección 0.)*
-- [ ] Línea de disponibilidad remota en el hero y el nuevo titular de Contacto (5.1 y 5.9).
-- [ ] **Entrevista de posicionamiento:** antes de redactar los textos finales, hazme preguntas en bloques de 3–4 (una ronda a la vez) sobre: qué haces en un día normal, el problema más difícil que resolviste, números de impacto, qué haces concretamente al coordinar el equipo, tu diferencial, tu proceso de trabajo en 3 pasos y el estado de cada proyecto. Si respondo algo vago, repregunta con un ejemplo o un número. Después, propón 3 opciones de titular + subtítulo, "Sobre mí" y "Cómo trabajo", en ES y EN, para que yo elija. No apliques nada sin mi elección.
-- [ ] Polaroid pequeña en el hero (5.1).
-- [ ] Contenido del modal de cada proyecto con Problema / Participación / Funcionalidades. **Muéstrame una tabla para aprobarlo antes de aplicarlo.**
-- [ ] Insignia ▶/⤢ en todas las medias clicables, incluida ITEL (5.0).
+- [x] **Posicionamiento:** "Team Leader" fuera del hero, el `<title>`, las meta descripciones, Open Graph y JSON-LD (verificado en `dist/`, ES y EN).
+- [x] Línea de disponibilidad remota en el hero y nuevo titular de Contacto con su subtítulo (5.1 y 5.9).
+- [x] **Entrevista de posicionamiento** hecha. Elegido: propuesta del hero opción 1 (lo que construyo), "Sobre mí" opción 2 (cómo trabajo) y "Cómo trabajo" opción 1 (el proceso real, 4 pasos), en ES y EN. No hay cifras de impacto medidas: no se inventan.
+- [x] Polaroid pequeña en el hero y fuera de "Sobre mí" (5.1 y 5.2).
+- [x] Ronda del hero: jerarquía, polaroid grande entre el texto y la cabaña, sin chips ni jerga HL7/PACS, botón "Descargar CV" (placeholder hasta tener el PDF), y arreglo de la tapa del modal laptop (pantalla sólida `#14121c` durante el giro). Rediseño de "Sobre mí" con "Cómo trabajo" (5.1 y 5.2).
+- [x] Contenido del modal de cada proyecto con Problema / Participación / Funcionalidades (aprobado y aplicado; 3 funcionalidades cortas por caso).
+- [x] Insignia ▶/⤢ en todas las medias clicables, incluida ITEL (5.0): Ryūmon, Cosmic Mail, Ñawi, ITEL, startups y el letrero de Intellicare ya la llevan.
+- [x] Confirmaciones del usuario aplicadas: Ñawi como finalista en CAJATHON 2026; Ryūmon con "Linux operativo, Windows en validación con usuarios" (etiquetas, métrica, chips y botón de descarga); ITEL como tesis aprobada (etiqueta `Tesis aprobada`, Formación y ruta).
 
 ### Fase C: escenas
 - [x] Hero: quitar "ZA", estrellas pequeñas detrás del texto, letrero "ZAHIR" ~25% más pequeño, farol que no se corte, piedras como camino y extensión por encima de 1920px. *(El tooltip de la laptop se quitó por decisión del usuario.)*
