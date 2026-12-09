@@ -1,6 +1,7 @@
 ---
 /**
- * Ventana de proyecto como una laptop pixel que se abre (en móvil, un celular que sube).
+ * Ventana de proyecto como una laptop pixel que se abre. En celular es una app a pantalla completa que sube desde abajo:
+ * barra de estado, cabecera con «‹», cuerpo que se desplaza solo, barra de pestañas fija (el dock) y se cierra deslizando hacia abajo.
  * Se abre desde la portada con <button data-case-open="slug"> y con /#caso-<slug>. Contenido: cv.json → cases.
  * Pantalla que se ajusta al contenido, con un dock de íconos (Inicio, Demo, Código, Descargar, Video, Galería, Técnico), todos vistas internas en la parte inferior. El texto completo de siempre
  * queda en Técnico → "Texto completo" (única vista que puede hacer scroll, solo si la persona la pide).
@@ -67,7 +68,15 @@ const icon = GRIDS[c.icon] ? c.icon : null;
       <div class="lap-screen">
         <div class="cm-ui" style={`--wall: url(${wallImg.src})`}>
           <div class="cm-app">
-          <header class="cm-head">
+          <div class="ph-status" aria-hidden="true" data-drag>
+            <time data-clock>--:--</time>
+            <i class="ph-island"></i>
+            <span class="ph-icons">
+              <svg viewBox="0 0 12 10" shape-rendering="crispEdges"><rect x="0" y="7" width="2" height="3" /><rect x="3" y="5" width="2" height="5" /><rect x="6" y="3" width="2" height="7" /><rect x="9" y="0" width="2" height="10" /></svg>
+              <svg viewBox="0 0 14 8" shape-rendering="crispEdges"><path d="M0 0h12v8H0z M1 1v6h10V1z" fill-rule="evenodd" /><rect x="12" y="2" width="2" height="4" /><rect x="2" y="2" width="7" height="4" /></svg>
+            </span>
+          </div>
+          <header class="cm-head" data-drag>
             {icon && <Px16 name={icon} size={32} class="cm-ic" />}
             <div class="cm-id">
               <h3 class="cm-name" id={`case-title-${id}`}>{name}</h3>
@@ -264,6 +273,7 @@ const icon = GRIDS[c.icon] ? c.icon : null;
               <svg viewBox="0 0 14 8" shape-rendering="crispEdges"><path d="M0 0h12v8H0z M1 1v6h10V1z" fill-rule="evenodd" /><rect x="12" y="2" width="2" height="4" /><rect x="2" y="2" width="7" height="4" /></svg>
               <time class="pl-clock" data-clock>--:--</time>
             </div>
+            <span class="ph-home" aria-hidden="true"></span>
           </div>
         </div>
       </div>
@@ -322,8 +332,11 @@ const icon = GRIDS[c.icon] ? c.icon : null;
   @keyframes lap-off { to { opacity: 0; } }
   @keyframes cm-fade { from { opacity: 0; } }
   @keyframes cm-fade-out { to { opacity: 0; } }
-  @keyframes phone-in { from { transform: translateY(100%); } }
-  @keyframes phone-out { to { transform: translateY(100%); } }
+  @keyframes phone-in { from { transform: translateY(100%); border-radius: 22px 22px 0 0; } }
+  @keyframes phone-out { to { transform: translateY(100%); border-radius: 22px 22px 0 0; } }
+  @keyframes ph-view-in { from { opacity: 0; } }
+  /* barra de estado y barrita de inicio: solo existen en el celular */
+  .ph-status, .ph-home { display: none; }
   @media (prefers-reduced-motion: reduce) {
     .case-modal[data-st] :is(.lap-base, .lap-lid, .cm-ui, .cm-app, .cm-dock) { animation: none !important; }
     .cm-ui::before, .cm-ui::after { animation: none; opacity: 0.6; }
@@ -352,7 +365,7 @@ const icon = GRIDS[c.icon] ? c.icon : null;
 
   /* resumen: media 60 % | texto 40 %, sin espacios vacíos */
   .cm-sum { display: grid; grid-template-columns: minmax(0, 60fr) minmax(0, 40fr); }
-  .cm-left { min-width: 0; padding: var(--s-2); display: grid; align-content: start; gap: 10px; }
+  .cm-left { min-width: 0; padding: var(--s-2); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; }
   .cm-media { display: grid; gap: 6px; }
   .cm-stage { position: relative; aspect-ratio: 16 / 10; width: 100%; background: #050507; overflow: hidden; border: 1px solid var(--linea); }
   .cm-slide { position: absolute; inset: 0; display: grid; }
@@ -510,49 +523,104 @@ const icon = GRIDS[c.icon] ? c.icon : null;
   .cm-view > .cm-vfig { padding: 8px 12px 6px; background: #1b1e20; border: 1px solid #3b4045; border-radius: 5px; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
   .cm-vfig .cm-zmedia { align-self: center; justify-self: center; height: 100%; width: auto; max-width: 100%; aspect-ratio: 16 / 9; }
 
-  /* móvil: celular pixel que sube a pantalla completa; media arriba, texto debajo, dock abajo */
-  @media (max-width: 767px) {
+  /* celular (≤767 px, o un móvil horizontal bajito): una app a pantalla completa que sube desde abajo.
+     Arriba la barra de estado y la cabecera (con «‹» para volver); en medio el cuerpo, que es lo único que se desplaza; abajo la barra de pestañas (el dock) fija y la barrita de inicio.
+     Solo se ve la vista activa (el resto no ocupa lugar), así que no queda hueco ni la pantalla salta al cambiar de pestaña. */
+  @media (max-width: 767px), (max-height: 520px) and (pointer: coarse) {
     .case-modal[open] { place-items: end stretch; }
     .lap { --w: 100vw; width: 100vw; perspective: none; }
-    .lap-lid { padding: 0; background: var(--noche-2); box-shadow: none; }
-    .lap-hinge { display: none; }
-    .lap-screen { border: 0; }
-    .lap-lid::before { display: none; }
-    .lap-base { display: none; }
-    .lap-screen { height: 100dvh; max-height: 100dvh; overflow-y: auto; }
-    .cm-ui { min-height: 100%; grid-template-rows: 1fr auto; gap: 0; padding: 0; }
+    .lap-lid { padding: 0; background: #0f0e16; box-shadow: none; backface-visibility: visible; transform: translateY(var(--drag, 0px)); }
+    .lap-hinge, .lap-base, .lap-lid::before { display: none; }
+    .lap-screen { height: 100dvh; max-height: 100dvh; border: 0; overflow: hidden; }
+    .cm-ui { height: 100%; grid-template-rows: minmax(0, 1fr) auto; gap: 0; padding: 0; background: #0f0e16; }
     .cm-ui::before, .cm-ui::after { display: none; }
-    .cm-app { border: 0; border-radius: 0; box-shadow: none; }
-    .lap-screen::before { content: ''; position: absolute; z-index: 3; top: 5px; left: 50%; width: 48px; height: 6px; margin-left: -24px; background: #0c0b12; pointer-events: none; }
-    .cm-head { padding-top: 14px; }
-    .case-modal[data-st='opening'] .lap-lid { animation: phone-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .cm-app { height: 100%; grid-template-rows: auto auto minmax(0, 1fr); border: 0; border-radius: 0; box-shadow: none; background: #1d2023; }
+    .case-modal[data-st='opening'] .lap-lid { animation: phone-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
     .case-modal[data-st='opening'] :is(.lap-base, .cm-ui, .cm-app, .cm-dock) { animation: none; }
-    .case-modal[data-st='closing'] .lap-lid { animation: phone-out 0.25s ease-in both; }
+    .case-modal[data-st='closing'] .lap-lid { animation: phone-out 0.26s ease-in both; }
     .case-modal[data-st='closing'] :is(.lap-base, .cm-ui) { animation: none; }
+    .lap-lid.is-dragging { transition: none; }
+    .lap-lid.is-settling { transition: transform 0.2s ease-out; }
+
+    /* barra de estado: hora a la izquierda, isla en el centro, señal y batería a la derecha (decorativa) */
+    .ph-status { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 28px; padding: max(5px, env(safe-area-inset-top)) 18px 3px; font-size: 12px; font-weight: 700; line-height: 1; color: #eff0f1; background: #232629; touch-action: none; }
+    .ph-status time { font-variant-numeric: tabular-nums; }
+    .ph-island { position: absolute; left: 50%; top: max(6px, env(safe-area-inset-top)); width: 52px; height: 12px; margin-left: -26px; background: #07060b; box-shadow: inset 0 0 0 1px #2c2f34; }
+    .ph-icons { display: flex; align-items: center; gap: 7px; }
+    .ph-icons svg { width: 14px; height: 11px; fill: currentColor; }
+
+    /* cabecera de app: «‹» para volver (es el botón de cerrar), ícono y nombre; arrastrarla hacia abajo cierra */
+    .cm-head { gap: 8px; min-height: 52px; padding: 4px 12px 4px 2px; background: #232629; border-bottom: 1px solid #14161a; touch-action: none; }
+    .cm-close { order: -1; position: relative; width: 44px; height: 44px; font-size: 0; color: #eff0f1; background: transparent; border-radius: 0; }
+    .cm-close::before { content: ''; position: absolute; left: 18px; top: 15px; width: 11px; height: 11px; border-left: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: rotate(45deg); }
+    .cm-close:hover { background: transparent; }
+    .cm-close:active { background: rgb(255 255 255 / 0.12); }
+    .cm-ctx { flex: 0 0 100%; font-size: 12.5px; }
+
+    /* cuerpo: se desplaza solo; solo la vista activa ocupa lugar */
+    .cm-body { display: block; position: static; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .cm-panel { position: static; transition: none; }
+    .cm-panel.is-off { display: none; }
+    .cm-panel:not(.is-off) { animation: ph-view-in 0.2s ease-out; }
     .cm-sum { grid-template-columns: 1fr; }
     .cm-left { padding: 0; gap: 8px; }
     .cm-stage { aspect-ratio: 16 / 9; border-inline: 0; }
     .cm-diagram { margin: var(--s-2) var(--s-2) 0; aspect-ratio: auto; }
+    /* diagrama de 3 cajas o menos: en vertical, con la flecha hacia abajo (en fila no caben en un celular) */
+    .cm-boxes:not(.quad) { flex-direction: column; align-items: stretch; gap: 24px; }
+    .cm-boxes:not(.quad) .cm-box { max-width: none; }
+    .cm-boxes:not(.quad) .cm-box:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -18px; margin: 0 0 0 -5px; transform: rotate(90deg); }
     .cm-caption { display: none; }
     .cm-result { padding-inline: var(--s-2); }
-    .cm-info { padding: 0 var(--s-2) var(--s-2); gap: 10px; }
-    .cm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .cm-dock { justify-content: space-around; gap: 0; min-height: 0; padding: 4px 4px max(6px, env(safe-area-inset-bottom)); border-radius: 0; border-inline: 0; border-bottom: 0; box-shadow: none; }
-    .dk { flex-direction: column; gap: 2px; min-height: 0; padding: 4px 5px; font-size: 11px; }
-    .dk.launcher .dk-lbl { position: static; width: auto; height: auto; clip-path: none; }
-    .pl-sep, .pl-tray { display: none; }
-    .cm-view { min-height: 340px; }
-    .cm-vfig .cm-zmedia { width: 100%; height: auto; max-width: 100%; aspect-ratio: 16 / 9; }
-    .cm-galp { min-height: 380px; }
+    .cm-info { padding: 0 var(--s-2) var(--s-3); gap: 10px; }
+    .cm-tech { padding: 6px var(--s-2) var(--s-3); }
+    .cm-feat, .cm-feat.is-many { grid-template-columns: 1fr; }
+
+    /* galería: cuadrícula de 2 columnas, como el carrete del celular; al tocar, la foto se abre a pantalla completa por encima de la cabecera */
+    .cm-galp { display: block; min-height: 0; padding: 12px; }
+    .cm-grid { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-content: start; gap: 10px; }
+    .cm-gth { height: auto; aspect-ratio: 16 / 10; }
+    .cm-zoom { z-index: 5; }
     .cm-zcap { display: none; }
-    .cm-feat { grid-template-columns: 1fr; }
-    .cm-zoom .cm-zmedia { max-width: 100%; left: 0; translate: 0 0; width: 100%; top: 8px; bottom: 8px; aspect-ratio: auto; border-inline: 0; }
     .cm-zarrow { width: 40px; height: 52px; font-size: 1.8rem; opacity: 0.92; }
     .cm-zarrow.prev { left: 6px; }
     .cm-zarrow.next { right: 6px; }
     .cm-ztools { flex-wrap: wrap; justify-content: space-between; }
+    .cm-zoom .cm-zmedia { max-width: 100%; left: 0; translate: 0 0; width: 100%; top: 8px; bottom: 8px; aspect-ratio: auto; border-inline: 0; }
+
+    /* demo, código, descargas y video: la «ventana» pasa a ser una tarjeta en el flujo normal */
+    .cm-view { min-height: 0; }
+    .cm-view > .cm-win, .cm-view > .cm-vfig { position: static; margin: 12px; }
+    .cm-win { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+    .cm-view > .cm-vfig { grid-template-rows: auto auto; }
+    .cm-vfig .cm-zmedia { width: 100%; height: auto; max-width: 100%; aspect-ratio: 16 / 9; }
     .cm-web { grid-template-columns: 1fr; grid-template-rows: auto; align-content: start; }
     .cm-wimg { height: auto; aspect-ratio: 16 / 10; }
+
+    /* barra de pestañas: las vistas del proyecto, fija abajo; la activa lleva una raya arriba y la etiqueta en negrita */
+    .cm-dock { flex-wrap: wrap; align-items: stretch; gap: 0; min-height: 0; padding: 0; background: #1d2023; border: 0; border-top: 1px solid #000; border-radius: 0; box-shadow: none; backdrop-filter: none; }
+    .dk { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 2px 4px; font-size: 10.5px; border-radius: 0; }
+    .dk-ic { width: 28px; height: 28px; }
+    .dk:is(:hover, :focus-visible) .dk-ic { transform: none; }
+    .dk-lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dk.launcher { padding-right: 2px; }
+    .dk.launcher .dk-lbl { position: static; width: auto; height: auto; overflow: hidden; clip-path: none; }
+    .dk.main::before { top: 6px; right: 16%; }
+    .dk[aria-pressed='true'] { background: rgb(61 174 233 / 0.12); }
+    .dk[aria-pressed='true']::after { left: 20%; right: 20%; top: 0; bottom: auto; border-radius: 0 0 3px 3px; }
+    .pl-sep, .pl-tray { display: none; }
+    .ph-home { display: flex; flex: 0 0 100%; order: 99; justify-content: center; padding: 5px 0 max(8px, env(safe-area-inset-bottom)); }
+    .ph-home::before { content: ''; width: 112px; height: 4px; background: rgb(255 255 255 / 0.5); }
+  }
+  /* móvil horizontal (bajito): sin barra de estado ni barrita, todo más compacto */
+  @media (max-height: 520px) and (pointer: coarse) {
+    .ph-status, .ph-home { display: none; }
+    .cm-head { min-height: 44px; }
+    .dk { min-height: 46px; }
+    .dk-ic { width: 24px; height: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cm-panel:not(.is-off) { animation: none; }
   }
   @media (prefers-reduced-motion: reduce) and (max-width: 767px) { .case-modal[data-st] .lap-lid { animation: none; } }
 </style>

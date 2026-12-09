@@ -1068,7 +1068,8 @@ const nav = [
   // Abrir y cerrar con la animación de la laptop (data-st = opening | closing). Con movimiento reducido solo hay un fundido de 150 ms.
   const timers = new WeakMap<HTMLDialogElement, number>();
   const stopTimer = (d: HTMLDialogElement) => { const id = timers.get(d); if (id) clearTimeout(id); timers.delete(d); };
-  const compact = matchMedia('(max-width: 767px)');
+  // celular = el mismo criterio que el CSS del modal (pantalla estrecha, o móvil horizontal bajito)
+  const compact = matchMedia('(max-width: 767px), (max-height: 520px) and (pointer: coarse)');
   const closing = (d: HTMLDialogElement) => ['closing', 'closed', 'gone'].includes(d.dataset.st ?? '');
   // Cierre en la laptop: la tapa baja (220 ms), se queda cerrada 0,6 s y se desvanece (150 ms), con su sonido. Con movimiento reducido o en el celular, sin pausa.
   const requestClose = (d: HTMLDialogElement) => {
@@ -1217,8 +1218,37 @@ const nav = [
       if (d.dataset.skip) { delete d.dataset.skip; return; }
       if (e.target === d || (e.target as HTMLElement).closest('[data-cm-close]')) requestClose(d);
     });
+    // Celular: arrastrar la barra de arriba hacia abajo cierra la ventana, como una app (si se suelta antes de tiempo, vuelve a su sitio)
+    const lid = d.querySelector<HTMLElement>('.lap-lid');
+    const zones = [...d.querySelectorAll<HTMLElement>('[data-drag]')];
+    let drag: { y: number; t: number; dy: number; id: number } | null = null;
+    const resetLid = () => { lid?.classList.remove('is-dragging', 'is-settling'); lid?.style.removeProperty('--drag'); drag = null; };
+    zones.forEach((z) => {
+      z.addEventListener('pointerdown', (e) => {
+        if (!lid || !compact.matches || closing(d) || d.dataset.st === 'opening' || e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
+        drag = { y: e.clientY, t: e.timeStamp, dy: 0, id: e.pointerId };
+        z.setPointerCapture(e.pointerId);
+        lid.classList.remove('is-settling'); lid.classList.add('is-dragging');
+      });
+      z.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        drag.dy = Math.max(0, e.clientY - drag.y);
+        lid!.style.setProperty('--drag', `${drag.dy}px`);
+      });
+      const end = (e: PointerEvent) => {
+        if (!drag || e.pointerId !== drag.id || !lid) return;
+        const { dy, t } = drag; drag = null;
+        lid.classList.remove('is-dragging');
+        const fast = dy / Math.max(1, e.timeStamp - t) > 0.6 && dy > 40; // un tirón rápido también cierra
+        if (e.type === 'pointerup' && (dy > 110 || fast)) { d.dataset.skip = '1'; setTimeout(() => delete d.dataset.skip, 400); requestClose(d); return; }
+        lid.classList.add('is-settling'); lid.style.setProperty('--drag', '0px');
+        window.setTimeout(resetLid, 220);
+      };
+      z.addEventListener('pointerup', end); z.addEventListener('pointercancel', end);
+    });
     d.addEventListener('close', () => {
       stopTimer(d);
+      resetLid();
       d.removeAttribute('data-st');
       d.querySelectorAll('video').forEach((v) => v.pause());
       resetYt(d); // al cerrar, el video de YouTube se detiene
