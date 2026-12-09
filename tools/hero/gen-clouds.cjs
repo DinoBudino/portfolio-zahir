@@ -39,8 +39,10 @@ const cloudB = cloud(40, 9, [
 
 const MOON = { x: 290, y: 28 };
 const place = { a: [272, 28], b: [279, 15] }; // A cruza el tercio bajo de la luna; B apenas roza su borde superior
-for (const [n, b] of [['cloud-a', cloudA], ['cloud-b', cloudB]]) { checkPalette(b, n); P.save(P.trim(b, 0), `${outDir}/${n}.png`); }
-require('fs').writeFileSync(`${outDir}/clouds.meta.json`, JSON.stringify({ a: { x: place.a[0], y: place.a[1], w: cloudA.w, h: cloudA.h }, b: { x: place.b[0], y: place.b[1], w: cloudB.w, h: cloudB.h } }));
+const trimmed = {};
+for (const [n, b] of [['cloud-a', cloudA], ['cloud-b', cloudB]]) { checkPalette(b, n); trimmed[n] = P.trim(b, 0); P.save(trimmed[n], `${outDir}/${n}.png`); }
+// w y h son los del PNG recortado: así la portada no lo estira (los composites horneados ya lo colocan recortado en x, y)
+require('fs').writeFileSync(`${outDir}/clouds.meta.json`, JSON.stringify({ a: { x: place.a[0], y: place.a[1], w: trimmed['cloud-a'].w, h: trimmed['cloud-a'].h }, b: { x: place.b[0], y: place.b[1], w: trimmed['cloud-b'].w, h: trimmed['cloud-b'].h } }));
 
 const full = scene([...skyLayers(0), [cloudB, ...place.b], [cloudA, ...place.a]]);
 const sheet = P.sheet([

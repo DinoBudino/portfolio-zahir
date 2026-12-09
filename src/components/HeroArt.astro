@@ -63,7 +63,7 @@ const cab = lightMeta.cabin;
 const fx = fxMeta;
 ---
 
-<div class="hero-art" data-hero-art aria-hidden="true">
+<div class="hero-art" data-hero-art>
   <div class="world">
     <!-- relleno a la izquierda de la rejilla en pantallas muy anchas (queda bajo el oscurecido del texto) -->
     <span class="sky-ext"></span>
@@ -96,8 +96,8 @@ const fx = fxMeta;
       <HeroSprite src={steam.src} x={interiorMeta.steam.x} y={interiorMeta.steam.y} w={interiorMeta.steam.w} h={interiorMeta.steam.h} n={interiorMeta.steam.frames} class="anim" style="--d:1.8s" />
       <HeroSprite src={fire.src} x={66} y={46} w={9} h={7} n={3} class="anim" style="--d:0.66s" />
       <!-- zonas con pista: la repisa lleva a Investigación; el pingüino dice quién es -->
-      <a class="hot" href="#investigacion" style="--x:49;--y:19;--w:12;--h:13"><span class="tip">{t.thesisLink}</span><span class="sr-only">{t.thesisLink}</span></a>
-      <span class="hot" tabindex="0" role="note" style="--x:5;--y:46;--w:8;--h:8"><span class="tip">{t.heroPenguin}</span><span class="sr-only">{t.heroPenguin}</span></span>
+      <a class="hot" href="#investigacion" style="--x:49;--y:19;--w:12;--h:13"><span class="tip" aria-hidden="true">{t.thesisLink}</span><span class="sr-only">{t.thesisLink}</span></a>
+      <span class="hot" tabindex="0" role="note" style="--x:5;--y:46;--w:8;--h:8"><span class="tip" aria-hidden="true">{t.heroPenguin}</span><span class="sr-only">{t.heroPenguin}</span></span>
     </div>
     <HeroSprite src={lightRim.src} x={0} y={0} w={W} h={H} />
 
